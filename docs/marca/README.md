@@ -1,16 +1,24 @@
-# Propuestas de marca (nov 2026)
+# Marca: Ventti
 
-"nexo" es genérico y ya existe, así que el sistema cambiará de nombre. Hay dos propuestas, cada una con
-nombre, logo, paleta y frase. Los valores exactos están en `propuestas.json`.
+Elegida en noviembre de 2026 para reemplazar "nexo", que es genérico y ya existe.
 
-| | Ventti | Tiangue |
-|---|---|---|
-| Idea | Una V que también es un ✓: la venta hecha y el negocio que sube | Una T con toldo de mercado: el puesto de siempre, ahora digital |
-| Frase | Vende más, sin sumar a mano. | El mercado de tu negocio, en orden. |
-| Principal | Violeta `#5B2EFF` | Verde `#0E7C66` |
-| Acción | Coral `#F2542D` | Terracota `#E4572E` |
-| Dominios libres (nov 2026) | ventti.app, ventti.io | tiangue.app |
+- **Nombre:** ventti (en minúscula en el logo; "Ventti" al inicio de una frase).
+- **Logo:** "Bolsa feliz", una bolsa de compras que sonríe: clientes contentos que vuelven.
+- **Paleta:**
 
-Hojas de identidad: `ventti-identidad.png` y `tiangue-identidad.png`.
+| Uso | Color |
+|---|---|
+| Naranja de marca (logo, superficies de marca) | `#EA580C` |
+| Naranja de la interfaz (botones y enlaces; texto blanco con buen contraste) | `#C2410C` |
+| Azul noche (botón principal de venta y sonrisa del logo) | `#1E3A8A` |
+| Fondo oscuro de marca | `#7C2D12` |
+| Extremo claro del degradado | `#FB923C` |
 
-Al elegir una, aplicarla con los pasos de "Cambiar de marca" en `docs/CONTEXTO.md`.
+- **Fuente de verdad en el código:** `lib/brand.ts` (`BRAND`) y `app/globals.css` (`--color-brand*`).
+- **Ícono:** `public/icons/icon.svg`.
+
+Pendiente antes de lanzar: búsqueda y registro de la marca en el Registro de la Propiedad Intelectual (MIFIC) y
+compra del dominio.
+
+Las propuestas anteriores (Ventti con V, Tiangue) están en `propuestas.json` y en las hojas `*-identidad.png`, como
+historial.

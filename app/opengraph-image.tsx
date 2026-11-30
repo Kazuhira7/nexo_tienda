@@ -65,8 +65,14 @@ export default async function OpengraphImage() {
             boxShadow: "0 0 0 18px rgba(255,255,255,0.12)",
           }}>
             <svg width="150" height="150" viewBox="0 0 512 512">
-              <path d={BRAND.markPath} stroke={C.primary} strokeWidth={BRAND.markStroke}
-                strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              {/* Satori needs plain <path>s here (no components inside <svg>) */}
+              {BRAND.mark.map((m, i) => {
+                const color = m.tone === "accent" ? C.accent : C.primary;
+                return (
+                  <path key={i} d={m.d} fill={m.fill ? color : "none"} stroke={m.stroke ? color : "none"}
+                    strokeWidth={m.stroke} strokeLinecap="round" strokeLinejoin="round" />
+                );
+              })}
             </svg>
           </div>
         </div>

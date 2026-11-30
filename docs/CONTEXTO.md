@@ -95,10 +95,12 @@ Reglas de arquitectura:
 - Cortesías (100 % de descuento) se cierran con un cobro de 0 (022).
 - Acciones con service role verifican rol y pertenencia antes de escribir.
 
-**Cambiar de marca** (el nombre "nexo" es genérico y ya existe; candidatos: Ventti, Tiangue):
-1. `lib/brand.ts`: nombre, empresa, colores y trazo del logo (`markPath`, cuadrícula 512×512).
-2. `app/globals.css`: `--color-brand*` (iguales a `BRAND.colors`) y `--primary` / `--accent` / `--ring` del tema.
-3. Íconos: `public/icons/*` (PWA, 192/512 y apple-touch) y `app/favicon.ico`.
+**Marca: Ventti** (nov 2026; antes "nexo"). Logo "Bolsa feliz", paleta naranja `#EA580C` + azul noche `#1E3A8A`. Ver `docs/marca/README.md`.
+
+**Cambiar de marca:**
+1. `lib/brand.ts`: nombre, empresa, colores y logo (`mark`: piezas en cuadrícula 512×512, tono `main` o `accent`).
+2. `app/globals.css`: `--color-brand*` (iguales a `BRAND.colors`), los brillos `--color-brand-glow*` y `--primary` / `--accent` / `--ring` del tema.
+3. Íconos: `public/icons/icon.svg` es la fuente; de ahí salen los PNG (192/512 con esquinas redondeadas, apple-touch cuadrado) y `app/favicon.ico` (16/32/48/256).
 4. Textos de venta: `docs/ventas/mensajes.md`; dominio nuevo en Vercel.
 El resto de la app lee esos valores (`BRAND`, `<BrandName/>`, `<BrandMark/>`, clases `bg-brand*`).
 

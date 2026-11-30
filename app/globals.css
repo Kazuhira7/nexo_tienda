@@ -6,12 +6,15 @@
 
 @theme inline {
   /* Brand palette (static; keep in sync with lib/brand.ts → BRAND.colors).
-     Rebrand: change these five and --primary / --accent below. */
-  --color-brand:        #1B4FFF;
-  --color-brand-accent: #FF5C1A;
-  --color-brand-deep:   #0B1E66;
-  --color-brand-bright: #2A5BFF;
-  --color-brand-mid:    #1238C9;
+     Rebrand: change these (and the glows) and --primary / --accent below. */
+  --color-brand:        #EA580C;
+  --color-brand-accent: #1E3A8A;
+  --color-brand-deep:   #7C2D12;
+  --color-brand-bright: #FB923C;
+  --color-brand-mid:    #C2410C;
+  /* Button glows (accent CTA, primary) */
+  --color-brand-glow:         rgba(30, 58, 138, 0.75);
+  --color-brand-glow-primary: rgba(234, 88, 12, 0.45);
 
   /* shadcn/ui token mapping */
   --color-background:                var(--background);
@@ -60,7 +63,7 @@
 }
 
 /* ============================================================
-   TEMA: Nexo Azul (default)
+   TEMA: Ventti naranja (default)
    ============================================================ */
 :root {
   --background:       oklch(0.969 0.002 106);   /* #F5F5F3 crema suave */
@@ -72,7 +75,7 @@
   --popover:          oklch(1 0 0);
   --popover-foreground: oklch(0.082 0 0);
 
-  --primary:          oklch(0.50 0.265 264);      /* #1B4FFF azul Nexo */
+  --primary:          oklch(0.553 0.195 38.402);  /* #C2410C naranja Ventti (texto blanco AA) */
   --primary-foreground: oklch(0.985 0 0);
 
   --secondary:        oklch(0.96 0.004 264);
@@ -81,30 +84,30 @@
   --muted:            oklch(0.94 0.003 264);
   --muted-foreground: oklch(0.52 0.008 264);
 
-  --accent:           oklch(0.675 0.215 34);      /* #FF5C1A naranja CTA */
+  --accent:           oklch(0.379 0.146 265.522);  /* #1E3A8A azul noche CTA */
   --accent-foreground: oklch(0.985 0 0);
 
   --destructive:      oklch(0.577 0.245 27.325);
   --border:           oklch(0.90 0.004 264);
   --input:            oklch(0.90 0.004 264);
-  --ring:             oklch(0.50 0.265 264);
+  --ring:             oklch(0.553 0.195 38.402);
 
   --radius:           0.75rem;                    /* un poco más redondeado */
 
-  --chart-1: oklch(0.50 0.265 264);
-  --chart-2: oklch(0.675 0.215 34);
+  --chart-1: oklch(0.553 0.195 38.402);
+  --chart-2: oklch(0.379 0.146 265.522);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
 
   --sidebar:          oklch(1 0 0);
   --sidebar-foreground: oklch(0.082 0 0);
-  --sidebar-primary:  oklch(0.50 0.265 264);
+  --sidebar-primary:  oklch(0.553 0.195 38.402);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent:   oklch(0.96 0.003 264);
   --sidebar-accent-foreground: oklch(0.082 0 0);
   --sidebar-border:   oklch(0.90 0.004 264);
-  --sidebar-ring:     oklch(0.50 0.265 264);
+  --sidebar-ring:     oklch(0.553 0.195 38.402);
 }
 
 /* ============================================================

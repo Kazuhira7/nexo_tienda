@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { UploadIcon, FileIcon, CheckIcon, XIcon, DownloadIcon } from "lucide-react";
 import { importProducts, type ImportRow } from "@/app/(owner)/importar/actions";
 import { parseAmount, parseCsv } from "@/lib/csv";
+import { BRAND } from "@/lib/brand";
 
 const EXAMPLE_BRANDS = `marca,codigo,nombre,precio,costo,stock,descripcion
 Glam Express,GE-001,Perfume Jean Paul,5000,3200,10,Fragancia masculina 100ml
@@ -59,7 +60,7 @@ function downloadTemplate(useBrands: boolean) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "plantilla_inventario_nexo.csv";
+  a.download = `plantilla_inventario_${BRAND.name}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }

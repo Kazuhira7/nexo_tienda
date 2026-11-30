@@ -138,7 +138,7 @@ export default function RegisterForm() {
       )}
 
       <Button type="submit" variant="cta" disabled={pending}
-        className="w-full h-12 rounded-xl text-base font-semibold gap-2 shadow-[0_10px_24px_-10px_rgba(255,92,26,0.7)]">
+        className="w-full h-12 rounded-xl text-base font-semibold gap-2 shadow-[0_10px_24px_-10px_var(--color-brand-glow-primary)]">
         {pending ? <><Loader2Icon className="size-5 animate-spin" /> Creando tu negocio…</> : "Crear mi negocio"}
       </Button>
     </form>

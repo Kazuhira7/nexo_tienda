@@ -125,7 +125,7 @@ const FAQS = [
 const CONTAINER = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 const CTA_PRIMARY =
   "group h-14 px-8 rounded-2xl bg-brand-accent text-white text-base font-semibold inline-flex items-center justify-center gap-2 " +
-  "shadow-[0_14px_32px_-12px_rgba(255,92,26,0.85)] hover:brightness-110 active:scale-[0.97] transition-all duration-150";
+  "shadow-[0_14px_32px_-12px_var(--color-brand-glow)] hover:brightness-110 active:scale-[0.97] transition-all duration-150";
 const CTA_GHOST =
   "h-14 px-8 rounded-2xl border border-white/30 bg-white/10 text-white text-base font-semibold inline-flex items-center " +
   "justify-center backdrop-blur-sm hover:bg-white/15 active:scale-[0.97] transition-all duration-150";
@@ -393,7 +393,7 @@ export default function LandingPage() {
         <div className={CONTAINER}>
           <SectionHeading center title="Un solo precio, todo incluido"
             text="Sin costos de instalación ni letra pequeña." />
-          <div className="mx-auto mt-10 max-w-md rounded-3xl border-2 border-primary bg-card p-6 sm:p-8 shadow-[0_30px_60px_-30px_rgba(27,79,255,0.45)]">
+          <div className="mx-auto mt-10 max-w-md rounded-3xl border-2 border-primary bg-card p-6 sm:p-8 shadow-[0_30px_60px_-30px_var(--color-brand-glow-primary)]">
             <div className="flex items-center justify-between gap-3">
               <p className="font-heading text-lg font-bold">Plan {BRAND.name}</p>
               <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{TRIAL}</span>
@@ -478,7 +478,7 @@ export default function LandingPage() {
       {demoHref && (
         <a href={demoHref} target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp"
           className="fixed z-40 right-4 bottom-[max(env(safe-area-inset-bottom),1rem)] grid size-14 place-items-center rounded-full
-                     bg-brand-accent text-white shadow-[0_14px_32px_-10px_rgba(255,92,26,0.9)] hover:brightness-110 active:scale-95 transition-all">
+                     bg-brand-accent text-white shadow-[0_14px_32px_-10px_var(--color-brand-glow)] hover:brightness-110 active:scale-95 transition-all">
           <MessageCircleIcon className="size-6" />
         </a>
       )}

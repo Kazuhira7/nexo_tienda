@@ -1,9 +1,10 @@
-// "La red de nexo": every kind of business connects to one place.
+// "La red de ventti": every kind of business connects to one place.
 // Pure SVG + CSS (keyframes nx-* in app/globals.css) — no client JS, respects reduced motion.
 import {
   UtensilsCrossedIcon, ShoppingBagIcon, WarehouseIcon, CoffeeIcon, WrenchIcon, StoreIcon,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
+import { MarkShapes } from "@/components/brand-logo";
 
 const CENTER = { x: 320, y: 196 };
 
@@ -24,7 +25,7 @@ export default function NexoNetwork({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 640 430" className={className} role="img"
       aria-label={`Restaurantes, tiendas, almacenes y más negocios conectados a ${BRAND.name}`}>
-      {/* Connections + sparks traveling toward nexo */}
+      {/* Connections + sparks traveling toward the center */}
       {NODES.map((n, i) => {
         const d = 0.25 + i * 0.12;
         return (
@@ -60,13 +61,12 @@ export default function NexoNetwork({ className }: { className?: string }) {
         );
       })}
 
-      {/* nexo — the center everything connects to */}
+      {/* The brand — the center everything connects to */}
       <circle cx={CENTER.x} cy={CENTER.y} r={46} fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth={2} className="nx-ring" />
       <g className="nx-center">
         <circle cx={CENTER.x} cy={CENTER.y} r={46} fill="#fff" />
         <svg x={CENTER.x - 30} y={CENTER.y - 30} width={60} height={60} viewBox="0 0 512 512" aria-hidden>
-          <path d={BRAND.markPath} style={{ stroke: "var(--color-brand)" }} strokeWidth={BRAND.markStroke}
-            strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <MarkShapes main="var(--color-brand)" accent="var(--color-brand-accent)" />
         </svg>
       </g>
     </svg>

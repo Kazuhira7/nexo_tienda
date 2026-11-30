@@ -109,7 +109,7 @@ export default function AuthExperience({ initial = "intro", children }: Props) {
           }`} aria-hidden={open}>
             <button type="button" onClick={() => openTab("login")} tabIndex={open ? -1 : 0}
               className="group h-14 sm:px-10 rounded-2xl bg-brand-accent text-white text-base font-semibold flex items-center justify-center gap-2
-                         shadow-[0_14px_32px_-12px_rgba(255,92,26,0.85)] hover:brightness-110 active:scale-[0.97] transition-all duration-150">
+                         shadow-[0_14px_32px_-12px_var(--color-brand-glow)] hover:brightness-110 active:scale-[0.97] transition-all duration-150">
               Iniciar sesión
               <ArrowRightIcon className="size-5 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
