@@ -25,7 +25,7 @@ const COLORS = [
   "#C2410C", "#B91C1C", "#BE185D", "#7C3AED", "#1D4ED8",
   "#0E7490", "#047857", "#4D7C0F", "#92400E", "#111827",
 ];
-const TIPS = [["", "Sin propina"], ["5", "5 %"], ["10", "10 %"], ["15", "15 %"]] as const;
+const TIPS = [["", "No"], ["5", "5 %"], ["10", "10 %"], ["15", "15 %"]] as const;
 
 const SAMPLE_ITEMS: TicketItem[] = [
   { id: "1", item_name: "Churrasco", quantity: 2, line_total: 760, modifiers: [{ id: "m1", name: "Término medio", price_delta: 0 }] },
@@ -345,7 +345,7 @@ function Segmented({ value, onChange, options, small }: {
     <div className={cn("inline-flex rounded-xl bg-muted p-1", !small && "w-full")}>
       {options.map(([v, label]) => (
         <button key={v} type="button" onClick={() => onChange(v)}
-          className={cn("flex-1 rounded-lg font-medium transition-colors", small ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm",
+          className={cn("flex-1 whitespace-nowrap rounded-lg font-medium transition-colors", small ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm",
             value === v ? "bg-card shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground")}>
           {label}
         </button>

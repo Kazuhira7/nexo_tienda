@@ -95,6 +95,13 @@ Reglas de arquitectura:
 - Cortesías (100 % de descuento) se cierran con un cobro de 0 (022).
 - Acciones con service role verifican rol y pertenencia antes de escribir.
 
+**Identidad de cada negocio (fase 1, `024`):** `/mi-negocio` (dueña) guarda logo, eslogan y color del negocio, el diseño
+del ticket (encabezado, redes, propina sugerida, QR de la carta, papel 58/80 mm; vista previa en vivo con el mismo
+`Ticket`) y publica la **carta digital** `/m/[slug]` (pública, RPC `public_menu`; `?mesa=<id>` muestra "Estás en Mesa 3").
+`/mi-negocio/qr` imprime tarjetas QR por mesa. Fotos de platillos y productos: `ImageUpload` las achica en el
+dispositivo (WebP) y las sube al bucket público `org-assets/<org>/<carpeta>/`; solo la dueña escribe en su carpeta
+(RLS de storage) y las acciones validan la URL con `isOrgAssetUrl`. El logo del negocio sale en el encabezado (`OrgBadge`).
+
 **Marca: Ventti** (nov 2026; antes "nexo"). Logo "Bolsa feliz", paleta naranja `#EA580C` + azul noche `#1E3A8A`. Ver `docs/marca/README.md`.
 
 **Cambiar de marca:**
@@ -112,7 +119,7 @@ El resto de la app lee esos valores (`BRAND`, `<BrandName/>`, `<BrandMark/>`, cl
 - Separación física `lib/core/` vs `lib/colectivo/` aún no hecha (la separación lógica vía módulos sí).
 - ⚠️ El proyecto Supabase es plan gratuito y **se pausa por inactividad** → producción se cae. Para vender esto se necesita plan Pro.
 
-**Historia de BD** en `docs/db/` (correr en orden en una base nueva): `000_schema_base` → `001_multitenant` → `002_cash_closures` → `003_brand_payments` → `004_platform_modules` → `005_fix_handle_new_user` → `006a_terminal_role` (sola) → `006_restaurante` → `007_org_timezone` → `008_orden_ui` → `009_pagos_divididos` → `010_order_payments_read` → `011_reportes` → `012_ticket_info_y_org_update` → `013_kitchen_tickets` → `014_harden_sales_rpcs` → `015_cash_openings` → `016_cobro_requiere_caja_abierta`.
+**Historia de BD** en `docs/db/` (correr en orden en una base nueva): `000_schema_base` → `001_multitenant` → `002_cash_closures` → `003_brand_payments` → `004_platform_modules` → `005_fix_handle_new_user` → `006a_terminal_role` (sola) → `006_restaurante` → `007_org_timezone` → `008_orden_ui` → `009_pagos_divididos` → `010_order_payments_read` → `011_reportes` → `012_ticket_info_y_org_update` → `013_kitchen_tickets` → `014_harden_sales_rpcs` → `015_cash_openings` → `016_cobro_requiere_caja_abierta` → `017_suscripciones` → `017b_admin_orgs_overview` → `018_superadmin_mfa` → `019_precio_y_prueba` → `020_retail_sin_marca` → `021_indices_y_rls` → `022_cortesia` → `023_brand_sales` → `024_identidad_negocio`.
 
 ---
 

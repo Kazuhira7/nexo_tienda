@@ -15,9 +15,15 @@ function Avatar({ name }: { name: string }) {
   );
 }
 
-interface Props { userName: string; orgName?: string; showPersonal?: boolean }
+interface Props {
+  userName: string;
+  orgName?: string;
+  showPersonal?: boolean;
+  /** Avatar only, menu opens downward (top header on phones). */
+  compact?: boolean;
+}
 
-export default function UserMenu({ userName, orgName, showPersonal = true }: Props) {
+export default function UserMenu({ userName, orgName, showPersonal = true, compact = false }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -40,17 +46,22 @@ export default function UserMenu({ userName, orgName, showPersonal = true }: Pro
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-muted transition-colors text-left"
+        aria-label={compact ? `Cuenta de ${userName}` : undefined}
+        className={compact
+          ? "flex items-center rounded-full p-0.5 hover:bg-muted transition-colors"
+          : "w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-muted transition-colors text-left"}
       >
         <Avatar name={userName} />
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium truncate leading-tight">{userName}</p>
-          {orgName && <p className="text-xs text-muted-foreground truncate leading-tight">{orgName}</p>}
-        </div>
+        {!compact && (
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium truncate leading-tight">{userName}</p>
+            {orgName && <p className="text-xs text-muted-foreground truncate leading-tight">{orgName}</p>}
+          </div>
+        )}
       </button>
 
       {open && (
-        <div className="absolute left-0 bottom-full mb-2 w-52 rounded-xl border bg-card shadow-xl overflow-hidden z-[100]">
+        <div className={`absolute w-52 rounded-xl border bg-card shadow-xl overflow-hidden z-[100] ${compact ? "right-0 top-full mt-2" : "left-0 bottom-full mb-2"}`}>
           {/* Cabecera */}
           <div className="px-4 py-3 bg-muted/40 border-b">
             <p className="font-semibold text-sm truncate">{userName}</p>

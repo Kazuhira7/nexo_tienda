@@ -34,7 +34,7 @@ export default function MobileHeader({ userName, orgName, orgLogo, modules, role
       </Link>
 
       <div className="flex items-center gap-2">
-        <UserMenu userName={userName} orgName={orgName} showPersonal={role === "owner"} />
+        <UserMenu userName={userName} orgName={orgName} showPersonal={role === "owner"} compact />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger render={<Button variant="ghost" size="icon" />}>
             <MenuIcon className="size-5" />
