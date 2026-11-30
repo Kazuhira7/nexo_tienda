@@ -1,4 +1,4 @@
-# Mensajes de venta — nexo
+# Mensajes de venta — Ventti
 
 Textos listos para copiar y pegar en WhatsApp, Instagram o Facebook.
 Lo que va entre [corchetes] se cambia en cada mensaje.
@@ -27,9 +27,9 @@ Lo que va entre [corchetes] se cambia en cada mensaje.
 ## 1. Primer mensaje: tienda colectiva
 
 ```
-Hola, ¿cómo estás? Soy [tu nombre], de nexo. Vi [nombre del colectivo] en Instagram y me encantó [detalle real].
+Hola, ¿cómo estás? Soy [tu nombre], de Ventti. Vi [nombre del colectivo] en Instagram y me encantó [detalle real].
 
-Te escribo porque hicimos un sistema para tiendas colectivas como la tuya. Vendes desde el celular y nexo lleva la cuenta de cada marca: lo que vendió, su inventario y su liquidación de la quincena. Además, cada marca entra con su usuario y ve sus propias ventas, así ya no te preguntan a cada rato.
+Te escribo porque hicimos un sistema para tiendas colectivas como la tuya. Vendes desde el celular y Ventti lleva la cuenta de cada marca: lo que vendió, su inventario y su liquidación de la quincena. Además, cada marca entra con su usuario y ve sus propias ventas, así ya no te preguntan a cada rato.
 
 ¿Te lo muestro en 15 minutos? Los primeros 14 días son gratis.
 ```
@@ -37,13 +37,13 @@ Te escribo porque hicimos un sistema para tiendas colectivas como la tuya. Vende
 **Versión corta (mensaje directo de Instagram):**
 
 ```
-Hola, soy [tu nombre], de nexo 👋 Hicimos un sistema para colectivos: vendes desde el celular y nexo saca solo lo que vendió cada marca y su liquidación. Cada marca ve sus ventas en línea. ¿Te lo muestro? Los primeros 14 días son gratis.
+Hola, soy [tu nombre], de Ventti 👋 Hicimos un sistema para colectivos: vendes desde el celular y Ventti saca solo lo que vendió cada marca y su liquidación. Cada marca ve sus ventas en línea. ¿Te lo muestro? Los primeros 14 días son gratis.
 ```
 
 ## 2. Primer mensaje: restaurante o cafetería
 
 ```
-Hola, ¿cómo estás? Soy [tu nombre], de nexo. [Detalle real: "Probé su [platillo]", "Vi su menú nuevo"…].
+Hola, ¿cómo estás? Soy [tu nombre], de Ventti. [Detalle real: "Probé su [platillo]", "Vi su menú nuevo"…].
 
 Hicimos un sistema para restaurantes: el mesero toma la orden en el celular, la comanda llega a cocina al momento y al cerrar sabes exactamente cuánto vendiste y cómo te pagaron. Funciona en el celular o la tablet que ya tienes.
 
@@ -72,7 +72,7 @@ Si tampoco responde, no insistas más. Vuelve a escribir en un mes con algo nuev
 ## 5. Cuando termina la prueba gratis
 
 ```
-Hola [nombre], ¿cómo te ha ido con nexo estos días? Mañana termina tu prueba gratis. Si quieres seguir, son C$1,500 al mes y te paso los datos para el pago. Y si hay algo que mejorar, cuéntame y lo ajustamos.
+Hola [nombre], ¿cómo te ha ido con Ventti estos días? Mañana termina tu prueba gratis. Si quieres seguir, son C$1,500 al mes y te paso los datos para el pago. Y si hay algo que mejorar, cuéntame y lo ajustamos.
 ```
 
 ---
@@ -88,7 +88,7 @@ Te entiendo. Son unos C$50 al día. Si te ahorra una hora de cuentas en la noche
 **"Yo uso cuaderno / Excel."**
 
 ```
-El cuaderno funciona hasta que toca sumar. Con nexo cada venta queda registrada al momento, y las cuentas por marca, por día y por forma de pago ya están hechas. Lo que tienes en Excel lo subimos de una vez.
+El cuaderno funciona hasta que toca sumar. Con Ventti cada venta queda registrada al momento, y las cuentas por marca, por día y por forma de pago ya están hechas. Lo que tienes en Excel lo subimos de una vez.
 ```
 
 **"No tengo tiempo para aprender un sistema."**
@@ -128,7 +128,7 @@ Las marcas no tienen que hacer nada: tú sigues vendiendo como siempre. Si quier
 ```
 ¿Todavía llevas tu negocio en cuaderno? 📒
 
-nexo es un sistema hecho en Nicaragua para tiendas colectivas y restaurantes:
+Ventti es un sistema hecho en Nicaragua para tiendas colectivas y restaurantes:
 ✅ Vende desde el celular
 ✅ Inventario y caja al día
 ✅ Liquidaciones por marca y comandas a cocina

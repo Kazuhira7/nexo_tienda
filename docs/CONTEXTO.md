@@ -95,6 +95,15 @@ Reglas de arquitectura:
 - Cortesías (100 % de descuento) se cierran con un cobro de 0 (022).
 - Acciones con service role verifican rol y pertenencia antes de escribir.
 
+**Marca: Ventti** (nov 2026; antes "nexo"). Logo "Bolsa feliz", paleta naranja `#EA580C` + azul noche `#1E3A8A`. Ver `docs/marca/README.md`.
+
+**Cambiar de marca:**
+1. `lib/brand.ts`: nombre, empresa, colores y logo (`mark`: piezas en cuadrícula 512×512, tono `main` o `accent`).
+2. `app/globals.css`: `--color-brand*` (iguales a `BRAND.colors`), los brillos `--color-brand-glow*` y `--primary` / `--accent` / `--ring` del tema.
+3. Íconos: `public/icons/icon.svg` es la fuente; de ahí salen los PNG (192/512 con esquinas redondeadas, apple-touch cuadrado) y `app/favicon.ico` (16/32/48/256).
+4. Textos de venta: `docs/ventas/mensajes.md`; dominio nuevo en Vercel.
+El resto de la app lee esos valores (`BRAND`, `<BrandName/>`, `<BrandMark/>`, clases `bg-brand*`).
+
 **Deuda / pendientes conocidos:**
 - ✔ `register_sale`/`cancel_sale` protegidos (014) y UPDATE de `organizations` solo para la dueña y columnas de
   configuración (012).

@@ -1,8 +1,10 @@
-// "La red de nexo": every kind of business connects to one place.
+// "La red de ventti": every kind of business connects to one place.
 // Pure SVG + CSS (keyframes nx-* in app/globals.css) — no client JS, respects reduced motion.
 import {
   UtensilsCrossedIcon, ShoppingBagIcon, WarehouseIcon, CoffeeIcon, WrenchIcon, StoreIcon,
 } from "lucide-react";
+import { BRAND } from "@/lib/brand";
+import { MarkShapes } from "@/components/brand-logo";
 
 const CENTER = { x: 320, y: 196 };
 
@@ -22,8 +24,8 @@ type Style = React.CSSProperties & Record<`--${string}`, string | number>;
 export default function NexoNetwork({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 640 430" className={className} role="img"
-      aria-label="Restaurantes, tiendas, almacenes y más negocios conectados a nexo">
-      {/* Connections + sparks traveling toward nexo */}
+      aria-label={`Restaurantes, tiendas, almacenes y más negocios conectados a ${BRAND.name}`}>
+      {/* Connections + sparks traveling toward the center */}
       {NODES.map((n, i) => {
         const d = 0.25 + i * 0.12;
         return (
@@ -32,8 +34,8 @@ export default function NexoNetwork({ className }: { className?: string }) {
               className="nx-line" stroke="rgba(255,255,255,0.28)" strokeWidth={1.5}
               style={{ "--d": `${d}s` } as Style} />
             <line x1={n.x} y1={n.y} x2={CENTER.x} y2={CENTER.y} pathLength={1}
-              className="nx-spark" stroke="#FF5C1A" strokeWidth={3} strokeLinecap="round"
-              style={{ "--d": `${d}s`, "--t": `${2.2 + (i % 3) * 0.5}s` } as Style} />
+              className="nx-spark" strokeWidth={3} strokeLinecap="round"
+              style={{ stroke: "var(--color-brand-accent)", "--d": `${d}s`, "--t": `${2.2 + (i % 3) * 0.5}s` } as Style} />
           </g>
         );
       })}
@@ -59,13 +61,12 @@ export default function NexoNetwork({ className }: { className?: string }) {
         );
       })}
 
-      {/* nexo — the center everything connects to */}
+      {/* The brand — the center everything connects to */}
       <circle cx={CENTER.x} cy={CENTER.y} r={46} fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth={2} className="nx-ring" />
       <g className="nx-center">
         <circle cx={CENTER.x} cy={CENTER.y} r={46} fill="#fff" />
         <svg x={CENTER.x - 30} y={CENTER.y - 30} width={60} height={60} viewBox="0 0 512 512" aria-hidden>
-          <path d="M168 376V196M168 268c0-56 38-92 92-92s88 36 88 96v104" stroke="#1B4FFF" strokeWidth={64}
-            strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <MarkShapes main="var(--color-brand)" accent="var(--color-brand-accent)" />
         </svg>
       </g>
     </svg>

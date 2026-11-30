@@ -1,12 +1,15 @@
 // Pieces of the sign-in hero: wordmark and the reveal headline (CSS motion, nx-* in globals.css).
 
+import { BRAND } from "@/lib/brand";
+import { BrandIcon } from "@/components/brand-logo";
 type Style = React.CSSProperties & Record<`--${string}`, string | number>;
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <div className={`flex items-baseline gap-2 nx-fade ${className ?? ""}`} style={{ "--d": "0s" } as Style}>
-      <span className="font-heading text-3xl font-bold tracking-tight">nexo</span>
-      <span className="text-xs font-medium text-white/60 tracking-wide">by AG Systems</span>
+    <div className={`flex items-center gap-2.5 nx-fade ${className ?? ""}`} style={{ "--d": "0s" } as Style}>
+      <BrandIcon className="size-9 shrink-0 rounded-[10px] ring-1 ring-white/40 shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)]" />
+      <span className="font-heading text-3xl font-bold tracking-tight">{BRAND.name}</span>
+      <span className="self-end mb-1 text-xs font-medium text-white/60 tracking-wide">by {BRAND.company}</span>
     </div>
   );
 }
@@ -41,12 +44,12 @@ export function Headline({ className }: { className?: string }) {
         <span className="nx-word" style={{ "--w": finalAt } as Style}>¡todo&nbsp;</span>
         <span className="nx-word" style={{ "--w": finalAt + 1 } as Style}>en&nbsp;</span>
         <span className="nx-word relative" style={{ "--w": finalAt + 2 } as Style}>
-          nexo!
+          {BRAND.name}!
           {/* the spark lands here */}
           <svg aria-hidden viewBox="0 0 120 12" preserveAspectRatio="none"
             className="absolute left-0 -bottom-1.5 w-[86%] h-2.5 overflow-visible">
-            <path d="M2 8 C 30 2, 70 2, 118 6" pathLength={1} fill="none" stroke="#FF5C1A" strokeWidth={4}
-              strokeLinecap="round" className="nx-line" style={{ "--d": `${0.9 + (finalAt + 3) * 0.07}s` } as Style} />
+            <path d="M2 8 C 30 2, 70 2, 118 6" pathLength={1} fill="none" strokeWidth={4}
+              strokeLinecap="round" className="nx-line" style={{ stroke: "var(--color-brand-accent)", "--d": `${0.9 + (finalAt + 3) * 0.07}s` } as Style} />
           </svg>
         </span>
       </p>

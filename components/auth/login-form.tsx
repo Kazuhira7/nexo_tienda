@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BRAND } from "@/lib/brand";
 
 export default function LoginForm({ autoFocus }: { autoFocus?: boolean }) {
   const [email, setEmail] = useState("");
@@ -38,7 +39,7 @@ export default function LoginForm({ autoFocus }: { autoFocus?: boolean }) {
 
   return (
     <form onSubmit={handleLogin} className="space-y-5">
-      <p className="text-muted-foreground">Entra a tu negocio en nexo.</p>
+      <p className="text-muted-foreground">Entra a tu negocio en {BRAND.name}.</p>
 
       <div className="space-y-2">
         <Label htmlFor="email">Correo electrónico</Label>
@@ -94,7 +95,7 @@ export default function LoginForm({ autoFocus }: { autoFocus?: boolean }) {
       <Button
         type="submit"
         variant="cta"
-        className="group w-full h-12 rounded-xl text-base font-semibold gap-2 shadow-[0_10px_24px_-10px_rgba(255,92,26,0.7)]"
+        className="group w-full h-12 rounded-xl text-base font-semibold gap-2 shadow-[0_10px_24px_-10px_var(--color-brand-glow-primary)]"
         disabled={loading}
       >
         {loading ? (

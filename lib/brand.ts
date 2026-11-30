@@ -1,0 +1,48 @@
+// Product identity in ONE place: name, maker, palette and logo mark. A rebrand starts here
+// (plus the --color-brand-* tokens and --primary/--accent in app/globals.css, which must match).
+// Pure data — safe on client and server, and in the OG image renderer (which can't read CSS).
+
+/** One piece of the logo mark on a 512×512 grid. "main" takes the mark color, "accent" the accent. */
+export type MarkShape = {
+  d: string;
+  tone: "main" | "accent";
+  /** Filled shape (else stroke only). */
+  fill?: boolean;
+  /** Stroke width on the 512 grid (round caps and joins). */
+  stroke?: number;
+};
+
+/** The maker (AG Systems): its own mark, a sacuanjoche (Nicaragua's national flower) on blue. */
+export const COMPANY = {
+  name: "AG Systems",
+  colors: { primary: "#1D4ED8", accent: "#FACC15" },
+  /** One petal on the 512 grid; the flower is this petal rotated 5 times (72°) around the center. */
+  petal: "M256 256C246 170 286 100 362 96C380 168 336 236 256 256Z",
+} as const;
+
+export const BRAND = {
+  /** Wordmark, as drawn in the logo (lowercase by design). */
+  name: "ventti",
+  /** In titles and sentences that start with it. */
+  displayName: "Ventti",
+  /** Maker shown in "Desarrollado por …". */
+  company: COMPANY.name,
+  colors: {
+    primary: "#EA580C", // brand orange (logo, brand surfaces)
+    accent:  "#1E3A8A", // "azul noche": main call to action and the smile in the logo
+    deep:    "#7C2D12", // dark brand surface
+    bright:  "#FB923C", // light end of the brand gradient
+    mid:     "#C2410C", // middle of the brand gradient; also the UI primary (white text passes AA)
+  },
+  /** Logo mark: a shopping bag that smiles ("Bolsa feliz"). */
+  mark: [
+    { d: "M196 190V148A60 60 0 0 1 316 148V190", tone: "main", stroke: 32 },
+    { d: "M110 172H402L380 388Q376 416 348 416H164Q136 416 132 388Z", tone: "main", fill: true, stroke: 16 },
+    { d: "M200 276Q256 336 312 276", tone: "accent", stroke: 34 },
+  ] satisfies MarkShape[] as readonly MarkShape[],
+} as const;
+
+/** "Restaurante · ventti" style titles. */
+export function pageTitle(title: string): string {
+  return `${title} · ${BRAND.name}`;
+}
