@@ -10,7 +10,9 @@ import type { CurrencyCode, ModuleId, UserRole, VerticalType } from "@/types/dat
 interface Props {
   children:     React.ReactNode;
   userName:     string;
+  orgId:        string | null;
   orgName:      string;
+  orgLogo?:     string | null;
   currency:     CurrencyCode;
   exchangeRate: number;
   vertical:     VerticalType;
@@ -21,10 +23,11 @@ interface Props {
 }
 
 export default function AppShell({
-  children, userName, orgName, currency, exchangeRate, vertical, modules, role, topBar, banner,
+  children, userName, orgId, orgName, orgLogo, currency, exchangeRate, vertical, modules, role, topBar, banner,
 }: Props) {
   return (
     <OrgProvider
+      orgId={orgId}
       currency={currency}
       exchangeRate={exchangeRate}
       orgName={orgName}
@@ -32,9 +35,9 @@ export default function AppShell({
       modules={modules}
     >
       <div className="min-h-screen bg-background">
-        <OwnerSidebar userName={userName} orgName={orgName} modules={modules} role={role} />
+        <OwnerSidebar userName={userName} orgName={orgName} orgLogo={orgLogo} modules={modules} role={role} />
         <div className="lg:pl-56">
-          <MobileHeader userName={userName} orgName={orgName} modules={modules} role={role} />
+          <MobileHeader userName={userName} orgName={orgName} orgLogo={orgLogo} modules={modules} role={role} />
           {banner}
           {topBar}
           <main className="p-4 sm:p-6 pb-24 lg:pb-8 min-h-screen">

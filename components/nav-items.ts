@@ -19,6 +19,7 @@ import {
   LayoutGridIcon,
   BarChart3Icon,
   PrinterIcon,
+  PaletteIcon,
 } from "lucide-react";
 import type { ModuleId, UserRole } from "@/types/database";
 
@@ -50,6 +51,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/clientes",      label: "Clientes",       icon: UsersIcon,           section: "finance",    mobile: "more",    module: "customers" },
   { href: "/liquidaciones", label: "Liquidaciones",  icon: WalletIcon,          section: "finance",    mobile: "more",    module: "settlements" },
   { href: "/perfil",        label: "Mi perfil",      icon: UserIcon,            section: "account",    mobile: "more" },
+  { href: "/mi-negocio",    label: "Mi negocio",     icon: PaletteIcon,         section: "account",    mobile: "more" },
   { href: "/configuracion", label: "Configuración",  icon: SettingsIcon,        section: "account",    mobile: "more" },
 ];
 

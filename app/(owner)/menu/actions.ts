@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgId } from "@/lib/supabase/get-org";
 import { z } from "zod";
+import { isOrgAssetUrl } from "@/lib/org-assets";
 
 // Owner-only writes through RLS. Prices are stored in NIO.
 // Staff toggle "Agotado" during service through the set_menu_item_available RPC (PIN).
@@ -48,6 +49,7 @@ const MenuItemSchema = z.object({
   cost:         z.coerce.number().min(0).max(1_000_000).nullable(),
   description:  z.string().trim().max(200).nullable(),
   prep_station: z.enum(["kitchen", "bar"]),
+  image_url:    z.string().max(500).nullable().default(null),
   active:       z.boolean(),
   sort_order:   z.coerce.number().int().min(0).max(999).default(0),
   group_ids:    z.array(z.string().uuid()).max(20),
@@ -61,6 +63,7 @@ export async function saveMenuItem(id: string | null, input: z.input<typeof Menu
 
   const supabase = await createClient();
   const orgId = await getOrgId();
+  if (row.image_url && (!orgId || !isOrgAssetUrl(row.image_url, orgId))) return { error: "La foto no es válida. Súbela de nuevo." };
 
   let itemId = id;
   if (id) {

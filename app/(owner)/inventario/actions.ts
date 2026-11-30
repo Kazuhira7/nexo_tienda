@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getOrgId } from "@/lib/supabase/get-org";
 import { getOrgContext } from "@/lib/org-context";
 import { z } from "zod";
+import { isOrgAssetUrl } from "@/lib/org-assets";
 
 const ProductSchema = z.object({
   brand_id:            z.union([z.string().uuid(), z.literal("")]).optional()
@@ -16,14 +17,18 @@ const ProductSchema = z.object({
   cost:                z.coerce.number().min(0).optional(),
   stock_quantity:      z.coerce.number().int().min(0),
   low_stock_threshold: z.coerce.number().int().min(0),
+  image_url:           z.string().max(500).optional().transform((v) => v || null),
 });
 
 // Collectives sell other people's products: every product belongs to a brand. Stores own their stock.
 async function parseProduct(formData: FormData) {
   const parsed = ProductSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message } as const;
-  const { modules } = await getOrgContext();
+  const { modules, orgId } = await getOrgContext();
   if (modules.includes("brands") && !parsed.data.brand_id) return { error: "Elige la marca del producto" } as const;
+  if (parsed.data.image_url && (!orgId || !isOrgAssetUrl(parsed.data.image_url, orgId))) {
+    return { error: "La foto no es válida. Súbela de nuevo." } as const;
+  }
   return { data: parsed.data } as const;
 }
 

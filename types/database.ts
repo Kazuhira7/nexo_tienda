@@ -128,6 +128,16 @@ export type Database = {
           billing_exempt:     boolean;
           monthly_fee:        number | null;
           owner_phone:        string | null;
+          logo_url:           string | null;
+          slogan:             string | null;
+          brand_color:        string | null;
+          menu_public:        boolean;
+          ticket_show_logo:   boolean;
+          ticket_paper:       58 | 80;
+          ticket_header:      string | null;
+          ticket_social:      string | null;
+          ticket_tip_percent: number | null;
+          ticket_show_qr:     boolean;
           created_at:         string;
         };
         Insert: {
@@ -151,6 +161,16 @@ export type Database = {
           billing_exempt?:    boolean;
           monthly_fee?:       number | null;
           owner_phone?:       string | null;
+          logo_url?:           string | null;
+          slogan?:             string | null;
+          brand_color?:        string | null;
+          menu_public?:        boolean;
+          ticket_show_logo?:   boolean;
+          ticket_paper?:       58 | 80;
+          ticket_header?:      string | null;
+          ticket_social?:      string | null;
+          ticket_tip_percent?: number | null;
+          ticket_show_qr?:     boolean;
           created_at?:        string;
         };
         Update: {
@@ -174,6 +194,16 @@ export type Database = {
           billing_exempt?:    boolean;
           monthly_fee?:       number | null;
           owner_phone?:       string | null;
+          logo_url?:           string | null;
+          slogan?:             string | null;
+          brand_color?:        string | null;
+          menu_public?:        boolean;
+          ticket_show_logo?:   boolean;
+          ticket_paper?:       58 | 80;
+          ticket_header?:      string | null;
+          ticket_social?:      string | null;
+          ticket_tip_percent?: number | null;
+          ticket_show_qr?:     boolean;
           created_at?:        string;
         };
         Relationships: [];
@@ -1070,6 +1100,11 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      // ── Carta pública (024): null si el negocio no la publicó o su cuenta está cerrada ──
+      public_menu: {
+        Args: { p_slug: string; p_table?: string | null };
+        Returns: PublicMenu | null;
+      };
       // ── Portal de marca (023): solo las líneas de la propia marca, ventas no anuladas ──
       brand_sales: {
         Args: { p_from?: string | null; p_to?: string | null };
@@ -1200,3 +1235,27 @@ export type Database = {
     CompositeTypes: Record<string, never>;
   };
 };
+
+// ── Carta pública (024) ──────────────────────────────────────
+export interface PublicMenuItem {
+  id:          string;
+  name:        string;
+  description: string | null;
+  price:       number;
+  image_url:   string | null;
+  available:   boolean;
+}
+export interface PublicMenuCategory { id: string | null; name: string; items: PublicMenuItem[] }
+export interface PublicMenu {
+  name:        string;
+  slogan:      string | null;
+  logo_url:    string | null;
+  brand_color: string | null;
+  currency:    CurrencyCode;
+  exchange_rate: number;
+  address:     string | null;
+  phone:       string | null;
+  social:      string | null;
+  table:       string | null;
+  categories:  PublicMenuCategory[];
+}

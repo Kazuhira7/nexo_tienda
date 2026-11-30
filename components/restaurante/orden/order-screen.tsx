@@ -58,6 +58,7 @@ export interface MenuItemView {
   price:       number;
   category_id: string | null;
   available:   boolean;
+  image_url:   string | null;
   groupIds:    string[];
 }
 
@@ -273,8 +274,13 @@ export default function OrderScreen({ order, items, menu }: { order: OrderView; 
                     onClick={() => tapItem(item)}
                     disabled={!item.available}
                     style={{ "--i": idx } as React.CSSProperties}
-                    className="animate-enter min-h-20 rounded-xl border bg-card p-3 text-left transition-all duration-150 hover:border-primary/40 hover:shadow-sm active:scale-[0.95] active:bg-primary/10 disabled:opacity-50 disabled:active:scale-100"
+                    className="animate-enter min-h-20 overflow-hidden rounded-xl border bg-card p-3 text-left transition-all duration-150 hover:border-primary/40 hover:shadow-sm active:scale-[0.95] active:bg-primary/10 disabled:opacity-50 disabled:active:scale-100"
                   >
+                    {item.image_url && (
+                      // eslint-disable-next-line @next/next/no-img-element -- user upload on Supabase Storage
+                      <img src={item.image_url} alt="" loading="lazy"
+                        className="-mx-3 -mt-3 mb-2 block aspect-[16/10] w-[calc(100%+1.5rem)] max-w-none object-cover" />
+                    )}
                     <p className="font-semibold leading-tight text-sm">{item.name}</p>
                     <p className="mt-1 text-sm text-muted-foreground">{fmt(item.price)}</p>
                     {!item.available && <Badge variant="destructive" className="mt-1">Agotado</Badge>}

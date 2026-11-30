@@ -8,18 +8,19 @@ import UserMenu from "@/components/user-menu";
 import NavPending from "@/components/nav-pending";
 import { NAV_SECTION_LABELS, isNavActive, visibleNavItems, type NavItem } from "@/components/nav-items";
 import type { UserRole } from "@/types/database";
-import { BRAND } from "@/lib/brand";
+import { OrgBadge } from "@/components/org-badge";
 
 const SIDEBAR_SECTIONS: NavItem["section"][] = ["main", "operations", "finance"];
 
 interface Props {
   userName: string;
   orgName?: string;
+  orgLogo?: string | null;
   modules:  readonly string[];
   role?:    UserRole;
 }
 
-export default function OwnerSidebar({ userName, orgName, modules, role = "owner" }: Props) {
+export default function OwnerSidebar({ userName, orgName, orgLogo, modules, role = "owner" }: Props) {
   const pathname = usePathname();
 
   const isActive = (href: string) => isNavActive(pathname, href);
@@ -45,10 +46,7 @@ export default function OwnerSidebar({ userName, orgName, modules, role = "owner
       {/* Logo + org */}
       <div className="px-4 py-5 border-b">
         <Link href="/" className="block">
-          <p className="text-xl font-bold font-heading text-primary leading-none">{BRAND.name}</p>
-          {orgName && (
-            <p className="text-xs text-muted-foreground mt-1 truncate">{orgName}</p>
-          )}
+          <OrgBadge orgName={orgName} orgLogo={orgLogo} />
         </Link>
       </div>
 

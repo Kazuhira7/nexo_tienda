@@ -286,7 +286,7 @@
 }
 
 /* ============================================================
-   TICKET 80 mm (restaurante) — ver components/restaurante/print-ticket.tsx
+   TICKET 80 / 58 mm (restaurante) — ver components/restaurante/print-ticket.tsx
    Solo aplica mientras body tiene .printing-ticket
    ============================================================ */
 @media print {
@@ -305,6 +305,11 @@
     color: #000;
     font-size: 12px;
     line-height: 1.35;
+  }
+  body.printing-ticket [data-print-ticket][data-paper="58"] {
+    width: 54mm;
+    max-width: none;
+    font-size: 10.5px;
   }
 }
 

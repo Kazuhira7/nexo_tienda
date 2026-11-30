@@ -4,7 +4,10 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_EXCHANGE_RATE } from "@/lib/money";
 import { DEFAULT_TIMEZONE } from "@/lib/dates";
-import type { CurrencyCode, ModuleId, VerticalType } from "@/types/database";
+import type { CurrencyCode, Database, ModuleId, VerticalType } from "@/types/database";
+import { NO_TICKET, ticketInfoFromOrg, type BusinessIdentity, type TicketInfo } from "@/lib/ticket-info";
+
+export type { BusinessIdentity, TicketInfo };
 
 export interface OrgContext {
   orgId:        string | null;
@@ -15,17 +18,21 @@ export interface OrgContext {
   modules:      ModuleId[];
   timezone:     string;
   ticket:       TicketInfo;
+  identity:     BusinessIdentity;
 }
 
-/** Business data printed on tickets (pre-cuenta, recibo, comanda). */
-export interface TicketInfo {
-  address: string | null;
-  phone:   string | null;
-  taxId:   string | null;
-  footer:  string | null;
-}
 
-const NO_TICKET: TicketInfo = { address: null, phone: null, taxId: null, footer: null };
+const NO_IDENTITY: BusinessIdentity = { slug: "", logoUrl: null, slogan: null, brandColor: null, menuPublic: false };
+
+type OrgRow = Pick<Database["public"]["Tables"]["organizations"]["Row"],
+  "name" | "slug" | "currency" | "exchange_rate" | "vertical" | "enabled_modules" | "timezone" |
+  "ticket_address" | "ticket_phone" | "ticket_tax_id" | "ticket_footer" | "logo_url" | "slogan" | "brand_color" |
+  "menu_public" | "ticket_show_logo" | "ticket_paper" | "ticket_header" | "ticket_social" | "ticket_tip_percent" | "ticket_show_qr">;
+
+export const ORG_CONTEXT_COLUMNS =
+  "name, slug, currency, exchange_rate, vertical, enabled_modules, timezone, ticket_address, ticket_phone, ticket_tax_id, ticket_footer, " +
+  "logo_url, slogan, brand_color, menu_public, ticket_show_logo, ticket_paper, ticket_header, ticket_social, ticket_tip_percent, ticket_show_qr";
+
 
 const FALLBACK: OrgContext = {
   orgId:        null,
@@ -36,6 +43,7 @@ const FALLBACK: OrgContext = {
   modules:      [],
   timezone:     DEFAULT_TIMEZONE,
   ticket:       NO_TICKET,
+  identity:     NO_IDENTITY,
 };
 
 export const getOrgContext = cache(async (): Promise<OrgContext> => {
@@ -45,23 +53,11 @@ export const getOrgContext = cache(async (): Promise<OrgContext> => {
 
   const { data } = await supabase
     .from("profiles")
-    .select("organization_id, organizations(name, currency, exchange_rate, vertical, enabled_modules, timezone, ticket_address, ticket_phone, ticket_tax_id, ticket_footer)")
+    .select(`organization_id, organizations(${ORG_CONTEXT_COLUMNS})`)
     .eq("id", user.id)
     .single();
 
-  const org = data?.organizations as {
-    name:            string;
-    currency:        CurrencyCode;
-    exchange_rate:   number;
-    vertical:        VerticalType;
-    enabled_modules: ModuleId[];
-    timezone:        string;
-    ticket_address:  string | null;
-    ticket_phone:    string | null;
-    ticket_tax_id:   string | null;
-    ticket_footer:   string | null;
-  } | null;
-
+  const org = data?.organizations as unknown as OrgRow | null;
   if (!org) return FALLBACK;
 
   return {
@@ -72,11 +68,13 @@ export const getOrgContext = cache(async (): Promise<OrgContext> => {
     vertical:     org.vertical ?? "colectivo",
     modules:      org.enabled_modules ?? [],
     timezone:     org.timezone ?? DEFAULT_TIMEZONE,
-    ticket: {
-      address: org.ticket_address,
-      phone:   org.ticket_phone,
-      taxId:   org.ticket_tax_id,
-      footer:  org.ticket_footer,
+    ticket:       ticketInfoFromOrg(org),
+    identity: {
+      slug:       org.slug,
+      logoUrl:    org.logo_url,
+      slogan:     org.slogan,
+      brandColor: org.brand_color,
+      menuPublic: org.menu_public,
     },
   };
 });

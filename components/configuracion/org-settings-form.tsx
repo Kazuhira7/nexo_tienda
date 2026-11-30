@@ -2,12 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import Link from "next/link";
+import { ChevronRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
 import { updateOrgSettings } from "@/app/(owner)/configuracion/actions";
 import type { Database } from "@/types/database";
 
@@ -29,12 +28,6 @@ export default function OrgSettingsForm({ org, modules = [] }: { org: Org; modul
   const [currency, setCurrency] = useState(org.currency);
   const [model, setModel]       = useState(org.settlement_model);
   const [period, setPeriod]     = useState(org.settlement_period);
-  const [ticket, setTicket]     = useState({
-    ticket_address: org.ticket_address ?? "",
-    ticket_phone:   org.ticket_phone ?? "",
-    ticket_tax_id:  org.ticket_tax_id ?? "",
-    ticket_footer:  org.ticket_footer ?? "",
-  });
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,9 +37,6 @@ export default function OrgSettingsForm({ org, modules = [] }: { org: Org; modul
     fd.set("currency", currency);
     fd.set("settlement_model", model);
     fd.set("settlement_period", period);
-    if (hasRestaurant) {
-      for (const [k, v] of Object.entries(ticket)) fd.set(k, v);
-    }
     start(async () => {
       const result = await updateOrgSettings(org.id, fd);
       if (result.error) toast.error(result.error);
@@ -118,27 +108,14 @@ export default function OrgSettingsForm({ org, modules = [] }: { org: Org; modul
         </div>
       </section>
 
-      {/* Datos del ticket (restaurante) */}
-      {hasRestaurant && (
-        <section className="rounded-xl border bg-card p-5 space-y-4">
-          <div>
-            <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Datos para el ticket</h2>
-            <p className="text-xs text-muted-foreground mt-1">Aparecen en la pre-cuenta, el recibo y la comanda. Todos son opcionales.</p>
-          </div>
-          {([
-            ["ticket_address", "Dirección", "Ej. Del parque central 2 c. al sur", 120],
-            ["ticket_phone",   "Teléfono",  "Ej. 8888-0000", 40],
-            ["ticket_tax_id",  "RUC",       "Si tienes", 30],
-            ["ticket_footer",  "Mensaje al pie", "Ej. ¡Gracias por su visita!", 120],
-          ] as const).map(([key, label, placeholder, max]) => (
-            <div key={key} className="space-y-1.5">
-              <Label htmlFor={key}>{label}</Label>
-              <Input id={key} value={ticket[key]} maxLength={max} placeholder={placeholder}
-                onChange={(e) => setTicket((t) => ({ ...t, [key]: e.target.value }))} />
-            </div>
-          ))}
-        </section>
-      )}
+      <Link href="/mi-negocio"
+        className="flex items-center justify-between gap-3 rounded-xl border bg-card p-4 text-sm hover:bg-muted/50 transition-colors">
+        <span>
+          <span className="block font-semibold">Logo, colores y ticket</span>
+          <span className="block text-xs text-muted-foreground">Ahora están en Mi negocio{hasRestaurant ? ", junto con tu carta digital con QR" : ""}.</span>
+        </span>
+        <ChevronRightIcon className="size-4 text-muted-foreground" />
+      </Link>
 
       {/* Modelo de liquidación */}
       {hasBrands && (

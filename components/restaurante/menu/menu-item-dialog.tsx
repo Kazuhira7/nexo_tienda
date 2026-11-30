@@ -12,6 +12,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { saveMenuItem } from "@/app/(owner)/menu/actions";
+import ImageUpload from "@/components/image-upload";
 import type { Database, PrepStation } from "@/types/database";
 
 type Category  = Database["public"]["Tables"]["menu_categories"]["Row"];
@@ -37,6 +38,7 @@ export default function MenuItemDialog({
   const [categoryId, setCatId]  = useState<string>(item?.category_id ?? defaultCategoryId ?? NO_CATEGORY);
   const [station, setStation]   = useState<PrepStation>(item?.prep_station ?? "kitchen");
   const [active, setActive]     = useState(item?.active ?? true);
+  const [image, setImage]       = useState<string | null>(item?.image_url ?? null);
   const [groupIds, setGroupIds] = useState<string[]>(itemGroupIds);
   const [error, setError]       = useState<string | null>(null);
   const [pending, start]        = useTransition();
@@ -61,6 +63,7 @@ export default function MenuItemDialog({
         cost:         get("cost") === "" ? null : get("cost"),
         description:  get("description") || null,
         prep_station: station,
+        image_url:    image,
         active,
         sort_order:   get("sort_order") || "0",
         group_ids:    groupIds,
@@ -89,6 +92,12 @@ export default function MenuItemDialog({
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-4 mt-2">
+            <div className="space-y-1.5">
+              <Label>Foto</Label>
+              <ImageUpload folder="menu" value={image} onChange={setImage} label="Agregar foto del platillo" />
+              <p className="text-xs text-muted-foreground">Sale en tu carta digital y en la pantalla del mesero. Una foto bien iluminada vende más.</p>
+            </div>
+
             <div className="space-y-1.5">
               <Label htmlFor="mi-name">Nombre *</Label>
               <Input id="mi-name" name="name" defaultValue={item?.name} placeholder="Ej. Churrasco" required />

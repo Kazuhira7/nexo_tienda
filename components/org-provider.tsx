@@ -5,6 +5,7 @@ import type { CurrencyCode, ModuleId, VerticalType } from "@/types/database";
 import { formatMoney, DEFAULT_EXCHANGE_RATE } from "@/lib/money";
 
 interface OrgContextValue {
+  orgId:        string | null;
   currency:     CurrencyCode;
   exchangeRate: number;
   orgName:      string;
@@ -13,6 +14,7 @@ interface OrgContextValue {
 }
 
 const OrgContext = createContext<OrgContextValue>({
+  orgId:        null,
   currency:     "NIO",
   exchangeRate: DEFAULT_EXCHANGE_RATE,
   orgName:      "",
@@ -22,6 +24,7 @@ const OrgContext = createContext<OrgContextValue>({
 
 export function OrgProvider({
   children,
+  orgId = null,
   currency,
   exchangeRate,
   orgName,
@@ -29,6 +32,7 @@ export function OrgProvider({
   modules = [],
 }: {
   children:     React.ReactNode;
+  orgId?:       string | null;
   currency:     CurrencyCode;
   exchangeRate: number;
   orgName:      string;
@@ -36,7 +40,7 @@ export function OrgProvider({
   modules?:     readonly string[];
 }) {
   return (
-    <OrgContext.Provider value={{ currency, exchangeRate, orgName, vertical, modules }}>
+    <OrgContext.Provider value={{ orgId, currency, exchangeRate, orgName, vertical, modules }}>
       {children}
     </OrgContext.Provider>
   );
