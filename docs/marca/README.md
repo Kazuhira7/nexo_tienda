@@ -22,3 +22,9 @@ compra del dominio.
 
 Las propuestas anteriores (Ventti con V, Tiangue) están en `propuestas.json` y en las hojas `*-identidad.png`, como
 historial.
+
+## AG Systems (la empresa)
+
+Ventti es "by AG Systems". La empresa tiene su propio logo: una **flor de sacuanjoche** blanca con centro amarillo
+`#FACC15` sobre azul `#1D4ED8` (`COMPANY` en `lib/brand.ts`, componentes `CompanyMark` y `CompanyCredit`). Aparece en
+"Desarrollado por AG Systems".

@@ -33,9 +33,19 @@ export default async function OpengraphImage() {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
-          <div style={{ display: "flex", alignItems: "baseline" }}>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <svg width="64" height="64" viewBox="0 0 512 512" style={{ marginRight: 16, borderRadius: 14, boxShadow: "0 0 0 2px rgba(255,255,255,0.4)" }}>
+              <rect width="512" height="512" rx="112" fill={C.primary} />
+              {BRAND.mark.map((m, i) => {
+                const color = m.tone === "accent" ? C.accent : "#fff";
+                return (
+                  <path key={i} d={m.d} fill={m.fill ? color : "none"} stroke={m.stroke ? color : "none"}
+                    strokeWidth={m.stroke} strokeLinecap="round" strokeLinejoin="round" />
+                );
+              })}
+            </svg>
             <span style={{ fontFamily: "Sora", fontSize: 54, letterSpacing: -1.5 }}>{BRAND.name}</span>
-            <span style={{ marginLeft: 14, fontSize: 22, color: "rgba(255,255,255,0.65)" }}>by {BRAND.company}</span>
+            <span style={{ marginLeft: 14, marginTop: 18, fontSize: 22, color: "rgba(255,255,255,0.65)" }}>by {BRAND.company}</span>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column" }}>

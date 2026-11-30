@@ -7,6 +7,7 @@ import { SALES, formatNio, whatsappUrl } from "@/lib/site";
 import BrandBackdrop from "@/components/auth/brand-backdrop";
 import SignOutButton from "@/components/sign-out-button";
 import { BRAND } from "@/lib/brand";
+import { Wordmark } from "@/components/auth/hero-parts";
 
 export const metadata: Metadata = { title: `Activa tu cuenta · ${BRAND.name}` };
 
@@ -41,9 +42,8 @@ export default async function SuscripcionPage() {
     <main className="relative min-h-[100svh] overflow-hidden bg-brand-deep text-white flex items-center justify-center px-5 py-10">
       <BrandBackdrop />
       <div className="relative z-10 w-full max-w-md">
-        <div className="flex items-baseline gap-2 mb-8">
-          <span className="font-heading text-3xl font-bold tracking-tight">{BRAND.name}</span>
-          <span className="text-xs font-medium text-white/60">by {BRAND.company}</span>
+        <div className="mb-8">
+          <Wordmark />
         </div>
 
         <div className="rounded-3xl bg-card text-card-foreground p-6 sm:p-8 shadow-2xl space-y-6">

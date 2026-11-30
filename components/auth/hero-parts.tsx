@@ -1,13 +1,15 @@
 // Pieces of the sign-in hero: wordmark and the reveal headline (CSS motion, nx-* in globals.css).
 
 import { BRAND } from "@/lib/brand";
+import { BrandIcon } from "@/components/brand-logo";
 type Style = React.CSSProperties & Record<`--${string}`, string | number>;
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <div className={`flex items-baseline gap-2 nx-fade ${className ?? ""}`} style={{ "--d": "0s" } as Style}>
+    <div className={`flex items-center gap-2.5 nx-fade ${className ?? ""}`} style={{ "--d": "0s" } as Style}>
+      <BrandIcon className="size-9 shrink-0 rounded-[10px] ring-1 ring-white/40 shadow-[0_8px_18px_-8px_rgba(0,0,0,0.55)]" />
       <span className="font-heading text-3xl font-bold tracking-tight">{BRAND.name}</span>
-      <span className="text-xs font-medium text-white/60 tracking-wide">by {BRAND.company}</span>
+      <span className="self-end mb-1 text-xs font-medium text-white/60 tracking-wide">by {BRAND.company}</span>
     </div>
   );
 }

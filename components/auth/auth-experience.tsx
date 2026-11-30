@@ -9,6 +9,7 @@ import { Headline, Wordmark } from "@/components/auth/hero-parts";
 import LoginForm from "@/components/auth/login-form";
 import RegisterForm from "@/components/auth/register-form";
 import { BRAND } from "@/lib/brand";
+import { CompanyCredit } from "@/components/brand-logo";
 
 type Tab = "login" | "register";
 
@@ -122,7 +123,7 @@ export default function AuthExperience({ initial = "intro", children }: Props) {
           </div>
 
           <p className={`mt-5 text-center sm:text-left text-xs text-white/50 transition-opacity duration-300 ${open ? "opacity-0 lg:opacity-100" : ""}`}>
-            Desarrollado por {BRAND.company}
+            <CompanyCredit />
           </p>
         </div>
 
@@ -193,7 +194,7 @@ export default function AuthExperience({ initial = "intro", children }: Props) {
         <p className="pb-[max(env(safe-area-inset-bottom),1rem)] pt-2 text-center text-xs text-muted-foreground">
           <span className="font-heading font-bold text-foreground/80">{BRAND.name}</span>
           <span className="mx-1.5">·</span>
-          Desarrollado por <span className="font-medium text-foreground/80">{BRAND.company}</span>
+          <CompanyCredit strong="font-medium text-foreground/80" />
         </p>
       </div>
     </div>

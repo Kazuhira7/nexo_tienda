@@ -15,6 +15,7 @@ import { CollectivePreview, RestaurantPreview, StorePreview } from "@/components
 import PwaRedirect from "@/components/landing/pwa-redirect";
 import { SALES, formatNio, whatsappUrl } from "@/lib/site";
 import { BRAND } from "@/lib/brand";
+import { CompanyCredit } from "@/components/brand-logo";
 
 type Style = React.CSSProperties & Record<`--${string}`, string | number>;
 type Feature = { icon: typeof StoreIcon; title: string; text: string };
@@ -463,7 +464,7 @@ export default function LandingPage() {
           <p>
             <span className="font-heading font-bold text-foreground/80">{BRAND.name}</span>
             <span className="mx-1.5">·</span>
-            Desarrollado por <span className="font-medium text-foreground/80">{BRAND.company}</span>
+            <CompanyCredit strong="font-medium text-foreground/80" />
             <span className="mx-1.5">·</span>
             Hecho en Nicaragua
           </p>

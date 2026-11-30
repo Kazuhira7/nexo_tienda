@@ -8,6 +8,7 @@ import { loginWithPin } from "@/lib/staff-actions";
 import PinKeypad from "@/components/staff/pin-keypad";
 import BrandBackdrop from "@/components/auth/brand-backdrop";
 import { BRAND } from "@/lib/brand";
+import { CompanyCredit } from "@/components/brand-logo";
 
 interface Props {
   orgName:   string;
@@ -55,7 +56,7 @@ export default function PinPad({ orgName, canLeave }: Props) {
               Ir al panel de administración
             </Link>
           )}
-          <p className="text-xs text-white/50">{BRAND.name} · Desarrollado por {BRAND.company}</p>
+          <p className="text-xs text-white/50">{BRAND.name} · <CompanyCredit /></p>
         </div>
       </div>
     </div>

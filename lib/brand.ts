@@ -12,13 +12,21 @@ export type MarkShape = {
   stroke?: number;
 };
 
+/** The maker (AG Systems): its own mark, a sacuanjoche (Nicaragua's national flower) on blue. */
+export const COMPANY = {
+  name: "AG Systems",
+  colors: { primary: "#1D4ED8", accent: "#FACC15" },
+  /** One petal on the 512 grid; the flower is this petal rotated 5 times (72°) around the center. */
+  petal: "M256 256C246 170 286 100 362 96C380 168 336 236 256 256Z",
+} as const;
+
 export const BRAND = {
   /** Wordmark, as drawn in the logo (lowercase by design). */
   name: "ventti",
   /** In titles and sentences that start with it. */
   displayName: "Ventti",
   /** Maker shown in "Desarrollado por …". */
-  company: "AG Systems",
+  company: COMPANY.name,
   colors: {
     primary: "#EA580C", // brand orange (logo, brand surfaces)
     accent:  "#1E3A8A", // "azul noche": main call to action and the smile in the logo
