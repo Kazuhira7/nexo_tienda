@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { VERTICAL_PRESETS } from "@/lib/modules";
 import { z } from "zod";
+import { TERMS_VERSION } from "@/lib/legal";
 
 const RegisterSchema = z.object({
   business_name: z.string().min(2, "El nombre del negocio es muy corto").max(80),
@@ -14,6 +15,7 @@ const RegisterSchema = z.object({
                    .refine((v) => v.replace(/\D/g, "").length >= 8, "Escribe un número de WhatsApp válido"),
   email:         z.string().email("Correo inválido"),
   password:      z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
+  accept_terms:  z.literal("on", { error: "Debes aceptar los Términos y la Política de Privacidad" }),
 });
 
 const SIGNUP_LIMIT = 3;
@@ -76,6 +78,8 @@ export async function registerBusiness(formData: FormData) {
       vertical,
       enabled_modules: VERTICAL_PRESETS[vertical],
       owner_phone,
+      terms_accepted_at: new Date().toISOString(),
+      terms_version:     TERMS_VERSION,
     })
     .select("id")
     .single();

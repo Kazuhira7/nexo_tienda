@@ -105,7 +105,7 @@ const INCLUDED = [
   "Configuración inicial y carga de tus productos o menú",
   "Soporte por WhatsApp",
   "Mejoras y actualizaciones incluidas",
-  "Sin contrato: cancelas cuando quieras",
+  "Contrato claro, mes a mes, sin letra pequeña",
 ];
 
 const FAQS = [
@@ -250,7 +250,7 @@ export default function LandingPage() {
                   : <a href="#precio" className={CTA_GHOST}>Ver precio</a>}
               </div>
               <ul className="nx-fade mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/80" style={{ "--d": "0.65s" } as Style}>
-                {[TRIAL, `Luego ${PRICE} al mes`, "Sin contrato"].map((t) => (
+                {[TRIAL, "Soporte en Nicaragua", "Contrato claro"].map((t) => (
                   <li key={t} className="flex items-center gap-1.5">
                     <CheckIcon className="size-4 text-brand-highlight" strokeWidth={3} />
                     {t}
@@ -468,7 +468,9 @@ export default function LandingPage() {
             <span className="mx-1.5">·</span>
             Hecho en Nicaragua
           </p>
-          <nav className="flex items-center gap-5">
+          <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+            <Link href="/terminos" className="hover:text-foreground transition-colors">Términos</Link>
+            <Link href="/privacidad" className="hover:text-foreground transition-colors">Privacidad</Link>
             <Link href="/login" className="hover:text-foreground transition-colors">Iniciar sesión</Link>
             <Link href="/registro" className="hover:text-foreground transition-colors">Crear mi negocio</Link>
           </nav>

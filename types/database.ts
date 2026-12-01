@@ -138,6 +138,11 @@ export type Database = {
           ticket_social:      string | null;
           ticket_tip_percent: number | null;
           ticket_show_qr:     boolean;
+          terms_accepted_at:    string | null;
+          terms_version:        string | null;
+          contract_accepted_at: string | null;
+          contract_version:     string | null;
+          contract_accepted_by: string | null;
           created_at:         string;
         };
         Insert: {
@@ -171,6 +176,11 @@ export type Database = {
           ticket_social?:      string | null;
           ticket_tip_percent?: number | null;
           ticket_show_qr?:     boolean;
+          terms_accepted_at?:    string | null;
+          terms_version?:        string | null;
+          contract_accepted_at?: string | null;
+          contract_version?:     string | null;
+          contract_accepted_by?: string | null;
           created_at?:        string;
         };
         Update: {
@@ -204,6 +214,11 @@ export type Database = {
           ticket_social?:      string | null;
           ticket_tip_percent?: number | null;
           ticket_show_qr?:     boolean;
+          terms_accepted_at?:    string | null;
+          terms_version?:        string | null;
+          contract_accepted_at?: string | null;
+          contract_version?:     string | null;
+          contract_accepted_by?: string | null;
           created_at?:        string;
         };
         Relationships: [];
@@ -1100,6 +1115,8 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      // ── Contrato de servicio (025) ──
+      accept_contract: { Args: { p_version: string }; Returns: string };
       // ── Carta pública (024): null si el negocio no la publicó o su cuenta está cerrada ──
       public_menu: {
         Args: { p_slug: string; p_table?: string | null };
