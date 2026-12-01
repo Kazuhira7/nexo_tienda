@@ -90,9 +90,9 @@ export function isNavActive(pathname: string, href: string): boolean {
 /** One color per group, so each area of the app is recognizable at a glance (dark sidebar / light menus). */
 export const NAV_SECTION_TONE: Record<NavSection, { onDark: string; onLight: string; dot: string }> = {
   home:       { onDark: "text-slate-200",   onLight: "text-slate-600",   dot: "bg-slate-300" },
-  restaurant: { onDark: "text-orange-300",  onLight: "text-orange-600",  dot: "bg-orange-400" },
-  sales:      { onDark: "text-emerald-300", onLight: "text-emerald-600", dot: "bg-emerald-400" },
-  products:   { onDark: "text-sky-300",     onLight: "text-sky-600",     dot: "bg-sky-400" },
+  restaurant: { onDark: "text-orange-300",  onLight: "text-orange-700",  dot: "bg-orange-400" },
+  sales:      { onDark: "text-emerald-300", onLight: "text-emerald-700", dot: "bg-emerald-400" },
+  products:   { onDark: "text-sky-300",     onLight: "text-sky-700",     dot: "bg-sky-400" },
   team:       { onDark: "text-violet-300",  onLight: "text-violet-600",  dot: "bg-violet-400" },
   account:    { onDark: "text-slate-300",   onLight: "text-slate-500",   dot: "bg-slate-400" },
 };

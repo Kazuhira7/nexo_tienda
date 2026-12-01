@@ -14,7 +14,7 @@ import type { BrandPaymentType } from "@/types/database";
 const TYPE_META: Record<BrandPaymentType, { label: string; sign: "out" | "in"; tone: string }> = {
   payout:      { label: "Pago a la marca",  sign: "out", tone: "text-foreground" },
   fee_charge:  { label: "Cuota cargada",    sign: "in",  tone: "text-amber-600 dark:text-amber-400" },
-  fee_payment: { label: "Cuota recibida",   sign: "in",  tone: "text-emerald-600 dark:text-emerald-400" },
+  fee_payment: { label: "Cuota recibida",   sign: "in",  tone: "text-emerald-700 dark:text-emerald-400" },
 };
 
 const METHOD_LABEL: Record<string, string> = {

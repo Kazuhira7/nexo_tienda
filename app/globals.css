@@ -93,7 +93,7 @@
   --accent:           oklch(0.379 0.146 265.522);  /* #1E3A8A azul noche CTA */
   --accent-foreground: oklch(0.985 0 0);
 
-  --destructive:      oklch(0.577 0.245 27.325);
+  --destructive:      oklch(0.505 0.213 27.518);   /* #C10007: 5.5:1 also on its light tint */
   --border:           oklch(0.915 0.01 255);
   --input:            oklch(0.88 0.012 255);
   --ring:             oklch(0.553 0.195 38.402);
@@ -120,6 +120,12 @@
    MODO OSCURO — aplica sobre cualquier tema
    ============================================================ */
 .dark {
+  /* Brand on dark: lighter orange with dark text (the light-mode orange only reaches 3.5:1 on these backgrounds) */
+  --primary:            oklch(0.75 0.183 55.934);   /* #FB923C */
+  --primary-foreground: oklch(0.2 0.03 40);
+  --ring:               oklch(0.75 0.183 55.934);
+  --accent:             oklch(0.785 0.115 274.713); /* #A5B4FC: "azul noche" readable on dark */
+  --accent-foreground:  oklch(0.2 0.03 264);
   /* Fondos */
   --background:       oklch(0.16 0.022 264);
   --foreground:       oklch(0.95 0 0);
@@ -139,7 +145,7 @@
   --input:            oklch(0.26 0.02 264);
 
   /* Destructivo más visible en dark */
-  --destructive:      oklch(0.65 0.22 25);
+  --destructive:      oklch(0.72 0.17 22);
 
   /* Sidebar */
   --sidebar:          oklch(0.18 0.022 264);

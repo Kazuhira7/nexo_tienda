@@ -23,7 +23,7 @@ export default function Receipt({ header, meta, lines, total, footer, className 
       <div className="receipt-print -mt-1.5 drop-shadow-[0_18px_24px_rgba(124,45,18,0.18)]">
         <div className="receipt-paper bg-white px-6 pb-8 pt-7 font-receipt text-[13px] text-[#1C1917]">
           <p className="text-center text-[11px] font-semibold uppercase tracking-[0.3em] text-[#9A3412]">{header}</p>
-          {meta && <p className="mt-1 text-center text-[11px] text-neutral-500">{meta}</p>}
+          {meta && <p className="mt-1 text-center text-[11px] text-neutral-600">{meta}</p>}
           <div className="my-4 border-t border-dashed border-neutral-300" />
           <ul className="space-y-3">
             {lines.map((l) => (
@@ -33,7 +33,7 @@ export default function Receipt({ header, meta, lines, total, footer, className 
                   <span aria-hidden className="mb-1 flex-1 border-b border-dotted border-neutral-300" />
                   <span className="shrink-0 font-semibold text-[#C2410C]">{l.value ?? "✓"}</span>
                 </div>
-                {l.note && <p className="mt-0.5 font-sans text-[13px] leading-snug text-neutral-500">{l.note}</p>}
+                {l.note && <p className="mt-0.5 font-sans text-[13px] leading-snug text-neutral-600">{l.note}</p>}
               </li>
             ))}
           </ul>
@@ -46,7 +46,7 @@ export default function Receipt({ header, meta, lines, total, footer, className 
               </div>
             </>
           )}
-          {footer && <p className="mt-5 text-center text-[11px] uppercase tracking-[0.2em] text-neutral-400">{footer}</p>}
+          {footer && <p className="mt-5 text-center text-[11px] uppercase tracking-[0.2em] text-neutral-600">{footer}</p>}
         </div>
       </div>
     </div>

@@ -131,8 +131,8 @@ export default function BrandTicketForm({ orgId, org, hasRestaurant }: {
                   : <span className="font-heading text-lg font-bold" style={{ color: accent }}>{initials(org.name)}</span>}
               </div>
               <div className="min-w-0">
-                <p className="font-heading text-lg font-bold leading-tight truncate">{org.name}</p>
-                <p className="text-sm text-white/80 truncate">{form.slogan || "Tu eslogan aparece aquí"}</p>
+                <p className="font-heading text-lg font-bold leading-tight break-words">{org.name}</p>
+                <p className="text-sm text-white/90 break-words">{form.slogan || "Tu eslogan aparece aquí"}</p>
               </div>
             </div>
           </div>

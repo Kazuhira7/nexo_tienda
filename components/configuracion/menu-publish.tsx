@@ -59,7 +59,7 @@ export default function MenuPublish({ slug, initialPublic, tableCount, itemCount
         <div className="min-w-0 space-y-3">
           <p className="text-sm font-semibold">Enlace de tu carta</p>
           <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2">
-            <span className="truncate font-mono text-xs">{url}</span>
+            <span className="min-w-0 break-all font-mono text-xs">{url}</span>
             <button type="button" disabled={!published} className="ml-auto shrink-0 text-muted-foreground hover:text-foreground" aria-label="Copiar enlace"
               onClick={() => navigator.clipboard.writeText(url).then(() => toast.success("Enlace copiado"))}>
               <CopyIcon className="size-4" />

@@ -8,7 +8,7 @@ export function BrandName({ className = "" }: { className?: string }) {
 /** "ventti" inside a sentence: official face, slightly smaller (Unbounded is wide), in orange — or white on brand orange. */
 export function BrandWord({ onDark = false, className = "" }: { onDark?: boolean; className?: string }) {
   return (
-    <span className={`font-display font-semibold tracking-[-0.03em] text-[0.92em] ${onDark ? "text-white underline decoration-2 underline-offset-4 decoration-white/50" : "text-primary"} ${className}`}>
+    <span className={`font-display font-semibold tracking-[-0.03em] text-[0.92em] ${onDark ? "text-white underline decoration-2 underline-offset-4 decoration-white/50" : "text-brand-accent"} ${className}`}>
       {BRAND.name}
     </span>
   );

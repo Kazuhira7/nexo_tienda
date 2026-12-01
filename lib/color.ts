@@ -15,3 +15,22 @@ export function initials(name: string): string {
 
 /** The business color, or the product's orange when none was chosen. */
 export const DEFAULT_BUSINESS_COLOR = "#C2410C";
+
+function luminance(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * ch(n >> 16) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255);
+}
+
+/** WCAG contrast ratio between two #RRGGBB colors. */
+export function contrast(a: string, b: string): number {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
+/** The business color, darkened just enough to read as text on white (4.5:1). */
+export function readableOnWhite(hex: string): string {
+  let c = hex;
+  for (let i = 0; i < 12 && contrast(c, "#ffffff") < 4.5; i++) c = shade(c, -0.08);
+  return c;
+}

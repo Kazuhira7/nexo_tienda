@@ -46,7 +46,7 @@ export default function CashOpeningForm({ opening, closed }: Props) {
       <section className="rounded-xl border bg-card p-5 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
         <div className="flex items-center gap-3 min-w-0">
           <span className="size-10 rounded-full bg-emerald-100 dark:bg-emerald-950/40 flex items-center justify-center shrink-0">
-            <LockOpenIcon className="size-5 text-emerald-600" />
+            <LockOpenIcon className="size-5 text-emerald-700" />
           </span>
           <div className="min-w-0">
             <p className="font-semibold">Caja abierta · fondo {fmt(opening.opening_cash)}</p>

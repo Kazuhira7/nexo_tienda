@@ -157,7 +157,7 @@ export default function CobrarScreen({ order, items, payments, business, cashOpe
         {/* ── Panel de pago ── */}
         {closed ? (
           <div className="rounded-2xl border bg-card p-6 text-center space-y-3 print:hidden animate-in fade-in zoom-in-95 duration-300">
-            <CheckCircle2Icon className="size-16 text-emerald-600 mx-auto animate-check" />
+            <CheckCircle2Icon className="size-16 text-emerald-700 mx-auto animate-check" />
             <p className="text-lg font-semibold">
               {order.status === "paid" ? "Cuenta pagada" : "Orden cancelada"}
             </p>

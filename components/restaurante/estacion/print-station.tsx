@@ -182,7 +182,7 @@ export default function PrintStation({ tickets, timezone }: { tickets: KitchenTi
                       #{t.ticket_number} · {t.title}
                       {t.round > 1 && <span className="text-muted-foreground font-normal"> · ronda {t.round}</span>}
                     </p>
-                    <p className="text-xs text-muted-foreground truncate">
+                    <p className="text-xs text-muted-foreground break-words">
                       {time(t.created_at)}{t.staff && ` · ${t.staff}`} · {t.items.map((i) => `${i.qty} ${i.name}`).join(", ")}
                     </p>
                   </div>

@@ -20,16 +20,16 @@ export default function SettingsNav({ sections }: { sections: SettingsSection[] 
 
   return (
     <nav aria-label="Secciones de configuración"
-      className="-mx-4 flex gap-1 overflow-x-auto border-b px-4 pb-px [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-col lg:gap-0.5 lg:border-b-0 lg:px-0">
+      className="flex flex-wrap gap-2 lg:flex-col lg:flex-nowrap lg:gap-0.5">
       {sections.map((s) => {
         const Icon = ICONS[s.icon];
         const on = active(s.href);
         return (
           <Link key={s.href} href={s.href} aria-current={on ? "page" : undefined}
             className={cn(
-              "group flex shrink-0 items-center gap-2.5 whitespace-nowrap text-sm font-medium transition-colors",
-              "border-b-2 px-2.5 py-2.5 lg:rounded-md lg:border-b-0 lg:px-3 lg:py-2",
-              on ? "border-primary text-foreground lg:bg-muted" : "border-transparent text-muted-foreground hover:text-foreground lg:hover:bg-muted/60",
+              "group flex min-h-11 items-center gap-2.5 rounded-md border text-sm font-medium transition-colors",
+              "px-3 py-2 lg:min-h-0 lg:border-0",
+              on ? "border-primary bg-primary/10 text-foreground lg:bg-muted" : "border-border bg-card text-foreground/80 hover:text-foreground lg:bg-transparent lg:hover:bg-muted/60",
             )}>
             <Icon className={cn("size-4 shrink-0", on ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
             <span className="lg:flex lg:flex-col">

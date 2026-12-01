@@ -163,7 +163,7 @@ export default async function CajaPage() {
                     </p>
                   </div>
                   {cuadrado ? (
-                    <Badge variant="outline" className="text-emerald-600 border-emerald-300">
+                    <Badge variant="outline" className="text-emerald-700 border-emerald-300 dark:text-emerald-300 dark:border-emerald-700">
                       Cuadrado
                     </Badge>
                   ) : (
