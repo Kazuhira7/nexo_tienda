@@ -229,8 +229,8 @@ export default function LandingPage() {
               </p>
               <h1 className="nx-fade mt-5 font-display font-bold tracking-[-0.035em] text-balance text-[2.6rem] leading-[1] sm:text-[3.4rem] lg:text-[4rem]"
                 style={{ "--d": "0.2s" } as Style}>
-                Deja el <em className="font-serif font-normal italic tracking-normal text-white/90">cuaderno</em>. Lleva tu negocio en{" "}
-                <span className="relative inline-block font-extrabold text-brand-highlight">
+                Deja el cuaderno. Lleva tu negocio en{" "}
+                <span className="relative inline-block font-serif font-normal italic tracking-normal text-[1.12em] leading-none pr-1 text-brand-highlight">
                   {BRAND.name}
                   <svg aria-hidden viewBox="0 0 120 12" preserveAspectRatio="none"
                     className="absolute left-0 -bottom-1.5 h-2.5 w-full overflow-visible">

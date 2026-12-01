@@ -43,7 +43,7 @@ export function Headline({ className }: { className?: string }) {
       <p className="mt-1 lg:mt-2 font-display font-bold tracking-[-0.03em] text-[2.1rem] sm:text-4xl lg:text-[3rem] leading-tight">
         <span className="nx-word" style={{ "--w": finalAt } as Style}>¡todo&nbsp;</span>
         <span className="nx-word" style={{ "--w": finalAt + 1 } as Style}>en&nbsp;</span>
-        <span className="nx-word relative font-extrabold text-brand-highlight" style={{ "--w": finalAt + 2 } as Style}>
+        <span className="nx-word relative font-serif font-normal italic tracking-normal text-[1.12em] pr-1 text-brand-highlight" style={{ "--w": finalAt + 2 } as Style}>
           {BRAND.name}!
           {/* the spark lands here */}
           <svg aria-hidden viewBox="0 0 120 12" preserveAspectRatio="none"

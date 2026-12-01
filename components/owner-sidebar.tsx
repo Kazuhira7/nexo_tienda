@@ -5,12 +5,10 @@ import { usePathname } from "next/navigation";
 import { ShoppingCartIcon, SettingsIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import UserMenu from "@/components/user-menu";
-import NavPending from "@/components/nav-pending";
-import { NAV_SECTION_LABELS, NAV_SECTION_TONE, isNavActive, visibleNavItems, type NavItem } from "@/components/nav-items";
+import NavGroups from "@/components/nav-groups";
+import { NAV_SECTION_TONE, isNavActive, visibleNavItems } from "@/components/nav-items";
 import type { UserRole } from "@/types/database";
 import { OrgBadge } from "@/components/org-badge";
-
-const SIDEBAR_SECTIONS: NavItem["section"][] = ["main", "operations", "finance"];
 
 interface Props {
   userName: string;
@@ -34,14 +32,8 @@ export default function OwnerSidebar({ userName, orgName, orgLogo, modules, role
     }`;
 
   // "/ventas/nueva" is the CTA button, not a list item
-  const items = visibleNavItems(modules, role).filter((i) => i.href !== "/ventas/nueva");
-  const sections = SIDEBAR_SECTIONS
-    .map((section) => ({
-      key:   section,
-      label: NAV_SECTION_LABELS[section],
-      items: items.filter((i) => i.section === section),
-    }))
-    .filter((s) => s.items.length > 0);
+  const items = visibleNavItems(modules, role).filter((i) => i.section !== "account" && i.href !== "/ventas/nueva");
+
 
   return (
     <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 w-56 bg-brand-deep text-white z-40 dark:border-r dark:border-white/10">
@@ -69,27 +61,9 @@ export default function OwnerSidebar({ userName, orgName, orgLogo, modules, role
         </div>
       )}
 
-      {/* Navegación */}
-      <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-5">
-        {sections.map((section) => (
-          <div key={section.key}>
-            {section.label && (
-              <p className="flex items-center gap-2 text-[10.5px] font-semibold text-slate-400 uppercase tracking-[0.12em] px-3 mb-1.5">
-                <span className={`size-1.5 rounded-full ${NAV_SECTION_TONE[section.key].dot}`} />
-                {section.label}
-              </p>
-            )}
-            <div className="space-y-0.5">
-              {section.items.map(({ href, label, icon: Icon }) => (
-                <Link key={href} href={href} className={linkClass(href)}>
-                  <Icon className={`size-4 shrink-0 ${NAV_SECTION_TONE[section.key].onDark}`} />
-                  <span className="flex-1">{label}</span>
-                  <NavPending />
-                </Link>
-              ))}
-            </div>
-          </div>
-        ))}
+      {/* Navegación por grupos desplegables */}
+      <nav className="flex-1 overflow-y-auto px-3 py-3">
+        <NavGroups items={items} tone="dark" />
       </nav>
 
       {/* Fondo del sidebar */}

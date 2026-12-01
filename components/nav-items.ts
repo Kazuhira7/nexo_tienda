@@ -22,41 +22,53 @@ import {
 } from "lucide-react";
 import type { ModuleId, UserRole } from "@/types/database";
 
+export type NavSection = "home" | "restaurant" | "sales" | "products" | "team" | "account";
+
 export interface NavItem {
   href:     string;
   label:    string;
   icon:     typeof LayoutDashboardIcon;
   module?:  ModuleId;         // undefined = always visible
   roles?:   UserRole[];       // undefined = owner only
-  section:  "main" | "operations" | "finance" | "account";
+  section:  NavSection;
   mobile:   "primary" | "more";
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard",     label: "Inicio",         icon: LayoutDashboardIcon, section: "main",       mobile: "primary" },
-  { href: "/salon",         label: "Salón",          icon: UtensilsCrossedIcon, section: "main",       mobile: "primary", module: "restaurant", roles: ["owner", "terminal"] },
-  { href: "/cocina",        label: "Cocina",         icon: ChefHatIcon,         section: "main",       mobile: "primary", module: "kitchen",    roles: ["owner", "terminal"] },
-  { href: "/ventas/nueva",  label: "Vender",         icon: ShoppingCartIcon,    section: "main",       mobile: "primary", module: "pos" },
-  { href: "/ventas",        label: "Ventas",         icon: ReceiptIcon,         section: "operations", mobile: "primary", module: "pos" },
-  { href: "/inventario",    label: "Inventario",     icon: PackageIcon,         section: "operations", mobile: "primary", module: "inventory" },
-  { href: "/impresion",     label: "Impresión",      icon: PrinterIcon,         section: "operations", mobile: "more",    module: "restaurant", roles: ["owner", "terminal"] },
-  { href: "/menu",          label: "Menú",           icon: BookOpenIcon,        section: "operations", mobile: "more",    module: "restaurant" },
-  { href: "/mesas",         label: "Mesas",          icon: LayoutGridIcon,      section: "operations", mobile: "more",    module: "restaurant" },
-  { href: "/equipo",        label: "Equipo",         icon: IdCardIcon,          section: "operations", mobile: "more",    module: "restaurant" },
-  { href: "/marcas",        label: "Marcas",         icon: StoreIcon,           section: "operations", mobile: "more",    module: "brands" },
-  { href: "/importar",      label: "Importar CSV",   icon: UploadIcon,          section: "operations", mobile: "more",    module: "inventory" },
-  { href: "/reportes",      label: "Reportes",       icon: BarChart3Icon,       section: "finance",    mobile: "more",    module: "restaurant" },
-  { href: "/caja",          label: "Caja",           icon: CalculatorIcon,      section: "finance",    mobile: "more",    module: "cash" },
-  { href: "/clientes",      label: "Clientes",       icon: UsersIcon,           section: "finance",    mobile: "more",    module: "customers" },
-  { href: "/liquidaciones", label: "Liquidaciones",  icon: WalletIcon,          section: "finance",    mobile: "more",    module: "settlements" },
+  { href: "/dashboard",     label: "Inicio",         icon: LayoutDashboardIcon, section: "home",       mobile: "primary" },
+  { href: "/ventas/nueva",  label: "Vender",         icon: ShoppingCartIcon,    section: "sales",      mobile: "primary", module: "pos" },
+  // Restaurante
+  { href: "/salon",         label: "Salón",          icon: UtensilsCrossedIcon, section: "restaurant", mobile: "primary", module: "restaurant", roles: ["owner", "terminal"] },
+  { href: "/cocina",        label: "Cocina",         icon: ChefHatIcon,         section: "restaurant", mobile: "primary", module: "kitchen",    roles: ["owner", "terminal"] },
+  { href: "/menu",          label: "Menú",           icon: BookOpenIcon,        section: "restaurant", mobile: "more",    module: "restaurant" },
+  { href: "/mesas",         label: "Mesas",          icon: LayoutGridIcon,      section: "restaurant", mobile: "more",    module: "restaurant" },
+  { href: "/impresion",     label: "Impresión",      icon: PrinterIcon,         section: "restaurant", mobile: "more",    module: "restaurant", roles: ["owner", "terminal"] },
+  // Ventas y caja
+  { href: "/ventas",        label: "Ventas",         icon: ReceiptIcon,         section: "sales",      mobile: "primary", module: "pos" },
+  { href: "/caja",          label: "Caja",           icon: CalculatorIcon,      section: "sales",      mobile: "more",    module: "cash" },
+  { href: "/clientes",      label: "Clientes",       icon: UsersIcon,           section: "sales",      mobile: "more",    module: "customers" },
+  // Productos
+  { href: "/inventario",    label: "Inventario",     icon: PackageIcon,         section: "products",   mobile: "primary", module: "inventory" },
+  { href: "/importar",      label: "Importar CSV",   icon: UploadIcon,          section: "products",   mobile: "more",    module: "inventory" },
+  { href: "/marcas",        label: "Marcas",         icon: StoreIcon,           section: "products",   mobile: "more",    module: "brands" },
+  // Equipo y reportes
+  { href: "/reportes",      label: "Reportes",       icon: BarChart3Icon,       section: "team",       mobile: "more",    module: "restaurant" },
+  { href: "/liquidaciones", label: "Liquidaciones",  icon: WalletIcon,          section: "team",       mobile: "more",    module: "settlements" },
+  { href: "/equipo",        label: "Equipo",         icon: IdCardIcon,          section: "team",       mobile: "more",    module: "restaurant" },
+  // Cuenta
   { href: "/perfil",        label: "Mi perfil",      icon: UserIcon,            section: "account",    mobile: "more" },
   { href: "/configuracion", label: "Configuración",  icon: SettingsIcon,        section: "account",    mobile: "more" },
 ];
 
-export const NAV_SECTION_LABELS: Record<NavItem["section"], string | undefined> = {
-  main:       undefined,
-  operations: "Operaciones",
-  finance:    "Clientes y Finanzas",
+/** Order of the collapsible groups in the sidebar and the phone menu. */
+export const NAV_SECTIONS: NavSection[] = ["home", "restaurant", "sales", "products", "team"];
+
+export const NAV_SECTION_LABELS: Record<NavSection, string | undefined> = {
+  home:       undefined,
+  restaurant: "Restaurante",
+  sales:      "Ventas y caja",
+  products:   "Productos",
+  team:       "Equipo y reportes",
   account:    undefined,
 };
 
@@ -75,10 +87,12 @@ export function isNavActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** One color per section, so each area of the app is recognizable at a glance (dark sidebar / light menus). */
-export const NAV_SECTION_TONE: Record<NavItem["section"], { onDark: string; onLight: string; dot: string }> = {
-  main:       { onDark: "text-orange-300",  onLight: "text-orange-600",  dot: "bg-orange-400" },
-  operations: { onDark: "text-sky-300",     onLight: "text-sky-600",     dot: "bg-sky-400" },
-  finance:    { onDark: "text-emerald-300", onLight: "text-emerald-600", dot: "bg-emerald-400" },
+/** One color per group, so each area of the app is recognizable at a glance (dark sidebar / light menus). */
+export const NAV_SECTION_TONE: Record<NavSection, { onDark: string; onLight: string; dot: string }> = {
+  home:       { onDark: "text-slate-200",   onLight: "text-slate-600",   dot: "bg-slate-300" },
+  restaurant: { onDark: "text-orange-300",  onLight: "text-orange-600",  dot: "bg-orange-400" },
+  sales:      { onDark: "text-emerald-300", onLight: "text-emerald-600", dot: "bg-emerald-400" },
+  products:   { onDark: "text-sky-300",     onLight: "text-sky-600",     dot: "bg-sky-400" },
+  team:       { onDark: "text-violet-300",  onLight: "text-violet-600",  dot: "bg-violet-400" },
   account:    { onDark: "text-slate-300",   onLight: "text-slate-500",   dot: "bg-slate-400" },
 };

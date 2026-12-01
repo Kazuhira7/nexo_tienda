@@ -5,10 +5,10 @@ export function BrandName({ className = "" }: { className?: string }) {
   return <span className={`font-display font-extrabold tracking-[-0.03em] ${className}`}>{BRAND.name}</span>;
 }
 
-/** "ventti" inside a sentence: brand face + brand orange, so the name always stands out. */
+/** "ventti" inside a sentence: the brand serif in italics + brand orange, so the name always stands out. */
 export function BrandWord({ onDark = false, className = "" }: { onDark?: boolean; className?: string }) {
   return (
-    <span className={`font-display font-extrabold tracking-[-0.02em] ${onDark ? "text-brand-highlight" : "text-primary"} ${className}`}>
+    <span className={`font-serif italic font-normal tracking-normal text-[1.12em] leading-none ${onDark ? "text-brand-highlight" : "text-primary"} ${className}`}>
       {BRAND.name}
     </span>
   );
