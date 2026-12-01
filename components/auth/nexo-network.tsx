@@ -31,11 +31,11 @@ export default function NexoNetwork({ className }: { className?: string }) {
         return (
           <g key={`l-${n.label}`}>
             <line x1={n.x} y1={n.y} x2={CENTER.x} y2={CENTER.y} pathLength={1}
-              className="nx-line" stroke="rgba(255,255,255,0.28)" strokeWidth={1.5}
+              className="nx-line" stroke="rgba(255,255,255,0.4)" strokeWidth={1.5}
               style={{ "--d": `${d}s` } as Style} />
             <line x1={n.x} y1={n.y} x2={CENTER.x} y2={CENTER.y} pathLength={1}
               className="nx-spark" strokeWidth={3} strokeLinecap="round"
-              style={{ stroke: "var(--color-brand-highlight)", "--d": `${d}s`, "--t": `${2.2 + (i % 3) * 0.5}s` } as Style} />
+              style={{ stroke: "var(--color-brand-navy)", "--d": `${d}s`, "--t": `${2.2 + (i % 3) * 0.5}s` } as Style} />
           </g>
         );
       })}
@@ -50,9 +50,9 @@ export default function NexoNetwork({ className }: { className?: string }) {
         return (
           <g key={n.label} className="nx-node" style={{ "--d": `${d}s`, "--fx": `${fx}px`, "--fy": `${fy}px` } as Style}>
             <g className="nx-float" style={{ "--d": `${d}s`, "--t": `${5 + (i % 3)}s` } as Style}>
-              <circle cx={n.x} cy={n.y} r={R} fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.35)" strokeWidth={1.5} />
+              <circle cx={n.x} cy={n.y} r={R} fill="rgba(124,45,18,0.28)" stroke="rgba(255,255,255,0.55)" strokeWidth={1.5} />
               <Icon x={n.x - 13} y={n.y - 13} width={26} height={26} color="#fff" strokeWidth={1.75} aria-hidden />
-              <text x={n.x} y={n.y + R + 22} textAnchor="middle" fill="rgba(255,255,255,0.8)"
+              <text x={n.x} y={n.y + R + 22} textAnchor="middle" fill="rgba(255,255,255,0.95)"
                 fontWeight={500} className="nx-label" style={{ fontFamily: "var(--font-jakarta), sans-serif" }}>
                 {n.label}
               </text>
@@ -61,12 +61,21 @@ export default function NexoNetwork({ className }: { className?: string }) {
         );
       })}
 
-      {/* The brand — the center everything connects to */}
-      <circle cx={CENTER.x} cy={CENTER.y} r={46} fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth={2} className="nx-ring" />
+      {/* The orange sun: everything connects to it. Light core so it glows on the orange background. */}
+      <defs>
+        <radialGradient id="ventti-sun" cx="35%" cy="30%" r="75%">
+          <stop offset="0%" stopColor="#FFEDD5" />
+          <stop offset="30%" stopColor="#FDBA74" />
+          <stop offset="70%" stopColor="#F97316" />
+          <stop offset="100%" stopColor="#EA580C" />
+        </radialGradient>
+      </defs>
+      <circle cx={CENTER.x} cy={CENTER.y} r={72} fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth={1.5} className="sun-ring" style={{ "--d": "1.2s" } as Style} />
+      <circle cx={CENTER.x} cy={CENTER.y} r={59} fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth={1.5} className="sun-ring" />
       <g className="nx-center">
-        <circle cx={CENTER.x} cy={CENTER.y} r={46} fill="#fff" />
-        <svg x={CENTER.x - 30} y={CENTER.y - 30} width={60} height={60} viewBox="0 0 512 512" aria-hidden>
-          <MarkShapes main="var(--color-brand)" accent="var(--color-brand-navy)" />
+        <circle cx={CENTER.x} cy={CENTER.y} r={46} fill="url(#ventti-sun)" stroke="rgba(255,255,255,0.9)" strokeWidth={2} />
+        <svg x={CENTER.x - 30} y={CENTER.y - 31} width={60} height={60} viewBox="0 0 512 512" aria-hidden>
+          <MarkShapes main="#fff" accent="var(--color-brand-navy)" />
         </svg>
       </g>
     </svg>

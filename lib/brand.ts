@@ -32,6 +32,7 @@ export const BRAND = {
     accent:    "#1E3A8A", // "azul noche": the smile in the logo
     cta:       "#C2410C", // buttons (white text passes AA)
     highlight: "#FB923C", // orange details on dark surfaces
+    light:     "#FB923C", // top of the logo gradient
     deep:      "#0B1530", // dark brand surface (landing, sign-in)
     mid:       "#111C3D", // middle of the brand gradient
     bright:    "#1E3A8A", // light end of the brand gradient

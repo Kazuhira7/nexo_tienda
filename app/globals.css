@@ -18,9 +18,9 @@
   --color-brand-glow:         rgba(194, 65, 12, 0.55);
   --color-brand-glow-primary: rgba(194, 65, 12, 0.35);
 
-  /* Type: Jakarta for the interface; Bricolage for the brand (wordmark, landing titles); Instrument Serif for accents */
-  --font-display: var(--font-bricolage);
-  --font-serif:   var(--font-instrument);
+  /* Type: Unbounded is Ventti's official face (wordmark, headlines, page titles); Jakarta for reading; Plex Mono for tickets */
+  --font-display: var(--font-unbounded);
+  --font-receipt: var(--font-plex-mono);
 
   /* shadcn/ui token mapping */
   --color-background:                var(--background);
@@ -58,7 +58,7 @@
   /* Typography */
   --font-sans:    var(--font-jakarta);
   --font-heading: var(--font-jakarta);
-  --font-mono:    ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono:    var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Border radius — más redondeado, más boutique */
   --radius-sm:  calc(var(--radius) * 0.6);
@@ -185,6 +185,8 @@
     font-family: var(--font-jakarta), sans-serif;
     @apply tracking-tight;
   }
+  /* Page titles carry the brand: Ventti's official face (utility classes still win where set) */
+  h1 { font-family: var(--font-unbounded), sans-serif; letter-spacing: -0.035em; font-weight: 600; }
   .tabular, [data-tabular] { font-variant-numeric: tabular-nums; }
 
   /* Scrollbar refinada */
@@ -237,6 +239,35 @@
 @keyframes nexo-pop   { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
 @keyframes nexo-grow  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes nexo-check { 0% { opacity: 0; transform: scale(0.4) rotate(-12deg); } 60% { opacity: 1; transform: scale(1.12) rotate(0); } 100% { transform: scale(1); } }
+
+/* Receipt (landing signature): torn edges top and bottom, printed out of the slot while scrolling */
+.receipt-paper {
+  --tooth: 7px;
+  -webkit-mask: radial-gradient(circle at 50% 0, transparent calc(var(--tooth) - 0.5px), #000 var(--tooth)) 0 0 / calc(var(--tooth) * 2) calc(51%) repeat-x,
+                radial-gradient(circle at 50% 100%, transparent calc(var(--tooth) - 0.5px), #000 var(--tooth)) 0 100% / calc(var(--tooth) * 2) calc(51%) repeat-x;
+          mask: radial-gradient(circle at 50% 0, transparent calc(var(--tooth) - 0.5px), #000 var(--tooth)) 0 0 / calc(var(--tooth) * 2) calc(51%) repeat-x,
+                radial-gradient(circle at 50% 100%, transparent calc(var(--tooth) - 0.5px), #000 var(--tooth)) 0 100% / calc(var(--tooth) * 2) calc(51%) repeat-x;
+}
+@keyframes receipt-print { from { clip-path: inset(0 0 100% 0); translate: 0 -28px; } to { clip-path: inset(0 0 0 0); translate: 0 0; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .receipt-print { animation: receipt-print linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+  }
+}
+
+/* Notebook page (the problem): ruled lines and a red margin */
+.notebook-page {
+  background-color: #fff;
+  background-image:
+    linear-gradient(90deg, transparent 30px, #FCA5A5 30px, #FCA5A5 31.5px, transparent 31.5px),
+    repeating-linear-gradient(180deg, transparent 0, transparent 27px, #DBEAFE 27px, #DBEAFE 28px);
+  background-position: 0 0, 0 14px;
+}
+
+/* Orange sun (landing, sign-in): rings breathe out from the center */
+@keyframes sun-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.5; } }
+.sun-ring { transform-box: fill-box; transform-origin: center; animation: sun-pulse 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@media (prefers-reduced-motion: reduce) { .sun-ring { animation: none; } }
 
 @utility animate-page  { animation: nexo-page 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @utility animate-enter {

@@ -1,14 +1,14 @@
 import { BRAND, COMPANY } from "@/lib/brand";
 
-/** The wordmark as text, in the brand face (Bricolage). Size and color come from className. */
+/** The wordmark as text, in Ventti's official face (Unbounded). Size and color come from className. */
 export function BrandName({ className = "" }: { className?: string }) {
-  return <span className={`font-display font-extrabold tracking-[-0.03em] ${className}`}>{BRAND.name}</span>;
+  return <span className={`font-display font-semibold tracking-[-0.04em] ${className}`}>{BRAND.name}</span>;
 }
 
-/** "ventti" inside a sentence: the brand serif in italics + brand orange, so the name always stands out. */
+/** "ventti" inside a sentence: official face, slightly smaller (Unbounded is wide), in orange — or white on brand orange. */
 export function BrandWord({ onDark = false, className = "" }: { onDark?: boolean; className?: string }) {
   return (
-    <span className={`font-serif italic font-normal tracking-normal text-[1.12em] leading-none ${onDark ? "text-brand-highlight" : "text-primary"} ${className}`}>
+    <span className={`font-display font-semibold tracking-[-0.03em] text-[0.92em] ${onDark ? "text-white underline decoration-2 underline-offset-4 decoration-white/50" : "text-primary"} ${className}`}>
       {BRAND.name}
     </span>
   );
@@ -48,13 +48,18 @@ export function BrandMark({ className, color = "currentColor", accent = "var(--c
   );
 }
 
-/** The app icon: white bag with the blue smile on the brand-orange rounded square. */
+/** The app icon: white bag with the navy smile on the orange gradient square (logo 2). Size/rounding via className. */
 export function BrandIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 512 512" className={className} aria-hidden>
-      <rect width="512" height="512" rx="112" fill={BRAND.colors.primary} />
-      <MarkShapes main="#fff" accent={BRAND.colors.accent} />
-    </svg>
+    <span aria-hidden className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-[22%] ${className ?? ""}`}
+      style={{
+        background: `linear-gradient(150deg, ${BRAND.colors.light} 0%, ${BRAND.colors.primary} 55%, ${BRAND.colors.cta} 100%)`,
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35)",
+      }}>
+      <svg viewBox="0 0 512 512" className="size-full">
+        <MarkShapes main="#fff" accent={BRAND.colors.accent} />
+      </svg>
+    </span>
   );
 }
 

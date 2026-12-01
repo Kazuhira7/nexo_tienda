@@ -1,23 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { IBM_Plex_Mono, Plus_Jakarta_Sans, Unbounded } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import ThemeProvider from "@/components/theme-provider";
 import "./globals.css";
 import { BRAND } from "@/lib/brand";
 
-// Brand display face: wordmark and landing titles (characterful, not for body text)
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+// Official Ventti face: the wordmark, headlines and page titles (wide, unmistakable; never for body text)
+const unbounded = Unbounded({
+  variable: "--font-unbounded",
   subsets: ["latin"],
-  weight: ["500", "700", "800"],
+  weight: ["500", "600", "700"],
 });
 
-// Editorial accent: a word or two in italics inside landing headlines
-const instrument = Instrument_Serif({
-  variable: "--font-instrument",
+// Receipt face: tickets on the landing and amounts that should read like a cash register
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
   subsets: ["latin"],
-  weight: "400",
-  style: ["italic", "normal"],
+  weight: ["400", "500", "600"],
 });
 
 const jakarta = Plus_Jakarta_Sans({
@@ -45,7 +44,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${bricolage.variable} ${instrument.variable} ${jakarta.variable} h-full antialiased`}
+      className={`${unbounded.variable} ${plexMono.variable} ${jakarta.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider>

@@ -109,20 +109,20 @@ export default function AuthExperience({ initial = "intro", children }: Props) {
             open ? "opacity-0 translate-y-8 pointer-events-none max-h-0 mt-0 overflow-hidden" : "max-h-40"
           }`} aria-hidden={open}>
             <button type="button" onClick={() => openTab("login")} tabIndex={open ? -1 : 0}
-              className="group h-13 sm:px-10 rounded-lg bg-brand-accent text-white text-base font-semibold flex items-center justify-center gap-2
+              className="group h-13 sm:px-10 rounded-lg bg-white text-[#9A3412] text-base font-semibold flex items-center justify-center gap-2
                          shadow-[0_14px_32px_-12px_var(--color-brand-glow)] hover:brightness-110 active:scale-[0.97] transition-all duration-150">
               Iniciar sesión
               <ArrowRightIcon className="size-5 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
             <button type="button" onClick={() => openTab("register")} tabIndex={open ? -1 : 0}
-              className="h-13 sm:px-8 rounded-lg border border-white/40 bg-white/5 text-white text-base font-semibold backdrop-blur-sm
+              className="h-13 sm:px-8 rounded-lg border-2 border-white/70 text-white text-base font-semibold
                          hover:bg-white/15 active:scale-[0.97] transition-all duration-150">
               Crear mi negocio
             </button>
           </div>
           </div>
 
-          <p className={`mt-5 text-center sm:text-left text-xs text-white/50 transition-opacity duration-300 ${open ? "opacity-0 lg:opacity-100" : ""}`}>
+          <p className={`mt-5 text-center sm:text-left text-xs text-white/85 transition-opacity duration-300 ${open ? "opacity-0 lg:opacity-100" : ""}`}>
             <CompanyCredit />
           </p>
         </div>
