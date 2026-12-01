@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import BrandBackdrop from "@/components/auth/brand-backdrop";
-import NexoNetwork from "@/components/auth/nexo-network";
+import { HeroTicket } from "@/components/landing/receipt";
 import { Headline, Wordmark } from "@/components/auth/hero-parts";
 import LoginForm from "@/components/auth/login-form";
 import RegisterForm from "@/components/auth/register-form";
@@ -23,7 +23,7 @@ interface Props {
   children?: React.ReactNode;
 }
 
-// Welcome screen (brand + "red de nexo" + message) → tap "Iniciar sesión" →
+// Welcome screen (brand + printed ticket + message) → tap "Iniciar sesión" →
 // phones: the hero shrinks up and a sheet rises; desktop: the hero narrows and a panel slides in.
 export default function AuthExperience({ initial = "intro", children }: Props) {
   const isStatic = children !== undefined;
@@ -88,41 +88,44 @@ export default function AuthExperience({ initial = "intro", children }: Props) {
         <div className="relative z-10 h-full flex flex-col px-6 pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)] lg:px-12 lg:py-10">
           <Wordmark />
 
-          {/* Network: shrinks up on phones when the sheet opens */}
-          <div className={`flex-1 min-h-0 flex items-center justify-center py-2 transition-transform duration-700 ${EASE} origin-top ${
-            open ? "scale-[0.6] -translate-y-[17%] lg:scale-100 lg:translate-y-0" : ""
+          {/* Ticket: shrinks up on phones when the sheet opens */}
+          <div className={`flex-1 min-h-0 flex items-center justify-center overflow-hidden py-4 transition-transform duration-700 ${EASE} origin-top ${
+            open ? "scale-[0.6] -translate-y-[12%] lg:scale-100 lg:translate-y-0" : ""
           }`}>
-            <NexoNetwork className="w-full max-w-[600px] h-auto max-h-[44svh] lg:max-h-[54vh]" />
+            <HeroTicket compact className="max-w-[300px] lg:max-w-[340px]" />
           </div>
 
           {/* Message (hidden behind the sheet on phones, stays on desktop) */}
           <div className={`transition-all duration-500 ${EASE} ${
             open ? "opacity-0 translate-y-6 pointer-events-none lg:opacity-100 lg:translate-y-0 lg:pointer-events-auto" : ""
           }`}>
-            <Headline className="max-w-xl" />
+            <Headline className="max-w-xl text-[2.1rem] sm:text-[2.6rem] lg:text-[3.2rem]" />
+            <p className="nx-fade mt-3 max-w-lg text-base sm:text-lg text-white" style={{ "--d": "0.7s" } as React.CSSProperties}>
+              Restaurantes, tiendas y almacenes: ventas, inventario y caja en un solo lugar.
+            </p>
           </div>
 
           {/* Welcome actions */}
           {/* outer: entrance (nx-fade fills opacity) · inner: hide when the sheet opens */}
-          <div className="nx-fade" style={{ "--d": "1.9s" } as React.CSSProperties}>
+          <div className="nx-fade" style={{ "--d": "0.9s" } as React.CSSProperties}>
           <div className={`mt-7 flex flex-col sm:flex-row gap-3 transition-all duration-500 ${EASE} ${
             open ? "opacity-0 translate-y-8 pointer-events-none max-h-0 mt-0 overflow-hidden" : "max-h-40"
           }`} aria-hidden={open}>
             <button type="button" onClick={() => openTab("login")} tabIndex={open ? -1 : 0}
-              className="group h-14 sm:px-10 rounded-2xl bg-brand-accent text-white text-base font-semibold flex items-center justify-center gap-2
-                         shadow-[0_14px_32px_-12px_var(--color-brand-glow)] hover:brightness-110 active:scale-[0.97] transition-all duration-150">
+              className="group h-13 sm:px-10 rounded-lg bg-white text-brand-ember text-base font-semibold flex items-center justify-center gap-2
+                         hover:bg-orange-50 active:scale-[0.97] transition-all duration-150">
               Iniciar sesión
               <ArrowRightIcon className="size-5 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
             <button type="button" onClick={() => openTab("register")} tabIndex={open ? -1 : 0}
-              className="h-14 sm:px-8 rounded-2xl border border-white/30 bg-white/10 text-white text-base font-semibold backdrop-blur-sm
+              className="h-13 sm:px-8 rounded-lg border-2 border-white/70 text-white text-base font-semibold
                          hover:bg-white/15 active:scale-[0.97] transition-all duration-150">
               Crear mi negocio
             </button>
           </div>
           </div>
 
-          <p className={`mt-5 text-center sm:text-left text-xs text-white/50 transition-opacity duration-300 ${open ? "opacity-0 lg:opacity-100" : ""}`}>
+          <p className={`mt-5 text-center sm:text-left text-xs text-white transition-opacity duration-300 ${open ? "opacity-0 lg:opacity-100" : ""}`}>
             <CompanyCredit />
           </p>
         </div>
@@ -142,9 +145,9 @@ export default function AuthExperience({ initial = "intro", children }: Props) {
         aria-label={isStatic ? "Acceso" : tab === "login" ? "Iniciar sesión" : "Crear negocio"}
         inert={!open}
         className={`absolute z-30 inset-x-0 bottom-0 h-[76svh] rounded-t-[28px] bg-background flex flex-col
-                    shadow-[0_-18px_50px_-18px_rgba(11,30,102,0.6)] transition-transform duration-500 ${EASE}
-                    lg:inset-y-0 lg:left-auto lg:right-0 lg:h-full lg:w-[44%] lg:rounded-none lg:shadow-[-30px_0_70px_-30px_rgba(11,30,102,0.5)]
-                    ${open ? "translate-y-0 lg:translate-x-0" : "translate-y-full lg:translate-y-0 lg:translate-x-full"}`}
+                    transition-transform duration-500 ${EASE}
+                    lg:inset-y-0 lg:left-auto lg:right-0 lg:h-full lg:w-[44%] lg:rounded-none
+                    ${open ? "translate-y-0 lg:translate-x-0 shadow-2xl" : "translate-y-full lg:translate-y-0 lg:translate-x-full"}`}
       >
         <div className="lg:hidden mx-auto mt-2.5 h-1.5 w-11 rounded-full bg-muted-foreground/25" aria-hidden />
 
@@ -192,7 +195,7 @@ export default function AuthExperience({ initial = "intro", children }: Props) {
         </div>
 
         <p className="pb-[max(env(safe-area-inset-bottom),1rem)] pt-2 text-center text-xs text-muted-foreground">
-          <span className="font-heading font-bold text-foreground/80">{BRAND.name}</span>
+          <span className="font-display font-extrabold text-foreground">{BRAND.name}</span>
           <span className="mx-1.5">·</span>
           <CompanyCredit strong="font-medium text-foreground/80" />
         </p>

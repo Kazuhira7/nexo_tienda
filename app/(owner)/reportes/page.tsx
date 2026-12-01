@@ -62,7 +62,7 @@ export default async function ReportesPage({ searchParams }: Props) {
               </Link>
             );
           })}
-          <form className="flex items-center gap-2" action="/reportes">
+          <form className="flex flex-wrap items-center gap-2" action="/reportes">
             <Input type="date" name="desde" defaultValue={from} max={today} className="h-9 w-auto" aria-label="Desde" />
             <span className="text-muted-foreground text-sm">a</span>
             <Input type="date" name="hasta" defaultValue={to} max={today} className="h-9 w-auto" aria-label="Hasta" />

@@ -70,7 +70,7 @@ export default async function MesasPage() {
           <section key={area?.id ?? "none"} className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <h2 className="font-semibold truncate">{area?.name ?? "Sin área"}</h2>
+                <h2 className="font-semibold break-words">{area?.name ?? "Sin área"}</h2>
                 <span className="text-sm text-muted-foreground">({groupTables.length})</span>
                 {area && (
                   <>
@@ -97,13 +97,13 @@ export default async function MesasPage() {
                 Sin mesas en esta área
               </p>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {groupTables.map((t, idx) => (
                   <div key={t.id} style={{ "--i": idx } as React.CSSProperties}
                     className={`animate-enter rounded-xl border bg-card p-3 space-y-2 transition-opacity duration-300 ${t.active ? "" : "opacity-60"}`}>
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="font-semibold truncate">{t.name}</p>
+                        <p className="font-semibold break-words">{t.name}</p>
                         <p className="text-xs text-muted-foreground">{t.seats} puestos</p>
                       </div>
                       <ActionSwitch checked={t.active} action={toggleTableActive.bind(null, t.id)}

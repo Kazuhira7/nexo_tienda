@@ -1,5 +1,5 @@
 // Business identity and ticket settings — pure data, safe on client and server
-// (the /mi-negocio live preview builds a TicketInfo from unsaved form state).
+// (the /configuracion/marca live preview builds a TicketInfo from unsaved form state).
 import type { Database } from "@/types/database";
 
 type Org = Database["public"]["Tables"]["organizations"]["Row"];
@@ -40,7 +40,7 @@ export type TicketSource = Pick<Org,
   "slug" | "ticket_address" | "ticket_phone" | "ticket_tax_id" | "ticket_footer" | "logo_url" | "slogan" |
   "menu_public" | "ticket_show_logo" | "ticket_paper" | "ticket_header" | "ticket_social" | "ticket_tip_percent" | "ticket_show_qr">;
 
-/** Ticket settings from an organization row (also used by the live preview in /mi-negocio). */
+/** Ticket settings from an organization row (also used by the live preview in /configuracion/marca). */
 export function ticketInfoFromOrg(org: TicketSource): TicketInfo {
   return {
     address:    org.ticket_address,

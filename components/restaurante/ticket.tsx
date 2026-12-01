@@ -33,7 +33,7 @@ interface Props {
 }
 
 // Pre-bill / receipt laid out for a thermal printer (80 or 58 mm; also readable on screen).
-// Everything the business customizes in /mi-negocio shows here: logo, header, slogan, social, tip, menu QR.
+// Everything the business customizes in /configuracion/marca shows here: logo, header, slogan, social, tip, menu QR.
 export default function Ticket({ kind, title, number, items, subtotal, discount, payments, business }: Props) {
   const fmt = useMoney();
   const { orgName } = useOrg();

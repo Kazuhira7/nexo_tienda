@@ -31,16 +31,17 @@ const Schema = z.object({
   menu_public:        flag,
 });
 
-export type BusinessProfileInput = z.input<typeof Schema>;
+export type BusinessProfileInput = Partial<z.input<typeof Schema>>;
 
-/** Saves the business identity, ticket design and public-menu switch (owner only; RLS enforces it). */
+/** Saves any part of the business identity, ticket design or public-menu switch (owner only; RLS enforces it). */
 export async function updateBusinessProfile(input: BusinessProfileInput) {
-  const parsed = Schema.safeParse(input);
+  const parsed = Schema.partial().safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   const { orgId } = await getOrgContext();
   if (!orgId) return { error: "Tu sesión expiró. Vuelve a entrar." };
   const data = parsed.data;
+  if (Object.keys(data).length === 0) return { success: true };
   if (data.logo_url && !isOrgAssetUrl(data.logo_url, orgId)) return { error: "El logo no es válido. Súbelo de nuevo." };
 
   const supabase = await createClient();

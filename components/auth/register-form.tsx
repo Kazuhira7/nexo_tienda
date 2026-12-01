@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { EyeIcon, EyeOffIcon, Loader2Icon, StoreIcon, ShoppingBagIcon, UtensilsCrossedIcon, CheckIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -30,6 +31,7 @@ export default function RegisterForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [accepted, setAccepted] = useState(false);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -42,6 +44,7 @@ export default function RegisterForm() {
     fd.set("owner_phone", ownerPhone);
     fd.set("email", email);
     fd.set("password", password);
+    if (accepted) fd.set("accept_terms", "on");
 
     start(async () => {
       const result = await registerBusiness(fd);
@@ -130,6 +133,17 @@ export default function RegisterForm() {
         </div>
       </div>
 
+      <label className="flex items-start gap-2.5 text-sm text-muted-foreground">
+        <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} required
+          className="mt-0.5 size-4 shrink-0 accent-[var(--color-primary)]" />
+        <span>
+          Acepto los{" "}
+          <Link href="/terminos" target="_blank" className="font-medium text-foreground underline underline-offset-2">Términos y Condiciones</Link>
+          {" "}y la{" "}
+          <Link href="/privacidad" target="_blank" className="font-medium text-foreground underline underline-offset-2">Política de Privacidad</Link>.
+        </span>
+      </label>
+
       {error && (
         <div key={attempt} role="alert"
           className="rounded-xl bg-destructive/10 border border-destructive/20 px-4 py-3 animate-shake">
@@ -137,8 +151,8 @@ export default function RegisterForm() {
         </div>
       )}
 
-      <Button type="submit" variant="cta" disabled={pending}
-        className="w-full h-12 rounded-xl text-base font-semibold gap-2 shadow-[0_10px_24px_-10px_var(--color-brand-glow-primary)]">
+      <Button type="submit" variant="cta" disabled={pending || !accepted}
+        className="w-full h-12 rounded-xl text-base font-semibold gap-2">
         {pending ? <><Loader2Icon className="size-5 animate-spin" /> Creando tu negocio…</> : "Crear mi negocio"}
       </Button>
     </form>

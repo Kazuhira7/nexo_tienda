@@ -114,9 +114,9 @@ export default async function MenuPage() {
                   const itemGroups = groupIdsOf(item.id);
                   return (
                     <div key={item.id} style={{ "--i": idx } as React.CSSProperties}
-                      className={`animate-enter px-4 py-3 flex items-center gap-3 transition-opacity duration-300 ${item.active ? "" : "opacity-60"}`}>
+                      className={`animate-enter px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2 transition-opacity duration-300 ${item.active ? "" : "opacity-60"}`}>
                       <DishThumb url={item.image_url} name={item.name} />
-                      <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex-1 min-w-[10rem] space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <p className="font-medium">{item.name}</p>
                           {!item.active && <Badge variant="outline">Inactivo</Badge>}
@@ -124,7 +124,7 @@ export default async function MenuPage() {
                           {item.prep_station === "bar" && <Badge variant="secondary">Barra</Badge>}
                         </div>
                         {item.description && (
-                          <p className="text-xs text-muted-foreground truncate">{item.description}</p>
+                          <p className="text-xs text-muted-foreground break-words">{item.description}</p>
                         )}
                         {itemGroups.length > 0 && (
                           <p className="text-xs text-muted-foreground">+ {itemGroups.map(groupName).join(", ")}</p>

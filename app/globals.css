@@ -6,15 +6,22 @@
 
 @theme inline {
   /* Brand palette (static; keep in sync with lib/brand.ts → BRAND.colors).
-     Rebrand: change these (and the glows) and --primary / --accent below. */
-  --color-brand:        #EA580C;
-  --color-brand-accent: #1E3A8A;
-  --color-brand-deep:   #7C2D12;
-  --color-brand-bright: #FB923C;
-  --color-brand-mid:    #C2410C;
-  /* Button glows (accent CTA, primary) */
-  --color-brand-glow:         rgba(30, 58, 138, 0.75);
-  --color-brand-glow-primary: rgba(234, 88, 12, 0.45);
+     Rebrand: change these and --primary / --accent below. Flat: no glows (Detalles §1). */
+  --color-brand:           #EA580C; /* logo orange */
+  --color-brand-accent:    #C2410C; /* call to action (white text 5.2:1) */
+  --color-brand-highlight: #FB923C; /* orange details on dark surfaces (8:1 on navy) */
+  --color-brand-navy:      #1E3A8A; /* "azul noche": the smile in the logo */
+  --color-brand-deep:      #0B1530; /* dark brand surface */
+  --color-brand-mid:       #111C3D;
+  --color-brand-bright:    #1E3A8A;
+  --color-brand-ember:     #9A3412; /* deep orange text on white / paper (7.3:1) */
+  --color-brand-surface:   #D0470C; /* hero orange: white text 4.6:1 (AA) */
+  --color-paper:           #FFF8F2; /* warm paper of the landing */
+  --color-paper-line:      #E7C7AE; /* dashed rules on paper */
+
+  /* Type: Schibsted Grotesk is Ventti's only face (wordmark, titles, text); Plex Mono for tickets */
+  --font-display: var(--font-schibsted);
+  --font-receipt: var(--font-plex-mono);
 
   /* shadcn/ui token mapping */
   --color-background:                var(--background);
@@ -50,9 +57,9 @@
   --color-chart-5:                   var(--chart-5);
 
   /* Typography */
-  --font-sans:    var(--font-jakarta);
-  --font-heading: var(--font-sora);
-  --font-mono:    ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans:    var(--font-schibsted);
+  --font-heading: var(--font-schibsted);
+  --font-mono:    var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Border radius — más redondeado, más boutique */
   --radius-sm:  calc(var(--radius) * 0.6);
@@ -66,33 +73,33 @@
    TEMA: Ventti naranja (default)
    ============================================================ */
 :root {
-  --background:       oklch(0.969 0.002 106);   /* #F5F5F3 crema suave */
-  --foreground:       oklch(0.082 0 0);           /* #0F0F0F casi negro */
+  --background:       oklch(0.975 0.004 255);   /* #F5F7FA gris frío */
+  --foreground:       oklch(0.17 0.03 264);     /* #0F172A tinta azul noche */
 
   --card:             oklch(1 0 0);
-  --card-foreground:  oklch(0.082 0 0);
+  --card-foreground:  oklch(0.17 0.03 264);
 
   --popover:          oklch(1 0 0);
-  --popover-foreground: oklch(0.082 0 0);
+  --popover-foreground: oklch(0.17 0.03 264);
 
   --primary:          oklch(0.553 0.195 38.402);  /* #C2410C naranja Ventti (texto blanco AA) */
   --primary-foreground: oklch(0.985 0 0);
 
-  --secondary:        oklch(0.96 0.004 264);
-  --secondary-foreground: oklch(0.15 0 0);
+  --secondary:        oklch(0.955 0.008 255);
+  --secondary-foreground: oklch(0.2 0.03 264);
 
-  --muted:            oklch(0.94 0.003 264);
-  --muted-foreground: oklch(0.52 0.008 264);
+  --muted:            oklch(0.955 0.008 255);
+  --muted-foreground: oklch(0.5 0.03 260);     /* 4.9:1 sobre blanco */
 
   --accent:           oklch(0.379 0.146 265.522);  /* #1E3A8A azul noche CTA */
   --accent-foreground: oklch(0.985 0 0);
 
-  --destructive:      oklch(0.577 0.245 27.325);
-  --border:           oklch(0.90 0.004 264);
-  --input:            oklch(0.90 0.004 264);
+  --destructive:      oklch(0.505 0.213 27.518);   /* #C10007: 5.5:1 also on its light tint */
+  --border:           oklch(0.915 0.01 255);
+  --input:            oklch(0.88 0.012 255);
   --ring:             oklch(0.553 0.195 38.402);
 
-  --radius:           0.75rem;                    /* un poco más redondeado */
+  --radius:           0.5rem;                     /* sobrio, profesional */
 
   --chart-1: oklch(0.553 0.195 38.402);
   --chart-2: oklch(0.379 0.146 265.522);
@@ -111,149 +118,57 @@
 }
 
 /* ============================================================
-   TEMA: Rosa Boutique
-   Tailwind v4 usa --color-* para sus utilities — hay que
-   sobreescribir esos tokens, no los alias intermedios.
-   ============================================================ */
-[data-theme="rosa"] {
-  --primary:                    oklch(0.48 0.22 355);
-  --primary-foreground:         oklch(0.985 0 0);
-  --accent:                     oklch(0.72 0.16 15);
-  --accent-foreground:          oklch(0.985 0 0);
-  --ring:                       oklch(0.48 0.22 355);
-  --secondary:                  oklch(0.96 0.01 355);
-  --muted:                      oklch(0.95 0.008 355);
-  --sidebar-primary:            oklch(0.48 0.22 355);
-  --sidebar-ring:               oklch(0.48 0.22 355);
-  --background:                 oklch(0.975 0.005 355);
-
-  /* Tokens que Tailwind v4 usa directamente en utilities */
-  --color-primary:              oklch(0.48 0.22 355);
-  --color-primary-foreground:   oklch(0.985 0 0);
-  --color-accent:               oklch(0.72 0.16 15);
-  --color-accent-foreground:    oklch(0.985 0 0);
-  --color-ring:                 oklch(0.48 0.22 355);
-  --color-background:           oklch(0.975 0.005 355);
-  --color-secondary:            oklch(0.96 0.01 355);
-  --color-muted:                oklch(0.95 0.008 355);
-  --color-sidebar-primary:      oklch(0.48 0.22 355);
-  --color-sidebar-ring:         oklch(0.48 0.22 355);
-}
-
-/* ============================================================
-   TEMA: Esmeralda
-   ============================================================ */
-[data-theme="esmeralda"] {
-  --primary:                    oklch(0.50 0.14 165);
-  --primary-foreground:         oklch(0.985 0 0);
-  --accent:                     oklch(0.70 0.12 145);
-  --accent-foreground:          oklch(0.985 0 0);
-  --ring:                       oklch(0.50 0.14 165);
-  --secondary:                  oklch(0.95 0.02 165);
-  --muted:                      oklch(0.94 0.015 165);
-  --sidebar-primary:            oklch(0.50 0.14 165);
-  --sidebar-ring:               oklch(0.50 0.14 165);
-  --background:                 oklch(0.97 0.006 165);
-
-  --color-primary:              oklch(0.50 0.14 165);
-  --color-primary-foreground:   oklch(0.985 0 0);
-  --color-accent:               oklch(0.70 0.12 145);
-  --color-accent-foreground:    oklch(0.985 0 0);
-  --color-ring:                 oklch(0.50 0.14 165);
-  --color-background:           oklch(0.97 0.006 165);
-  --color-secondary:            oklch(0.95 0.02 165);
-  --color-muted:                oklch(0.94 0.015 165);
-  --color-sidebar-primary:      oklch(0.50 0.14 165);
-  --color-sidebar-ring:         oklch(0.50 0.14 165);
-}
-
-/* ============================================================
-   TEMA: Ciruelo
-   ============================================================ */
-[data-theme="ciruelo"] {
-  --primary:                    oklch(0.40 0.19 305);
-  --primary-foreground:         oklch(0.985 0 0);
-  --accent:                     oklch(0.72 0.13 310);
-  --accent-foreground:          oklch(0.985 0 0);
-  --ring:                       oklch(0.40 0.19 305);
-  --secondary:                  oklch(0.96 0.01 305);
-  --muted:                      oklch(0.95 0.008 305);
-  --sidebar-primary:            oklch(0.40 0.19 305);
-  --sidebar-ring:               oklch(0.40 0.19 305);
-  --background:                 oklch(0.975 0.005 305);
-
-  --color-primary:              oklch(0.40 0.19 305);
-  --color-primary-foreground:   oklch(0.985 0 0);
-  --color-accent:               oklch(0.72 0.13 310);
-  --color-accent-foreground:    oklch(0.985 0 0);
-  --color-ring:                 oklch(0.40 0.19 305);
-  --color-background:           oklch(0.975 0.005 305);
-  --color-secondary:            oklch(0.96 0.01 305);
-  --color-muted:                oklch(0.95 0.008 305);
-  --color-sidebar-primary:      oklch(0.40 0.19 305);
-  --color-sidebar-ring:         oklch(0.40 0.19 305);
-}
-
-/* ============================================================
    MODO OSCURO — aplica sobre cualquier tema
    ============================================================ */
 .dark {
+  /* Brand on dark: lighter orange with dark text (the light-mode orange only reaches 3.5:1 on these backgrounds) */
+  --primary:            oklch(0.75 0.183 55.934);   /* #FB923C */
+  --primary-foreground: oklch(0.2 0.03 40);
+  --ring:               oklch(0.75 0.183 55.934);
+  --accent:             oklch(0.785 0.115 274.713); /* #A5B4FC: "azul noche" readable on dark */
+  --accent-foreground:  oklch(0.2 0.03 264);
   /* Fondos */
-  --background:       oklch(0.16 0.006 264);
+  --background:       oklch(0.16 0.022 264);
   --foreground:       oklch(0.95 0 0);
-  --card:             oklch(0.20 0.006 264);
+  --card:             oklch(0.20 0.022 264);
   --card-foreground:  oklch(0.95 0 0);
-  --popover:          oklch(0.20 0.006 264);
+  --popover:          oklch(0.20 0.022 264);
   --popover-foreground: oklch(0.95 0 0);
 
   /* Secundarios */
-  --secondary:        oklch(0.26 0.005 264);
+  --secondary:        oklch(0.26 0.02 264);
   --secondary-foreground: oklch(0.95 0 0);
-  --muted:            oklch(0.23 0.005 264);
-  --muted-foreground: oklch(0.60 0 0);
+  --muted:            oklch(0.23 0.02 264);
+  --muted-foreground: oklch(0.72 0.02 260);
 
   /* Bordes e inputs */
-  --border:           oklch(0.30 0.005 264);
-  --input:            oklch(0.26 0.005 264);
+  --border:           oklch(0.30 0.02 264);
+  --input:            oklch(0.26 0.02 264);
 
   /* Destructivo más visible en dark */
-  --destructive:      oklch(0.65 0.22 25);
+  --destructive:      oklch(0.72 0.17 22);
 
   /* Sidebar */
-  --sidebar:          oklch(0.18 0.006 264);
+  --sidebar:          oklch(0.18 0.022 264);
   --sidebar-foreground: oklch(0.95 0 0);
-  --sidebar-accent:   oklch(0.23 0.005 264);
+  --sidebar-accent:   oklch(0.23 0.02 264);
   --sidebar-accent-foreground: oklch(0.95 0 0);
-  --sidebar-border:   oklch(0.30 0.005 264);
+  --sidebar-border:   oklch(0.30 0.02 264);
 
   /* Tokens directos para Tailwind v4 */
-  --color-background:       oklch(0.16 0.006 264);
+  --color-background:       oklch(0.16 0.022 264);
   --color-foreground:       oklch(0.95 0 0);
-  --color-card:             oklch(0.20 0.006 264);
+  --color-card:             oklch(0.20 0.022 264);
   --color-card-foreground:  oklch(0.95 0 0);
-  --color-popover:          oklch(0.20 0.006 264);
+  --color-popover:          oklch(0.20 0.022 264);
   --color-popover-foreground: oklch(0.95 0 0);
-  --color-secondary:        oklch(0.26 0.005 264);
+  --color-secondary:        oklch(0.26 0.02 264);
   --color-secondary-foreground: oklch(0.95 0 0);
-  --color-muted:            oklch(0.23 0.005 264);
-  --color-muted-foreground: oklch(0.60 0 0);
-  --color-border:           oklch(0.30 0.005 264);
-  --color-input:            oklch(0.26 0.005 264);
-  --color-sidebar:          oklch(0.18 0.006 264);
-}
-
-/* Dark + tema: ajustar fondos */
-.dark[data-theme="rosa"] {
-  --background: oklch(0.13 0.010 355); --card: oklch(0.18 0.010 355);
-  --color-background: oklch(0.13 0.010 355); --color-card: oklch(0.18 0.010 355);
-}
-.dark[data-theme="esmeralda"] {
-  --background: oklch(0.13 0.010 165); --card: oklch(0.18 0.010 165);
-  --color-background: oklch(0.13 0.010 165); --color-card: oklch(0.18 0.010 165);
-}
-.dark[data-theme="ciruelo"] {
-  --background: oklch(0.13 0.010 305); --card: oklch(0.18 0.010 305);
-  --color-background: oklch(0.13 0.010 305); --color-card: oklch(0.18 0.010 305);
+  --color-muted:            oklch(0.23 0.02 264);
+  --color-muted-foreground: oklch(0.72 0.02 260);
+  --color-border:           oklch(0.30 0.02 264);
+  --color-input:            oklch(0.26 0.02 264);
+  --color-sidebar:          oklch(0.18 0.022 264);
 }
 
 /* ============================================================
@@ -274,9 +189,12 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-sora), sans-serif;
+    font-family: var(--font-schibsted), sans-serif;
     @apply tracking-tight;
   }
+  /* Page titles carry the brand: Ventti's official face (utility classes still win where set) */
+  h1 { letter-spacing: -0.03em; font-weight: 800; }
+  .tabular, [data-tabular] { font-variant-numeric: tabular-nums; }
 
   /* Scrollbar refinada */
   ::-webkit-scrollbar       { width: 6px; height: 6px; }
@@ -321,12 +239,42 @@
    - animate-pop:   confirmación breve (punto del PIN, check)
    - animate-grow:  barras de reportes
    ============================================================ */
-@keyframes nexo-page  { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* Opacity only: a transform on this wrapper makes iOS Safari pin position:fixed children (bottom bars) to the page, not the screen */
+@keyframes nexo-page  { from { opacity: 0; } to { opacity: 1; } }
 @keyframes nexo-enter { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes nexo-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
 @keyframes nexo-pop   { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
 @keyframes nexo-grow  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes nexo-check { 0% { opacity: 0; transform: scale(0.4) rotate(-12deg); } 60% { opacity: 1; transform: scale(1.12) rotate(0); } 100% { transform: scale(1); } }
+
+/* Receipt (landing signature): torn edges top and bottom, printed out of the slot while scrolling */
+.receipt-paper {
+  --tooth: 7px;
+  -webkit-mask: radial-gradient(circle at 50% 0, transparent calc(var(--tooth) - 0.5px), #000 var(--tooth)) 0 0 / calc(var(--tooth) * 2) calc(51%) repeat-x,
+                radial-gradient(circle at 50% 100%, transparent calc(var(--tooth) - 0.5px), #000 var(--tooth)) 0 100% / calc(var(--tooth) * 2) calc(51%) repeat-x;
+          mask: radial-gradient(circle at 50% 0, transparent calc(var(--tooth) - 0.5px), #000 var(--tooth)) 0 0 / calc(var(--tooth) * 2) calc(51%) repeat-x,
+                radial-gradient(circle at 50% 100%, transparent calc(var(--tooth) - 0.5px), #000 var(--tooth)) 0 100% / calc(var(--tooth) * 2) calc(51%) repeat-x;
+}
+@keyframes receipt-print { from { clip-path: inset(0 0 100% 0); translate: 0 -28px; } to { clip-path: inset(0 0 0 0); translate: 0 0; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .receipt-print { animation: receipt-print linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+  }
+}
+
+@keyframes receipt-print-load { from { clip-path: inset(0 0 100% 0); translate: 0 -40px; } to { clip-path: inset(0 0 0 0); translate: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .receipt-print-now { animation: receipt-print-load 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.5s both; }
+}
+
+/* Notebook page (the problem): ruled lines and a red margin */
+.notebook-page {
+  background-color: #fff;
+  background-image:
+    linear-gradient(90deg, transparent 30px, #FCA5A5 30px, #FCA5A5 31.5px, transparent 31.5px),
+    repeating-linear-gradient(180deg, transparent 0, transparent 27px, #DBEAFE 27px, #DBEAFE 28px);
+  background-position: 0 0, 0 14px;
+}
 
 @utility animate-page  { animation: nexo-page 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @utility animate-enter {
@@ -348,27 +296,13 @@
 }
 
 /* ============================================================
-   PORTADA DE ACCESO — "la red de nexo" (components/auth/nexo-network.tsx)
-   Secuencia: nodo central → negocios entran → líneas se dibujan →
-   chispas naranjas viajan hacia nexo → titular palabra por palabra.
+   ENTRADA DE LA PORTADA Y DEL ACCESO (components/auth/hero-parts.tsx)
+   Titular palabra por palabra, subrayado que se dibuja y aparición suave.
    ============================================================ */
-@keyframes nx-center { from { opacity: 0; transform: scale(0.4); } 70% { transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
-@keyframes nx-ring   { from { opacity: 0.55; transform: scale(1); } to { opacity: 0; transform: scale(2.1); } }
-@keyframes nx-node   { from { opacity: 0; transform: translate(var(--fx, 0px), var(--fy, 0px)) scale(0.5); } to { opacity: 1; transform: none; } }
-@keyframes nx-float  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes nx-draw   { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes nx-spark  { from { stroke-dashoffset: 0.08; } to { stroke-dashoffset: -1; } }
-@keyframes nx-word   { from { opacity: 0; transform: translateY(0.5em); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes nx-word   { from { opacity: 0; transform: translateY(0.5em); } to { opacity: 1; transform: none; } }
 @keyframes nx-fade   { from { opacity: 0; } to { opacity: 1; } }
 
-.nx-center { animation: nx-center 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-box: fill-box; transform-origin: center; }
-.nx-ring   { animation: nx-ring 2.8s ease-out 1.2s infinite both; transform-box: fill-box; transform-origin: center; }
-.nx-node   { animation: nx-node 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both; transform-box: fill-box; transform-origin: center; }
-.nx-float  { animation: nx-float var(--t, 6s) ease-in-out calc(var(--d, 0s) + 0.8s) infinite; }
 .nx-line   { stroke-dasharray: 1; animation: nx-draw 0.9s ease-out calc(var(--d, 0s) + 0.35s) both; }
-.nx-spark  { stroke-dasharray: 0.08 1.2; animation: nx-spark var(--t, 2.6s) linear calc(var(--d, 0s) + 1.3s) infinite both; }
-.nx-word   { display: inline-block; animation: nx-word 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.9s + var(--w, 0) * 70ms) both; }
+.nx-word   { display: inline-block; animation: nx-word 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.3s + var(--w, 0) * 60ms) both; }
 .nx-fade   { animation: nx-fade 0.8s ease-out var(--d, 0s) both; }
-/* Node labels: the SVG scales down on phones, so the text needs more user units there */
-.nx-label { font-size: 13px; }
-@media (max-width: 640px) { .nx-label { font-size: 21px; } }

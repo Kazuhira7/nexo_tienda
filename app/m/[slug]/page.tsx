@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { AtSignIcon, MapPinIcon, PhoneIcon, UtensilsCrossedIcon } from "lucide-react";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { formatMoney } from "@/lib/money";
-import { DEFAULT_BUSINESS_COLOR, initials, shade } from "@/lib/color";
+import { DEFAULT_BUSINESS_COLOR, initials, readableOnWhite, shade } from "@/lib/color";
 import { BrandIcon } from "@/components/brand-logo";
 import { BRAND } from "@/lib/brand";
 import type { PublicMenu } from "@/types/database";
@@ -77,10 +77,10 @@ export default async function PublicMenuPage({ params, searchParams }: Props) {
       {/* ── Category tabs ── */}
       {categories.length > 1 && (
         <nav className="sticky top-0 z-20 border-b border-black/5 bg-[#F7F6F3]/90 backdrop-blur">
-          <div className="mx-auto flex max-w-2xl gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none]">
+          <div className="mx-auto flex max-w-2xl flex-wrap gap-2 px-5 py-3">
             {categories.map((c, i) => (
               <a key={c.name} href={`#${anchor(i)}`}
-                className="shrink-0 rounded-full border border-black/10 bg-white px-4 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:border-[var(--biz)] hover:text-[var(--biz)]">
+                className="rounded-full border border-black/10 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:border-[var(--biz)] hover:text-[var(--biz)]">
                 {c.name}
               </a>
             ))}
@@ -91,7 +91,7 @@ export default async function PublicMenuPage({ params, searchParams }: Props) {
       {/* ── Menu ── */}
       <main className="mx-auto max-w-2xl space-y-9 px-5 py-7">
         {categories.length === 0 && (
-          <p className="rounded-2xl border border-dashed border-black/15 bg-white px-5 py-12 text-center text-neutral-500">
+          <p className="rounded-2xl border border-dashed border-black/15 bg-white px-5 py-12 text-center text-neutral-600">
             El menú se está preparando. ¡Vuelve pronto!
           </p>
         )}
@@ -104,14 +104,14 @@ export default async function PublicMenuPage({ params, searchParams }: Props) {
             <ul className="space-y-3">
               {c.items.map((item) => (
                 <li key={item.id}
-                  className={`flex gap-4 rounded-2xl bg-white p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-16px_rgba(0,0,0,0.18)] ${item.available ? "" : "opacity-55"}`}>
+                  className={`flex gap-4 rounded-xl border p-3.5 ${item.available ? "border-black/5 bg-white" : "border-dashed border-black/15 bg-neutral-50"}`}>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <p className="font-semibold leading-snug">{item.name}</p>
-                    {item.description && <p className="mt-1 line-clamp-2 text-sm text-neutral-500">{item.description}</p>}
+                    <p className={`font-semibold leading-snug ${item.available ? "" : "text-neutral-600"}`}>{item.name}</p>
+                    {item.description && <p className="mt-1 text-sm text-neutral-600">{item.description}</p>}
                     <div className="mt-auto flex items-center gap-2 pt-2">
-                      <span className="font-heading text-[17px] font-bold" style={{ color: shade(color, -0.15) }}>{fmt(item.price)}</span>
+                      <span className="font-heading text-[17px] font-bold" style={{ color: item.available ? readableOnWhite(color) : "#525252" }}>{fmt(item.price)}</span>
                       {!item.available && (
-                        <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-600">Agotado</span>
+                        <span className="rounded-full bg-neutral-800 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">Agotado</span>
                       )}
                     </div>
                   </div>
@@ -140,10 +140,10 @@ export default async function PublicMenuPage({ params, searchParams }: Props) {
             {menu.social && <p className="flex gap-2.5"><AtSignIcon className="mt-0.5 size-4 shrink-0" style={{ color }} />{menu.social}</p>}
           </div>
         )}
-        <p className="mt-6 text-center text-xs text-neutral-400">
+        <p className="mt-6 text-center text-xs text-neutral-600">
           Precios en {menu.currency === "USD" ? "dólares" : "córdobas"}.{" "}
         </p>
-        <Link href="/" className="mx-auto mt-3 flex w-fit items-center gap-1.5 text-xs text-neutral-400 hover:text-neutral-600">
+        <Link href="/" className="mx-auto mt-3 flex w-fit items-center gap-1.5 text-xs text-neutral-600 hover:text-neutral-900">
           Carta digital hecha con <BrandIcon className="size-4 rounded" /> <span className="font-heading font-bold">{BRAND.name}</span>
         </Link>
       </footer>

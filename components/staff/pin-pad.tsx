@@ -36,12 +36,12 @@ export default function PinPad({ orgName, canLeave }: Props) {
       <div className="relative z-10 w-full max-w-sm space-y-6">
         <div className="text-center text-white nx-fade">
           <div className="flex items-baseline justify-center gap-2">
-            <span className="font-heading text-4xl font-bold tracking-tight">{BRAND.name}</span>
+            <span className="font-display text-4xl font-extrabold tracking-[-0.03em]">{BRAND.name}</span>
           </div>
-          <p className="mt-1 text-white/75 truncate">{orgName}</p>
+          <p className="mt-1 text-white break-words">{orgName}</p>
         </div>
 
-        <div className="rounded-3xl bg-card text-card-foreground p-6 shadow-[0_24px_60px_-20px_rgba(11,30,102,0.6)]
+        <div className="rounded-3xl bg-card text-card-foreground p-6 shadow-xl
                         animate-in fade-in slide-in-from-bottom-6 zoom-in-95 duration-500 delay-150 fill-mode-both space-y-5">
           <div className="flex items-center justify-center gap-2 text-sm font-medium">
             <LockIcon className="size-4 text-primary" />
@@ -56,7 +56,7 @@ export default function PinPad({ orgName, canLeave }: Props) {
               Ir al panel de administración
             </Link>
           )}
-          <p className="text-xs text-white/50">{BRAND.name} · <CompanyCredit /></p>
+          <p className="text-xs text-white/85">{BRAND.name} · <CompanyCredit /></p>
         </div>
       </div>
     </div>

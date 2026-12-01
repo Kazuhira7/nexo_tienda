@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 // is injected just for this print so other printable pages (A4 receipts) are unaffected.
 
 export function printTicket() {
-  // Paper width chosen in /mi-negocio (data-paper on the ticket): 80 mm or 58 mm rolls
+  // Paper width chosen in /configuracion/marca (data-paper on the ticket): 80 mm or 58 mm rolls
   const paper = document.querySelector<HTMLElement>("[data-print-ticket]")?.dataset.paper === "58" ? 58 : 80;
   const style = document.createElement("style");
   style.textContent = `@page { size: ${paper}mm auto; margin: ${paper === 58 ? 2 : 3}mm; }`;

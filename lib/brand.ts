@@ -28,11 +28,16 @@ export const BRAND = {
   /** Maker shown in "Desarrollado por …". */
   company: COMPANY.name,
   colors: {
-    primary: "#EA580C", // brand orange (logo, brand surfaces)
-    accent:  "#1E3A8A", // "azul noche": main call to action and the smile in the logo
-    deep:    "#7C2D12", // dark brand surface
-    bright:  "#FB923C", // light end of the brand gradient
-    mid:     "#C2410C", // middle of the brand gradient; also the UI primary (white text passes AA)
+    primary:   "#EA580C", // brand orange (logo)
+    accent:    "#1E3A8A", // "azul noche": the smile in the logo
+    cta:       "#C2410C", // buttons (white text passes AA)
+    highlight: "#FB923C", // orange details on dark surfaces
+    light:     "#FB923C", // top of the logo gradient
+    surface:   "#D0470C", // hero orange (white text 4.6:1)
+    ember:     "#9A3412", // deep orange text on white
+    deep:      "#0B1530", // dark brand surface (landing, sign-in)
+    mid:       "#111C3D", // middle of the brand gradient
+    bright:    "#1E3A8A", // light end of the brand gradient
   },
   /** Logo mark: a shopping bag that smiles ("Bolsa feliz"). */
   mark: [

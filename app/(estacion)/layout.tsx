@@ -1,10 +1,12 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireOpenOrg } from "@/lib/org-access";
+import AppShell from "@/components/app-shell";
+import type { CurrencyCode, ModuleId, VerticalType } from "@/types/database";
 
 // Fixed device screens (print station): owner or the device account ("terminal"),
-// no staff PIN and no idle lock — nobody operates orders from here.
+// no staff PIN and no idle lock — nobody operates orders from here. Same app chrome as the rest,
+// so on a phone the bottom navigation is still there.
 export default async function EstacionLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -12,19 +14,32 @@ export default async function EstacionLayout({ children }: { children: React.Rea
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, organizations(enabled_modules)")
+    .select("role, full_name, organization_id, organizations(name, currency, exchange_rate, vertical, enabled_modules, logo_url)")
     .eq("id", user.id)
     .single();
 
   if (!profile || (profile.role !== "owner" && profile.role !== "terminal")) redirect("/");
   await requireOpenOrg();
-  const modules = (profile.organizations as { enabled_modules: string[] } | null)?.enabled_modules ?? [];
+  const org = profile.organizations as {
+    name: string; currency: CurrencyCode; exchange_rate: number; vertical: VerticalType;
+    enabled_modules: ModuleId[]; logo_url: string | null;
+  } | null;
+  const modules = org?.enabled_modules ?? [];
   if (!modules.includes("restaurant")) redirect("/");
 
   return (
-    <main className="min-h-screen bg-background p-4 sm:p-6 max-w-6xl mx-auto space-y-4">
-      <Link href="/salon" className="text-sm text-muted-foreground hover:text-foreground">← Volver al salón</Link>
+    <AppShell
+      userName={profile.full_name ?? user.email ?? org?.name ?? ""}
+      orgId={profile.organization_id}
+      orgName={org?.name ?? "Mi Restaurante"}
+      orgLogo={org?.logo_url ?? null}
+      currency={org?.currency ?? "NIO"}
+      exchangeRate={org?.exchange_rate ?? 36.63}
+      vertical={org?.vertical ?? "restaurante"}
+      modules={modules}
+      role={profile.role}
+    >
       {children}
-    </main>
+    </AppShell>
   );
 }

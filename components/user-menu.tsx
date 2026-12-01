@@ -1,10 +1,11 @@
 "use client";
 
+import { DarkModeSwitch } from "@/components/theme-controls";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { switchUser } from "@/lib/staff-actions";
-import { UserIcon, LogOutIcon, PaletteIcon } from "lucide-react";
+import { UserIcon, LogOutIcon } from "lucide-react";
 
 function Avatar({ name }: { name: string }) {
   const initials = name.split(" ").slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("");
@@ -21,9 +22,11 @@ interface Props {
   showPersonal?: boolean;
   /** Avatar only, menu opens downward (top header on phones). */
   compact?: boolean;
+  /** On the dark sidebar. */
+  tone?: "light" | "dark";
 }
 
-export default function UserMenu({ userName, orgName, showPersonal = true, compact = false }: Props) {
+export default function UserMenu({ userName, orgName, showPersonal = true, compact = false, tone = "light" }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -49,13 +52,13 @@ export default function UserMenu({ userName, orgName, showPersonal = true, compa
         aria-label={compact ? `Cuenta de ${userName}` : undefined}
         className={compact
           ? "flex items-center rounded-full p-0.5 hover:bg-muted transition-colors"
-          : "w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-muted transition-colors text-left"}
+          : `w-full flex items-center gap-2.5 px-3 py-2 rounded-md transition-colors text-left ${tone === "dark" ? "hover:bg-white/[0.06]" : "hover:bg-muted"}`}
       >
         <Avatar name={userName} />
         {!compact && (
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate leading-tight">{userName}</p>
-            {orgName && <p className="text-xs text-muted-foreground truncate leading-tight">{orgName}</p>}
+            <p className={`text-sm font-medium truncate leading-tight ${tone === "dark" ? "text-white" : ""}`}>{userName}</p>
+            {orgName && <p className={`text-xs truncate leading-tight ${tone === "dark" ? "text-slate-400" : "text-muted-foreground"}`}>{orgName}</p>}
           </div>
         )}
       </button>
@@ -79,16 +82,12 @@ export default function UserMenu({ userName, orgName, showPersonal = true, compa
                 <UserIcon className="size-4 text-muted-foreground" />
                 Mi perfil y contraseña
               </Link>
-              <Link
-                href="/apariencia"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-muted transition-colors"
-              >
-                <PaletteIcon className="size-4 text-muted-foreground" />
-                Apariencia
-              </Link>
             </div>
           )}
+
+          <div className="border-t px-4 py-2.5">
+            <DarkModeSwitch compact />
+          </div>
 
           {/* Salir */}
           <div className="border-t py-1">

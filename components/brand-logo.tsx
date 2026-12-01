@@ -1,8 +1,24 @@
 import { BRAND, COMPANY } from "@/lib/brand";
 
-/** The wordmark as text (font-heading, bold). Size and color come from className. */
+/** The wordmark as text, in Ventti's official face (Schibsted Grotesk, extra bold). Size and color come from className. */
 export function BrandName({ className = "" }: { className?: string }) {
-  return <span className={`font-heading font-bold tracking-tight ${className}`}>{BRAND.name}</span>;
+  return <span className={`font-display font-extrabold tracking-[-0.035em] ${className}`}>{BRAND.name}</span>;
+}
+
+/** "ventti" inside a sentence: official face, extra bold, in deep orange — or white (underlined) on brand orange. */
+export function BrandWord({ onDark = false, className = "" }: { onDark?: boolean; className?: string }) {
+  return (
+    <span className={`font-display font-extrabold tracking-[-0.03em] ${onDark ? "text-white underline decoration-2 underline-offset-4 decoration-white/50" : "text-brand-accent"} ${className}`}>
+      {BRAND.name}
+    </span>
+  );
+}
+
+/** Renders a sentence with every "ventti" as a <BrandWord/>. */
+export function withBrand(text: string, onDark = false): React.ReactNode {
+  const parts = text.split(BRAND.name);
+  if (parts.length === 1) return text;
+  return parts.flatMap((part, i) => (i === 0 ? [part] : [<BrandWord key={i} onDark={onDark} />, part]));
 }
 
 /** The mark's pieces, for an <svg viewBox="0 0 512 512">. Plain attributes so the OG renderer can draw it too. */
@@ -22,7 +38,7 @@ export function MarkShapes({ main, accent }: { main: string; accent: string }) {
 }
 
 /** The logo mark alone, e.g. inside a circle or as an app icon. */
-export function BrandMark({ className, color = "currentColor", accent = "var(--color-brand-accent)" }: {
+export function BrandMark({ className, color = "currentColor", accent = "var(--color-brand-navy)" }: {
   className?: string; color?: string; accent?: string;
 }) {
   return (
@@ -32,13 +48,18 @@ export function BrandMark({ className, color = "currentColor", accent = "var(--c
   );
 }
 
-/** The app icon: white bag with the blue smile on the brand-orange rounded square. */
+/** The app icon: white bag with the navy smile on the orange gradient square (logo 2). Size/rounding via className. */
 export function BrandIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 512 512" className={className} aria-hidden>
-      <rect width="512" height="512" rx="112" fill={BRAND.colors.primary} />
-      <MarkShapes main="#fff" accent={BRAND.colors.accent} />
-    </svg>
+    <span aria-hidden className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-[22%] ${className ?? ""}`}
+      style={{
+        background: `linear-gradient(150deg, ${BRAND.colors.light} 0%, ${BRAND.colors.primary} 55%, ${BRAND.colors.cta} 100%)`,
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35)",
+      }}>
+      <svg viewBox="0 0 512 512" className="size-full">
+        <MarkShapes main="#fff" accent={BRAND.colors.accent} />
+      </svg>
+    </span>
   );
 }
 

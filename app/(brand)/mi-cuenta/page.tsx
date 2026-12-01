@@ -5,7 +5,7 @@ import { getMoney } from "@/lib/get-currency";
 import type { BrandPaymentType } from "@/types/database";
 
 const TYPE_META: Record<BrandPaymentType, { label: string; sign: "out" | "in"; tone: string }> = {
-  payout:      { label: "Pago recibido de la tienda", sign: "in",  tone: "text-emerald-600 dark:text-emerald-400" },
+  payout:      { label: "Pago recibido de la tienda", sign: "in",  tone: "text-emerald-700 dark:text-emerald-400" },
   fee_charge:  { label: "Cuota cargada",              sign: "out", tone: "text-amber-600 dark:text-amber-400" },
   fee_payment: { label: "Cuota pagada",               sign: "out", tone: "text-foreground" },
 };
