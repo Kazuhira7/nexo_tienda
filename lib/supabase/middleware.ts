@@ -37,6 +37,7 @@ export async function updateSession(request: NextRequest) {
   const isPublic =
     pathname === "/" || // sales page for visitors; app/page.tsx sends signed-in users home
     pathname.startsWith("/opengraph-image") || // link preview image (WhatsApp, Facebook…)
+    pathname.startsWith("/m/") || // published menus (carta QR), open to anyone
     pathname.startsWith("/login") ||
     pathname.startsWith("/registro") ||
     pathname.startsWith("/recuperar") ||

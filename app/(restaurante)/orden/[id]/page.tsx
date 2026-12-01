@@ -29,7 +29,7 @@ export default async function OrdenPage({ params }: { params: Promise<{ id: stri
         .select("id, menu_item_id, item_name, quantity, unit_price, modifiers, modifiers_total, line_total, notes, status, created_at")
         .eq("order_id", id).order("created_at"),
       supabase.from("menu_categories").select("id, name").eq("active", true).order("sort_order").order("name"),
-      supabase.from("menu_items").select("id, name, price, category_id, available")
+      supabase.from("menu_items").select("id, name, price, category_id, available, image_url")
         .eq("active", true).order("sort_order").order("name"),
       supabase.from("modifier_groups").select("id, name, min_select, max_select"),
       supabase.from("modifiers").select("id, group_id, name, price_delta").order("sort_order").order("name"),

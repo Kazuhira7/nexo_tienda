@@ -8,6 +8,7 @@ import ProductDialog from "@/components/inventario/product-dialog";
 import ToggleProductActive from "@/components/inventario/toggle-active";
 import StockDialog from "@/components/inventario/stock-dialog";
 import EmptyState from "@/components/empty-state";
+import { DishThumb } from "@/components/dish-thumb";
 import { getMoney } from "@/lib/get-currency";
 import { getOrgContext } from "@/lib/org-context";
 
@@ -71,10 +72,15 @@ export default async function InventarioPage() {
                     <TableRow key={product.id}>
                       <TableCell className="font-mono text-sm">{product.code}</TableCell>
                       <TableCell>
-                        <p className="font-medium">{product.name}</p>
-                        {product.description && (
-                          <p className="text-xs text-muted-foreground truncate max-w-[160px]">{product.description}</p>
-                        )}
+                        <div className="flex items-center gap-3">
+                          <DishThumb url={product.image_url} name={product.name} className="size-10 rounded-lg" />
+                          <div className="min-w-0">
+                            <p className="font-medium">{product.name}</p>
+                            {product.description && (
+                              <p className="text-xs text-muted-foreground truncate max-w-[160px]">{product.description}</p>
+                            )}
+                          </div>
+                        </div>
                       </TableCell>
                       {useBrands && <TableCell className="text-muted-foreground text-sm">
                         {(product.brands as { name: string } | null)?.name ?? "—"}
@@ -110,7 +116,8 @@ export default async function InventarioPage() {
               return (
                 <div key={product.id} className="rounded-xl border bg-card p-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
+                    <DishThumb url={product.image_url} name={product.name} />
+                    <div className="min-w-0 flex-1">
                       <p className="font-semibold truncate">{product.name}</p>
                       <p className="text-xs text-muted-foreground">
                         <span className="font-mono">{product.code}</span>

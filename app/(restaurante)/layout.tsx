@@ -18,7 +18,7 @@ export default async function RestauranteLayout({ children }: { children: React.
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, full_name, organizations(name, currency, exchange_rate, vertical, enabled_modules)")
+    .select("role, full_name, organization_id, organizations(name, currency, exchange_rate, vertical, enabled_modules, logo_url)")
     .eq("id", user.id)
     .single();
 
@@ -31,6 +31,7 @@ export default async function RestauranteLayout({ children }: { children: React.
     exchange_rate:   number;
     vertical:        VerticalType;
     enabled_modules: ModuleId[];
+    logo_url:        string | null;
   } | null;
 
   const modules = orgData?.enabled_modules ?? [];
@@ -47,7 +48,9 @@ export default async function RestauranteLayout({ children }: { children: React.
   return (
     <AppShell
       userName={profile.full_name ?? user.email ?? orgName}
+      orgId={profile.organization_id}
       orgName={orgName}
+      orgLogo={orgData?.logo_url ?? null}
       currency={orgData?.currency ?? "NIO"}
       exchangeRate={orgData?.exchange_rate ?? 36.63}
       vertical={orgData?.vertical ?? "restaurante"}

@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createProduct, updateProduct } from "@/app/(owner)/inventario/actions";
+import ImageUpload from "@/components/image-upload";
 import type { Database } from "@/types/database";
 
 type Product = Database["public"]["Tables"]["products"]["Row"];
@@ -36,6 +37,7 @@ interface Props {
 export default function ProductDialog({ product, brands, trigger, useBrands = true }: Props) {
   const [open, setOpen] = useState(false);
   const [brandId, setBrandId] = useState(product?.brand_id ?? "");
+  const [image, setImage] = useState<string | null>(product?.image_url ?? null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -44,6 +46,7 @@ export default function ProductDialog({ product, brands, trigger, useBrands = tr
     setError(null);
     const formData = new FormData(e.currentTarget);
     formData.set("brand_id", brandId);
+    formData.set("image_url", image ?? "");
 
     startTransition(async () => {
       const result = product
@@ -70,7 +73,7 @@ export default function ProductDialog({ product, brands, trigger, useBrands = tr
     <>
       {triggerEl}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {product ? "Editar producto" : "Nuevo producto"}
@@ -78,6 +81,11 @@ export default function ProductDialog({ product, brands, trigger, useBrands = tr
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-4 mt-2">
+            <div className="space-y-1.5">
+              <Label>Foto</Label>
+              <ImageUpload folder="products" value={image} onChange={setImage} label="Agregar foto del producto" />
+            </div>
+
             {useBrands && <div className="space-y-1.5">
               <Label>Marca *</Label>
               <Select

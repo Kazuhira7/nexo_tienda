@@ -1,5 +1,6 @@
 "use client";
 
+import { DishThumb } from "@/components/dish-thumb";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useMoney } from "@/components/org-provider";
 import { useRouter } from "next/navigation";
@@ -24,6 +25,7 @@ type ProductResult = {
   name: string;
   price: number;
   stock_quantity: number;
+  image_url: string | null;
   active: boolean;
   brands: { name: string } | null;
 };
@@ -99,7 +101,7 @@ export default function POS({ soldBy, customers }: Props) {
       const supabase = createClient();
       const { data } = await supabase
         .from("products")
-        .select("id, code, name, price, stock_quantity, active, brands(name)")
+        .select("id, code, name, price, stock_quantity, active, image_url, brands(name)")
         .or(`code.ilike.${pgrstLike(`%${term}%`)},name.ilike.${pgrstLike(`%${term}%`)}`)
         .eq("active", true)
         .limit(6);
@@ -154,7 +156,7 @@ export default function POS({ soldBy, customers }: Props) {
     if (!term) return;
     setSearchError(null);
     const supabase = createClient();
-    const fields = "id, code, name, price, stock_quantity, active, brands(name)";
+    const fields = "id, code, name, price, stock_quantity, active, image_url, brands(name)";
     // Exact code first (barcode scanners type the full code + Enter), then a partial match
     const { data: exact } = await supabase
       .from("products").select(fields).eq("code", term).eq("active", true).limit(1).maybeSingle();
@@ -335,7 +337,8 @@ export default function POS({ soldBy, customers }: Props) {
                 className="w-full text-left px-4 py-3 hover:bg-muted transition-colors flex items-center justify-between gap-3"
                 onMouseDown={(e) => { e.preventDefault(); addProductToCart(p); }}
               >
-                <div className="min-w-0">
+                <DishThumb url={p.image_url} name={p.name} className="size-10 rounded-lg" />
+                <div className="min-w-0 flex-1">
                   <p className="font-medium text-sm truncate">{p.name}</p>
                   <p className="text-xs text-muted-foreground">
                     <span className="font-mono">{p.code}</span>

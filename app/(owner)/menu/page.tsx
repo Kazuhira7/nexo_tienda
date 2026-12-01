@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import EmptyState from "@/components/empty-state";
 import NameOrderDialog from "@/components/restaurante/name-order-dialog";
+import { DishThumb } from "@/components/dish-thumb";
 import MenuItemDialog from "@/components/restaurante/menu/menu-item-dialog";
 import ModifierGroupDialog from "@/components/restaurante/menu/modifier-group-dialog";
 import { ActionSwitch, DeleteActionButton } from "@/components/restaurante/action-controls";
@@ -114,6 +115,7 @@ export default async function MenuPage() {
                   return (
                     <div key={item.id} style={{ "--i": idx } as React.CSSProperties}
                       className={`animate-enter px-4 py-3 flex items-center gap-3 transition-opacity duration-300 ${item.active ? "" : "opacity-60"}`}>
+                      <DishThumb url={item.image_url} name={item.name} />
                       <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <p className="font-medium">{item.name}</p>
