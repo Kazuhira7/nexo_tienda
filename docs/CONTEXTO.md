@@ -102,6 +102,11 @@ del ticket (encabezado, redes, propina sugerida, QR de la carta, papel 58/80 mm;
 dispositivo (WebP) y las sube al bucket público `org-assets/<org>/<carpeta>/`; solo la dueña escribe en su carpeta
 (RLS de storage) y las acciones validan la URL con `isOrgAssetUrl`. El logo del negocio sale en el encabezado (`OrgBadge`).
 
+**Plan de trabajo y forma de trabajar (Alejandro, Julio y Claude):** https://claude.ai/artifact/URuAp2U96qc4aUbqa4ze89
+(roles, cómo pasa un cambio a producción, fases y decisiones pendientes). Estándar de calidad: los tres documentos de la
+raíz (`PROTOCOLO_SELLO_DE_ORO.md`, `PROTOCOLO-GOLD-STANDARD.md`, `DETALLES_QUE_EVITAR.md`); última auditoría en
+`docs/auditoria/`.
+
 **Marca: Ventti** (nov 2026; antes "nexo"). Logo "Bolsa feliz", paleta naranja `#EA580C` + azul noche `#1E3A8A`. Ver `docs/marca/README.md`.
 
 **Cambiar de marca:**
