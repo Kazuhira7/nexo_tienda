@@ -129,7 +129,7 @@ export default function PrintStation({ tickets, timezone }: { tickets: KitchenTi
             <PrinterIcon className="size-6 text-primary" /> Estación de impresión
           </h1>
           <p className="text-sm text-muted-foreground">
-            Deja esta pantalla abierta en la computadora: cada &quot;Enviar a cocina&quot; imprime su comanda.
+            Deja esta pantalla abierta en el equipo conectado a la impresora: cada &quot;Enviar a cocina&quot; imprime su comanda.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -149,7 +149,7 @@ export default function PrintStation({ tickets, timezone }: { tickets: KitchenTi
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)] items-start">
+      <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)] items-start [&>*]:min-w-0">
         {/* What is being printed right now (also the print source) */}
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
@@ -176,8 +176,8 @@ export default function PrintStation({ tickets, timezone }: { tickets: KitchenTi
             <ul className="rounded-xl border bg-card divide-y">
               {tickets.map((t, idx) => (
                 <li key={t.id} style={{ "--i": idx } as React.CSSProperties}
-                  className="animate-enter px-4 py-3 flex items-center gap-3">
-                  <div className="min-w-0 flex-1">
+                  className="animate-enter px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:flex-nowrap">
+                  <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
                     <p className="font-semibold truncate">
                       #{t.ticket_number} · {t.title}
                       {t.round > 1 && <span className="text-muted-foreground font-normal"> · ronda {t.round}</span>}

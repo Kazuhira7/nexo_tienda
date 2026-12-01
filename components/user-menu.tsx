@@ -1,10 +1,11 @@
 "use client";
 
+import { DarkModeSwitch } from "@/components/theme-controls";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { switchUser } from "@/lib/staff-actions";
-import { UserIcon, LogOutIcon, PaletteIcon } from "lucide-react";
+import { UserIcon, LogOutIcon } from "lucide-react";
 
 function Avatar({ name }: { name: string }) {
   const initials = name.split(" ").slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("");
@@ -79,16 +80,12 @@ export default function UserMenu({ userName, orgName, showPersonal = true, compa
                 <UserIcon className="size-4 text-muted-foreground" />
                 Mi perfil y contraseña
               </Link>
-              <Link
-                href="/apariencia"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-muted transition-colors"
-              >
-                <PaletteIcon className="size-4 text-muted-foreground" />
-                Apariencia
-              </Link>
             </div>
           )}
+
+          <div className="border-t px-4 py-2.5">
+            <DarkModeSwitch compact />
+          </div>
 
           {/* Salir */}
           <div className="border-t py-1">

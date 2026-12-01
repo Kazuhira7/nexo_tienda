@@ -2,8 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import Link from "next/link";
-import { ChevronRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +19,6 @@ const MODEL_INFO = {
 
 export default function OrgSettingsForm({ org, modules = [] }: { org: Org; modules?: readonly string[] }) {
   const hasBrands = modules.includes("brands");
-  const hasRestaurant = modules.includes("restaurant");
   const [pending, start]        = useTransition();
   const [name, setName]         = useState(org.name);
   const [exchangeRate, setRate] = useState(String(org.exchange_rate ?? 36.63));
@@ -48,7 +45,7 @@ export default function OrgSettingsForm({ org, modules = [] }: { org: Org; modul
     <div className="space-y-6">
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Información básica */}
-      <section className="rounded-xl border bg-card p-5 space-y-4">
+      <section className="rounded-lg border bg-card p-5 space-y-4">
         <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Información del negocio</h2>
         <div className="space-y-1.5">
           <Label htmlFor="name">Nombre del negocio</Label>
@@ -68,7 +65,7 @@ export default function OrgSettingsForm({ org, modules = [] }: { org: Org; modul
       </section>
 
       {/* Moneda */}
-      <section className="rounded-xl border bg-card p-5 space-y-4">
+      <section className="rounded-lg border bg-card p-5 space-y-4">
         <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Moneda</h2>
         <div className="grid grid-cols-2 gap-3">
           {(["NIO", "USD"] as const).map((c) => (
@@ -108,18 +105,10 @@ export default function OrgSettingsForm({ org, modules = [] }: { org: Org; modul
         </div>
       </section>
 
-      <Link href="/mi-negocio"
-        className="flex items-center justify-between gap-3 rounded-xl border bg-card p-4 text-sm hover:bg-muted/50 transition-colors">
-        <span>
-          <span className="block font-semibold">Logo, colores y ticket</span>
-          <span className="block text-xs text-muted-foreground">Ahora están en Mi negocio{hasRestaurant ? ", junto con tu carta digital con QR" : ""}.</span>
-        </span>
-        <ChevronRightIcon className="size-4 text-muted-foreground" />
-      </Link>
 
       {/* Modelo de liquidación */}
       {hasBrands && (
-      <section className="rounded-xl border bg-card p-5 space-y-4">
+      <section className="rounded-lg border bg-card p-5 space-y-4">
         <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Modelo de cobro a marcas</h2>
         <div className="space-y-2">
           {(Object.entries(MODEL_INFO) as [Org["settlement_model"], typeof MODEL_INFO[keyof typeof MODEL_INFO]][]).map(([key, { label, desc }]) => (
@@ -144,7 +133,7 @@ export default function OrgSettingsForm({ org, modules = [] }: { org: Org; modul
 
       {/* Periodo de liquidación */}
       {hasBrands && (
-      <section className="rounded-xl border bg-card p-5 space-y-4">
+      <section className="rounded-lg border bg-card p-5 space-y-4">
         <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Periodo de liquidación</h2>
         <div className="grid grid-cols-2 gap-3">
           {([["quincenal", "Quincenal", "Cierres el 15 y fin de mes"], ["mensual", "Mensual", "Un cierre al fin de cada mes"]] as const).map(([val, label, desc]) => (

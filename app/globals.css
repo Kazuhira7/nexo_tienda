@@ -111,90 +111,6 @@
 }
 
 /* ============================================================
-   TEMA: Rosa Boutique
-   Tailwind v4 usa --color-* para sus utilities — hay que
-   sobreescribir esos tokens, no los alias intermedios.
-   ============================================================ */
-[data-theme="rosa"] {
-  --primary:                    oklch(0.48 0.22 355);
-  --primary-foreground:         oklch(0.985 0 0);
-  --accent:                     oklch(0.72 0.16 15);
-  --accent-foreground:          oklch(0.985 0 0);
-  --ring:                       oklch(0.48 0.22 355);
-  --secondary:                  oklch(0.96 0.01 355);
-  --muted:                      oklch(0.95 0.008 355);
-  --sidebar-primary:            oklch(0.48 0.22 355);
-  --sidebar-ring:               oklch(0.48 0.22 355);
-  --background:                 oklch(0.975 0.005 355);
-
-  /* Tokens que Tailwind v4 usa directamente en utilities */
-  --color-primary:              oklch(0.48 0.22 355);
-  --color-primary-foreground:   oklch(0.985 0 0);
-  --color-accent:               oklch(0.72 0.16 15);
-  --color-accent-foreground:    oklch(0.985 0 0);
-  --color-ring:                 oklch(0.48 0.22 355);
-  --color-background:           oklch(0.975 0.005 355);
-  --color-secondary:            oklch(0.96 0.01 355);
-  --color-muted:                oklch(0.95 0.008 355);
-  --color-sidebar-primary:      oklch(0.48 0.22 355);
-  --color-sidebar-ring:         oklch(0.48 0.22 355);
-}
-
-/* ============================================================
-   TEMA: Esmeralda
-   ============================================================ */
-[data-theme="esmeralda"] {
-  --primary:                    oklch(0.50 0.14 165);
-  --primary-foreground:         oklch(0.985 0 0);
-  --accent:                     oklch(0.70 0.12 145);
-  --accent-foreground:          oklch(0.985 0 0);
-  --ring:                       oklch(0.50 0.14 165);
-  --secondary:                  oklch(0.95 0.02 165);
-  --muted:                      oklch(0.94 0.015 165);
-  --sidebar-primary:            oklch(0.50 0.14 165);
-  --sidebar-ring:               oklch(0.50 0.14 165);
-  --background:                 oklch(0.97 0.006 165);
-
-  --color-primary:              oklch(0.50 0.14 165);
-  --color-primary-foreground:   oklch(0.985 0 0);
-  --color-accent:               oklch(0.70 0.12 145);
-  --color-accent-foreground:    oklch(0.985 0 0);
-  --color-ring:                 oklch(0.50 0.14 165);
-  --color-background:           oklch(0.97 0.006 165);
-  --color-secondary:            oklch(0.95 0.02 165);
-  --color-muted:                oklch(0.94 0.015 165);
-  --color-sidebar-primary:      oklch(0.50 0.14 165);
-  --color-sidebar-ring:         oklch(0.50 0.14 165);
-}
-
-/* ============================================================
-   TEMA: Ciruelo
-   ============================================================ */
-[data-theme="ciruelo"] {
-  --primary:                    oklch(0.40 0.19 305);
-  --primary-foreground:         oklch(0.985 0 0);
-  --accent:                     oklch(0.72 0.13 310);
-  --accent-foreground:          oklch(0.985 0 0);
-  --ring:                       oklch(0.40 0.19 305);
-  --secondary:                  oklch(0.96 0.01 305);
-  --muted:                      oklch(0.95 0.008 305);
-  --sidebar-primary:            oklch(0.40 0.19 305);
-  --sidebar-ring:               oklch(0.40 0.19 305);
-  --background:                 oklch(0.975 0.005 305);
-
-  --color-primary:              oklch(0.40 0.19 305);
-  --color-primary-foreground:   oklch(0.985 0 0);
-  --color-accent:               oklch(0.72 0.13 310);
-  --color-accent-foreground:    oklch(0.985 0 0);
-  --color-ring:                 oklch(0.40 0.19 305);
-  --color-background:           oklch(0.975 0.005 305);
-  --color-secondary:            oklch(0.96 0.01 305);
-  --color-muted:                oklch(0.95 0.008 305);
-  --color-sidebar-primary:      oklch(0.40 0.19 305);
-  --color-sidebar-ring:         oklch(0.40 0.19 305);
-}
-
-/* ============================================================
    MODO OSCURO — aplica sobre cualquier tema
    ============================================================ */
 .dark {
@@ -321,7 +237,8 @@
    - animate-pop:   confirmación breve (punto del PIN, check)
    - animate-grow:  barras de reportes
    ============================================================ */
-@keyframes nexo-page  { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* Opacity only: a transform on this wrapper makes iOS Safari pin position:fixed children (bottom bars) to the page, not the screen */
+@keyframes nexo-page  { from { opacity: 0; } to { opacity: 1; } }
 @keyframes nexo-enter { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes nexo-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
 @keyframes nexo-pop   { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }

@@ -1,20 +1,16 @@
 "use client";
 
-import { useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import Link from "next/link";
+import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
-import {
-  CheckIcon, CopyIcon, DownloadIcon, ExternalLinkIcon, PrinterIcon, QrCodeIcon, ReceiptTextIcon, SparklesIcon,
-} from "lucide-react";
+import { CheckIcon, ReceiptTextIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import ImageUpload from "@/components/image-upload";
 import Ticket, { type TicketItem } from "@/components/restaurante/ticket";
-import { QrCode } from "@/components/qr-code";
 import { ticketInfoFromOrg } from "@/lib/ticket-info";
-import { updateBusinessProfile, type BusinessProfileInput } from "@/app/(owner)/mi-negocio/actions";
+import { updateBusinessProfile, type BusinessProfileInput } from "@/app/(owner)/configuracion/negocio-actions";
 import { cn } from "@/lib/utils";
 import { DEFAULT_BUSINESS_COLOR, initials, shade } from "@/lib/color";
 import type { Database } from "@/types/database";
@@ -33,10 +29,8 @@ const SAMPLE_ITEMS: TicketItem[] = [
   { id: "3", item_name: "Tres leches", quantity: 1, line_total: 90, modifiers: [] },
 ];
 
-const noSubscribe = () => () => {};
-
-export default function BusinessProfileForm({ orgId, org, hasRestaurant, tableCount }: {
-  orgId: string; org: Org; hasRestaurant: boolean; tableCount: number;
+export default function BrandTicketForm({ orgId, org, hasRestaurant }: {
+  orgId: string; org: Org; hasRestaurant: boolean;
 }) {
   const [pending, start] = useTransition();
   const [form, setForm] = useState({
@@ -53,20 +47,15 @@ export default function BusinessProfileForm({ orgId, org, hasRestaurant, tableCo
     ticket_show_qr:     org.ticket_show_qr,
     ticket_paper:       org.ticket_paper === 58 ? 58 : 80,
     ticket_tip_percent: org.ticket_tip_percent ? String(Number(org.ticket_tip_percent)) : "",
-    menu_public:        org.menu_public,
   });
-  const [savedPublic, setSavedPublic] = useState(org.menu_public);
   const [previewKind, setPreviewKind] = useState<"precuenta" | "recibo">("precuenta");
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
-
-  const origin = useSyncExternalStore(noSubscribe, () => window.location.origin, () => "");
-  const menuUrl = `${origin}/m/${org.slug}`;
 
   const ticket = useMemo(() => ticketInfoFromOrg({
     slug:               org.slug,
     logo_url:           form.logo_url || null,
     slogan:             form.slogan || null,
-    menu_public:        form.menu_public,
+    menu_public:        org.menu_public,
     ticket_header:      form.ticket_header || null,
     ticket_address:     form.ticket_address || null,
     ticket_phone:       form.ticket_phone || null,
@@ -77,20 +66,18 @@ export default function BusinessProfileForm({ orgId, org, hasRestaurant, tableCo
     ticket_show_qr:     form.ticket_show_qr,
     ticket_paper:       form.ticket_paper as 58 | 80,
     ticket_tip_percent: form.ticket_tip_percent ? Number(form.ticket_tip_percent) : null,
-  }), [form, org.slug]);
+  }), [form, org.slug, org.menu_public]);
 
   function save() {
     const input: BusinessProfileInput = {
       ...form,
       ticket_show_logo: String(form.ticket_show_logo) as "true" | "false",
       ticket_show_qr:   String(form.ticket_show_qr) as "true" | "false",
-      menu_public:      String(form.menu_public) as "true" | "false",
       ticket_paper:     String(form.ticket_paper) as "58" | "80",
     };
     start(async () => {
       const r = await updateBusinessProfile(input);
       if (r.error) { toast.error(r.error); return; }
-      setSavedPublic(form.menu_public);
       toast.success("Cambios guardados");
     });
   }
@@ -98,7 +85,7 @@ export default function BusinessProfileForm({ orgId, org, hasRestaurant, tableCo
   const accent = form.brand_color || DEFAULT_BUSINESS_COLOR;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start pb-24">
+    <div className={cn("grid gap-6 pb-24 lg:items-start", hasRestaurant && "xl:grid-cols-[minmax(0,1fr)_320px]")}>
       <div className="space-y-6 min-w-0">
         {/* ── Marca ── */}
         <Section icon={SparklesIcon} title="Tu marca" desc="Aparece arriba en cada pantalla, en tus tickets y en tu carta digital.">
@@ -152,6 +139,7 @@ export default function BusinessProfileForm({ orgId, org, hasRestaurant, tableCo
         </Section>
 
         {/* ── Ticket ── */}
+        {hasRestaurant && (
         <Section icon={ReceiptTextIcon} title="Tu ticket" desc="Pre-cuenta y recibo. Todo es opcional; mira la vista previa mientras escribes.">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="ticket_header" label="Encabezado" max={120} placeholder="Ej. ¡Bienvenidos!" value={form.ticket_header} onChange={(v) => set("ticket_header", v)} />
@@ -180,55 +168,16 @@ export default function BusinessProfileForm({ orgId, org, hasRestaurant, tableCo
             <Toggle label="Imprimir el logo" desc={form.logo_url ? "Sale en blanco y negro en la impresora térmica." : "Primero sube tu logo arriba."}
               checked={form.ticket_show_logo} onChange={(v) => set("ticket_show_logo", v)} />
             {hasRestaurant && (
-              <Toggle label="Imprimir el QR de la carta" desc={form.menu_public ? "Tus clientes ven el menú desde su celular." : "Publica tu carta digital abajo para usarlo."}
+              <Toggle label="Imprimir el QR de la carta" desc={org.menu_public ? "Tus clientes ven el menú desde su celular." : "Primero publica tu carta en Carta digital y QR."}
                 checked={form.ticket_show_qr} onChange={(v) => set("ticket_show_qr", v)} />
             )}
           </div>
         </Section>
-
-        {/* ── Carta digital ── */}
-        {hasRestaurant && (
-          <Section icon={QrCodeIcon} title="Carta digital con QR" desc="Tu menú con fotos y precios, en el celular de tus clientes. Se actualiza solo cuando cambias el menú o marcas algo agotado.">
-            <Toggle label="Publicar mi carta" desc={form.menu_public ? "Cualquiera con el enlace o el QR puede verla." : "Nadie la ve hasta que la publiques."}
-              checked={form.menu_public} onChange={(v) => set("menu_public", v)} boxed />
-
-            {form.menu_public && (
-              <div className="grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
-                <MenuQr url={menuUrl} slug={org.slug} ready={savedPublic && Boolean(origin)} />
-                <div className="space-y-3 min-w-0">
-                  {!savedPublic && (
-                    <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-                      Guarda los cambios para que el enlace funcione.
-                    </p>
-                  )}
-                  <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2">
-                    <span className="truncate font-mono text-xs">{menuUrl}</span>
-                    <button type="button" className="ml-auto shrink-0 text-muted-foreground hover:text-foreground" aria-label="Copiar enlace"
-                      onClick={() => navigator.clipboard.writeText(menuUrl).then(() => toast.success("Enlace copiado"))}>
-                      <CopyIcon className="size-4" />
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <a href={menuUrl} target="_blank" rel="noreferrer"
-                      className={cn("inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-muted", !savedPublic && "pointer-events-none opacity-50")}>
-                      <ExternalLinkIcon className="size-4" /> Ver mi carta
-                    </a>
-                    <Link href="/mi-negocio/qr"
-                      className={cn("inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-muted", !savedPublic && "pointer-events-none opacity-50")}>
-                      <PrinterIcon className="size-4" /> Tarjetas QR para {tableCount === 1 ? "1 mesa" : `${tableCount} mesas`}
-                    </Link>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Cada mesa tiene su propio QR: al escanearlo, el cliente ve en qué mesa está.
-                  </p>
-                </div>
-              </div>
-            )}
-          </Section>
         )}
       </div>
 
       {/* ── Live ticket preview ── */}
+      {hasRestaurant && (
       <aside className="space-y-3 lg:sticky lg:top-6">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold">Vista previa del ticket</p>
@@ -244,6 +193,7 @@ export default function BusinessProfileForm({ orgId, org, hasRestaurant, tableCo
             business={ticket} />
         </div>
       </aside>
+      )}
 
       {/* ── Save bar ── */}
       <div className="fixed inset-x-0 bottom-16 z-30 border-t bg-card/95 backdrop-blur lg:bottom-0 lg:left-56">
@@ -254,39 +204,6 @@ export default function BusinessProfileForm({ orgId, org, hasRestaurant, tableCo
           </Button>
         </div>
       </div>
-    </div>
-  );
-}
-
-/** Big QR of the business menu + PNG download (for flyers, the door, Instagram). */
-function MenuQr({ url, slug, ready }: { url: string; slug: string; ready: boolean }) {
-  const box = useRef<HTMLDivElement>(null);
-
-  function download() {
-    const svg = box.current?.querySelector("svg");
-    if (!svg) return;
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 1024;
-      canvas.getContext("2d")!.drawImage(img, 0, 0, 1024, 1024);
-      const a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = `qr-carta-${slug}.png`;
-      a.click();
-    };
-    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
-  }
-
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <div ref={box} className={cn("rounded-2xl border bg-white p-2", !ready && "opacity-40")}>
-        <QrCode value={url} className="size-36" title="QR de la carta" />
-      </div>
-      <button type="button" onClick={download} disabled={!ready}
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline disabled:opacity-50">
-        <DownloadIcon className="size-3.5" /> Descargar QR
-      </button>
     </div>
   );
 }
