@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeftIcon, CheckCircle2Icon, PrinterIcon } from "lucide-react";
+import { ArrowLeftIcon, CheckCircle2Icon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgAccess } from "@/lib/org-access";
 import { getOrgContext } from "@/lib/org-context";
