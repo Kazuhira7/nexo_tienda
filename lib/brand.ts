@@ -33,6 +33,8 @@ export const BRAND = {
     cta:       "#C2410C", // buttons (white text passes AA)
     highlight: "#FB923C", // orange details on dark surfaces
     light:     "#FB923C", // top of the logo gradient
+    surface:   "#D0470C", // hero orange (white text 4.6:1)
+    ember:     "#9A3412", // deep orange text on white
     deep:      "#0B1530", // dark brand surface (landing, sign-in)
     mid:       "#111C3D", // middle of the brand gradient
     bright:    "#1E3A8A", // light end of the brand gradient

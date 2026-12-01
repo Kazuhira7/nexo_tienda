@@ -1,16 +1,7 @@
-// Brand surface: warm orange that deepens toward the bottom (white text reads on it), a soft
-// light at the top-left and a faint dot grid. Used by the landing hero, sign-in, PIN lock and account wall.
-
-export const BRAND_GRADIENT =
-  "radial-gradient(60% 45% at 0% 0%, rgba(255,237,213,0.38) 0%, transparent 70%), " +
-  "linear-gradient(180deg, #F97316 0%, #EA580C 24%, #C2410C 60%, #9A3412 100%)";
+// Brand surface: flat orange that deepens slightly toward the bottom. Every stop keeps white text at
+// AA (4.5:1 or more), so small text can sit anywhere on it. No glows, blobs or textures (Detalles §1).
+// Used by the landing hero and closing, sign-in, PIN lock and account wall.
 
 export default function BrandBackdrop() {
-  return (
-    <>
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: BRAND_GRADIENT }} />
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.09]"
-        style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.9) 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
-    </>
-  );
+  return <div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-b from-brand-surface to-brand-accent" />;
 }

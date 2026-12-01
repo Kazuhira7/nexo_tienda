@@ -73,8 +73,8 @@ export default async function SuscripcionPage() {
           {isOwner ? (
             wa && (
               <a href={wa} target="_blank" rel="noopener noreferrer"
-                className="h-13 w-full rounded-lg bg-white text-[#9A3412] text-base font-semibold inline-flex items-center justify-center gap-2
-                           shadow-[0_14px_32px_-12px_var(--color-brand-glow)] hover:brightness-110 active:scale-[0.97] transition-all">
+                className="h-13 w-full rounded-lg bg-brand-accent text-white text-base font-semibold inline-flex items-center justify-center gap-2
+                           hover:bg-brand-ember active:scale-[0.97] transition-all">
                 <MessageCircleIcon className="size-5" />
                 {suspended ? "Escribirnos por WhatsApp" : "Activar por WhatsApp"}
               </a>

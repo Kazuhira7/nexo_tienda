@@ -6,7 +6,7 @@
 
 @theme inline {
   /* Brand palette (static; keep in sync with lib/brand.ts → BRAND.colors).
-     Rebrand: change these (and the glows) and --primary / --accent below. */
+     Rebrand: change these and --primary / --accent below. Flat: no glows (Detalles §1). */
   --color-brand:           #EA580C; /* logo orange */
   --color-brand-accent:    #C2410C; /* call to action (white text 5.2:1) */
   --color-brand-highlight: #FB923C; /* orange details on dark surfaces (8:1 on navy) */
@@ -14,12 +14,13 @@
   --color-brand-deep:      #0B1530; /* dark brand surface */
   --color-brand-mid:       #111C3D;
   --color-brand-bright:    #1E3A8A;
-  /* Button glows (accent CTA, primary) */
-  --color-brand-glow:         rgba(194, 65, 12, 0.55);
-  --color-brand-glow-primary: rgba(194, 65, 12, 0.35);
+  --color-brand-ember:     #9A3412; /* deep orange text on white / paper (7.3:1) */
+  --color-brand-surface:   #D0470C; /* hero orange: white text 4.6:1 (AA) */
+  --color-paper:           #FFF8F2; /* warm paper of the landing */
+  --color-paper-line:      #E7C7AE; /* dashed rules on paper */
 
-  /* Type: Unbounded is Ventti's official face (wordmark, headlines, page titles); Jakarta for reading; Plex Mono for tickets */
-  --font-display: var(--font-unbounded);
+  /* Type: Schibsted Grotesk is Ventti's only face (wordmark, titles, text); Plex Mono for tickets */
+  --font-display: var(--font-schibsted);
   --font-receipt: var(--font-plex-mono);
 
   /* shadcn/ui token mapping */
@@ -56,8 +57,8 @@
   --color-chart-5:                   var(--chart-5);
 
   /* Typography */
-  --font-sans:    var(--font-jakarta);
-  --font-heading: var(--font-jakarta);
+  --font-sans:    var(--font-schibsted);
+  --font-heading: var(--font-schibsted);
   --font-mono:    var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Border radius — más redondeado, más boutique */
@@ -188,11 +189,11 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-jakarta), sans-serif;
+    font-family: var(--font-schibsted), sans-serif;
     @apply tracking-tight;
   }
   /* Page titles carry the brand: Ventti's official face (utility classes still win where set) */
-  h1 { font-family: var(--font-unbounded), sans-serif; letter-spacing: -0.035em; font-weight: 600; }
+  h1 { letter-spacing: -0.03em; font-weight: 800; }
   .tabular, [data-tabular] { font-variant-numeric: tabular-nums; }
 
   /* Scrollbar refinada */
@@ -261,6 +262,11 @@
   }
 }
 
+@keyframes receipt-print-load { from { clip-path: inset(0 0 100% 0); translate: 0 -40px; } to { clip-path: inset(0 0 0 0); translate: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .receipt-print-now { animation: receipt-print-load 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.5s both; }
+}
+
 /* Notebook page (the problem): ruled lines and a red margin */
 .notebook-page {
   background-color: #fff;
@@ -269,11 +275,6 @@
     repeating-linear-gradient(180deg, transparent 0, transparent 27px, #DBEAFE 27px, #DBEAFE 28px);
   background-position: 0 0, 0 14px;
 }
-
-/* Orange sun (landing, sign-in): rings breathe out from the center */
-@keyframes sun-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.5; } }
-.sun-ring { transform-box: fill-box; transform-origin: center; animation: sun-pulse 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
-@media (prefers-reduced-motion: reduce) { .sun-ring { animation: none; } }
 
 @utility animate-page  { animation: nexo-page 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @utility animate-enter {
@@ -295,27 +296,13 @@
 }
 
 /* ============================================================
-   PORTADA DE ACCESO — "la red de nexo" (components/auth/nexo-network.tsx)
-   Secuencia: nodo central → negocios entran → líneas se dibujan →
-   chispas naranjas viajan hacia nexo → titular palabra por palabra.
+   ENTRADA DE LA PORTADA Y DEL ACCESO (components/auth/hero-parts.tsx)
+   Titular palabra por palabra, subrayado que se dibuja y aparición suave.
    ============================================================ */
-@keyframes nx-center { from { opacity: 0; transform: scale(0.4); } 70% { transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
-@keyframes nx-ring   { from { opacity: 0.55; transform: scale(1); } to { opacity: 0; transform: scale(2.1); } }
-@keyframes nx-node   { from { opacity: 0; transform: translate(var(--fx, 0px), var(--fy, 0px)) scale(0.5); } to { opacity: 1; transform: none; } }
-@keyframes nx-float  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes nx-draw   { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes nx-spark  { from { stroke-dashoffset: 0.08; } to { stroke-dashoffset: -1; } }
-@keyframes nx-word   { from { opacity: 0; transform: translateY(0.5em); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes nx-word   { from { opacity: 0; transform: translateY(0.5em); } to { opacity: 1; transform: none; } }
 @keyframes nx-fade   { from { opacity: 0; } to { opacity: 1; } }
 
-.nx-center { animation: nx-center 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-box: fill-box; transform-origin: center; }
-.nx-ring   { animation: nx-ring 2.8s ease-out 1.2s infinite both; transform-box: fill-box; transform-origin: center; }
-.nx-node   { animation: nx-node 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both; transform-box: fill-box; transform-origin: center; }
-.nx-float  { animation: nx-float var(--t, 6s) ease-in-out calc(var(--d, 0s) + 0.8s) infinite; }
 .nx-line   { stroke-dasharray: 1; animation: nx-draw 0.9s ease-out calc(var(--d, 0s) + 0.35s) both; }
-.nx-spark  { stroke-dasharray: 0.08 1.2; animation: nx-spark var(--t, 2.6s) linear calc(var(--d, 0s) + 1.3s) infinite both; }
-.nx-word   { display: inline-block; animation: nx-word 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.9s + var(--w, 0) * 70ms) both; }
+.nx-word   { display: inline-block; animation: nx-word 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.3s + var(--w, 0) * 60ms) both; }
 .nx-fade   { animation: nx-fade 0.8s ease-out var(--d, 0s) both; }
-/* Node labels: the SVG scales down on phones, so the text needs more user units there */
-.nx-label { font-size: 13px; }
-@media (max-width: 640px) { .nx-label { font-size: 21px; } }

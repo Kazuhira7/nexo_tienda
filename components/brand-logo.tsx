@@ -1,14 +1,14 @@
 import { BRAND, COMPANY } from "@/lib/brand";
 
-/** The wordmark as text, in Ventti's official face (Unbounded). Size and color come from className. */
+/** The wordmark as text, in Ventti's official face (Schibsted Grotesk, extra bold). Size and color come from className. */
 export function BrandName({ className = "" }: { className?: string }) {
-  return <span className={`font-display font-semibold tracking-[-0.04em] ${className}`}>{BRAND.name}</span>;
+  return <span className={`font-display font-extrabold tracking-[-0.035em] ${className}`}>{BRAND.name}</span>;
 }
 
-/** "ventti" inside a sentence: official face, slightly smaller (Unbounded is wide), in orange — or white on brand orange. */
+/** "ventti" inside a sentence: official face, extra bold, in deep orange — or white (underlined) on brand orange. */
 export function BrandWord({ onDark = false, className = "" }: { onDark?: boolean; className?: string }) {
   return (
-    <span className={`font-display font-semibold tracking-[-0.03em] text-[0.92em] ${onDark ? "text-white underline decoration-2 underline-offset-4 decoration-white/50" : "text-brand-accent"} ${className}`}>
+    <span className={`font-display font-extrabold tracking-[-0.03em] ${onDark ? "text-white underline decoration-2 underline-offset-4 decoration-white/50" : "text-brand-accent"} ${className}`}>
       {BRAND.name}
     </span>
   );

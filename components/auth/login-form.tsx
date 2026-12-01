@@ -95,7 +95,7 @@ export default function LoginForm({ autoFocus }: { autoFocus?: boolean }) {
       <Button
         type="submit"
         variant="cta"
-        className="group w-full h-12 rounded-xl text-base font-semibold gap-2 shadow-[0_10px_24px_-10px_var(--color-brand-glow-primary)]"
+        className="group w-full h-12 rounded-xl text-base font-semibold gap-2"
         disabled={loading}
       >
         {loading ? (

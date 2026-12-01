@@ -48,17 +48,15 @@ Reglas de arquitectura:
 - Módulos nuevos `restaurant` y `kitchen`; preset restaurante = `restaurant, customers, cash` (`kitchen` opcional por org).
 - `organizations.timezone` (007) + `lib/dates.ts`: "hoy" se calcula en la hora local del negocio.
 
-**Identidad visual (oct 2026)** — "nexo by AG Systems":
-- **Superficie de marca** (`components/auth/brand-backdrop.tsx`): azul radial #2A5BFF → #1B4FFF → #0B1E66 con
-  retícula de puntos. Se usa en la portada de acceso y en el bloqueo con PIN.
-- **Elemento distintivo — "la red de nexo"** (`components/auth/nexo-network.tsx`):
-  - restaurante, tienda, almacén, cafetería, ferretería y colectivo se conectan a la "n" central;
-  - chispas naranjas (#FF5C1A) viajan hacia nexo;
-  - SVG + CSS (`nx-*` en globals.css), sin JS.
-- **Mensaje:** "Restaurantes, tiendas, almacenes, administra cualquier negocio, todo en un solo lugar, ¡todo en
-  nexo!".
-- **Pie:** "nexo · Desarrollado por AG Systems".
-- El naranja sigue reservado para la acción principal y las chispas.
+**Identidad visual (dic 2026)** — "ventti by AG Systems" (dirección A, elegida por el dueño):
+- **Letra:** Schibsted Grotesk para todo (logo, títulos y texto) + IBM Plex Mono para tickets. Archivos en `app/fonts`
+  (`next/font/local`); la imagen para compartir usa los TTF de `assets/fonts`.
+- **Superficie de marca** (`components/auth/brand-backdrop.tsx`): naranja plano #D0470C → #C2410C, sin brillos ni
+  texturas; el texto blanco pasa AA en todo el fondo.
+- **Elemento distintivo — el ticket impreso** (`components/landing/receipt.tsx`, `HeroTicket`): sale de la ranura de
+  la impresora al abrir la página (portada e inicio de sesión) y al bajar (secciones de la portada).
+- **Titular:** "Tu negocio, cuadrado al centavo." (`components/auth/hero-parts.tsx`). Textos con tuteo.
+- **Pie:** "ventti · Desarrollado por AG Systems".
 
 **Movimiento en la interfaz** (`app/globals.css`, sección MOVIMIENTO):
 - `template.tsx` por grupo de rutas: cada página entra con `animate-page`.
@@ -130,7 +128,7 @@ El resto de la app lee esos valores (`BRAND`, `<BrandName/>`, `<BrandMark/>`, cl
 
 ## 3. Stack
 
-Next.js 16 (App Router, proxy en vez de middleware) · TypeScript strict · Supabase (Postgres + Auth + RLS) · Tailwind v4 + shadcn/ui (**base-ui**: inputs controlados, sin `asChild`) · Vercel (auto-deploy desde `main`) · Zod · Sora + Plus Jakarta Sans · Tokens: azul #1B4FFF, naranja #FF5C1A (solo CTAs). Mobile-first siempre.
+Next.js 16 (App Router, proxy en vez de middleware) · TypeScript strict · Supabase (Postgres + Auth + RLS) · Tailwind v4 + shadcn/ui (**base-ui**: inputs controlados, sin `asChild`) · Vercel (auto-deploy desde `main`) · Zod · Schibsted Grotesk + IBM Plex Mono (locales) · Tokens `--color-brand*` y `--color-paper*` en globals.css. Mobile-first siempre.
 
 Convenciones: Server Components para lectura; mutaciones críticas = funciones Postgres atómicas o Server Actions con `getOrgId()`; tipos de BD mantenidos a mano en `types/database.ts`; montos siempre en NIO en la BD y formateados con `fmt()`.
 

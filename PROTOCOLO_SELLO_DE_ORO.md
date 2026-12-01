@@ -20,7 +20,7 @@
 | Dispositivo principal | Celular (meseros, dueña) y tablet/computadora (caja, cocina) |
 | Monedas | C$ (base) y US$ con tasa de cambio propia de cada negocio |
 | Canal de contacto | WhatsApp de ventas: `SALES.whatsapp` en `lib/site.ts` |
-| Colores y tipografías de marca | `lib/brand.ts` (`BRAND`) y tokens `--color-brand*` en `app/globals.css`; letra oficial Unbounded, texto Plus Jakarta Sans, tickets IBM Plex Mono |
+| Colores y tipografías de marca | `lib/brand.ts` (`BRAND`) y tokens `--color-brand*` en `app/globals.css`; letra oficial Schibsted Grotesk (logo, títulos y texto) y IBM Plex Mono para tickets; archivos en `app/fonts` |
 | Cómo se activa el tamaño de letra | Pendiente: aún no existe (ver `docs/auditoria/`) |
 | Comando de pruebas | Pendiente: aún no hay suite (`npx tsc --noEmit`, `npx eslint`, `next build --webpack` mientras tanto) |
 | Cómo se publica | PR a `main` → Vercel despliega producción; migraciones en `docs/db/NNN_*.sql` |
