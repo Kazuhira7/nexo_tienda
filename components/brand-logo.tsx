@@ -1,8 +1,24 @@
 import { BRAND, COMPANY } from "@/lib/brand";
 
-/** The wordmark as text (font-heading, bold). Size and color come from className. */
+/** The wordmark as text, in the brand face (Bricolage). Size and color come from className. */
 export function BrandName({ className = "" }: { className?: string }) {
-  return <span className={`font-heading font-bold tracking-tight ${className}`}>{BRAND.name}</span>;
+  return <span className={`font-display font-extrabold tracking-[-0.03em] ${className}`}>{BRAND.name}</span>;
+}
+
+/** "ventti" inside a sentence: brand face + brand orange, so the name always stands out. */
+export function BrandWord({ onDark = false, className = "" }: { onDark?: boolean; className?: string }) {
+  return (
+    <span className={`font-display font-extrabold tracking-[-0.02em] ${onDark ? "text-brand-highlight" : "text-primary"} ${className}`}>
+      {BRAND.name}
+    </span>
+  );
+}
+
+/** Renders a sentence with every "ventti" as a <BrandWord/>. */
+export function withBrand(text: string, onDark = false): React.ReactNode {
+  const parts = text.split(BRAND.name);
+  if (parts.length === 1) return text;
+  return parts.flatMap((part, i) => (i === 0 ? [part] : [<BrandWord key={i} onDark={onDark} />, part]));
 }
 
 /** The mark's pieces, for an <svg viewBox="0 0 512 512">. Plain attributes so the OG renderer can draw it too. */
@@ -22,7 +38,7 @@ export function MarkShapes({ main, accent }: { main: string; accent: string }) {
 }
 
 /** The logo mark alone, e.g. inside a circle or as an app icon. */
-export function BrandMark({ className, color = "currentColor", accent = "var(--color-brand-accent)" }: {
+export function BrandMark({ className, color = "currentColor", accent = "var(--color-brand-navy)" }: {
   className?: string; color?: string; accent?: string;
 }) {
   return (

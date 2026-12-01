@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import UserMenu from "@/components/user-menu";
 import { MenuIcon } from "lucide-react";
-import { isNavActive, visibleNavItems } from "@/components/nav-items";
+import { NAV_SECTION_TONE, isNavActive, visibleNavItems } from "@/components/nav-items";
 import NavPending from "@/components/nav-pending";
 import type { UserRole } from "@/types/database";
 import { OrgBadge } from "@/components/org-badge";
@@ -41,26 +41,26 @@ export default function MobileHeader({ userName, orgName, orgLogo, modules, role
           </SheetTrigger>
           <SheetContent side="left" className="w-64 p-0">
             <div className="flex flex-col h-full">
-              <div className="px-4 py-5 border-b bg-muted/30">
-                <OrgBadge orgName={orgName} orgLogo={orgLogo} />
+              <div className="px-4 py-4 bg-brand-deep text-white">
+                <OrgBadge orgName={orgName} orgLogo={orgLogo} tone="dark" />
               </div>
               <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-                {links.map(({ href, label, icon: Icon }) => {
+                {links.map(({ href, label, icon: Icon, section }) => {
                   const cta = href === "/ventas/nueva";
                   return (
                     <Link
                       key={href}
                       href={href}
                       onClick={() => setOpen(false)}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
                         cta
-                          ? "bg-accent text-white hover:bg-accent/90 mt-2 mb-2"
+                          ? "bg-primary text-primary-foreground hover:bg-primary/90 mt-2 mb-2"
                           : isActive(href)
-                            ? "bg-primary/10 text-primary"
-                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                            ? "bg-muted text-foreground"
+                            : "text-foreground/80 hover:text-foreground hover:bg-muted"
                       }`}
                     >
-                      <Icon className="size-4 shrink-0" />
+                      <Icon className={`size-4 shrink-0 ${cta ? "" : NAV_SECTION_TONE[section].onLight}`} />
                       <span className="flex-1">{cta ? "Nueva venta" : label}</span>
                       <NavPending />
                     </Link>

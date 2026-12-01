@@ -109,13 +109,13 @@ export default function AuthExperience({ initial = "intro", children }: Props) {
             open ? "opacity-0 translate-y-8 pointer-events-none max-h-0 mt-0 overflow-hidden" : "max-h-40"
           }`} aria-hidden={open}>
             <button type="button" onClick={() => openTab("login")} tabIndex={open ? -1 : 0}
-              className="group h-14 sm:px-10 rounded-2xl bg-brand-accent text-white text-base font-semibold flex items-center justify-center gap-2
+              className="group h-13 sm:px-10 rounded-lg bg-brand-accent text-white text-base font-semibold flex items-center justify-center gap-2
                          shadow-[0_14px_32px_-12px_var(--color-brand-glow)] hover:brightness-110 active:scale-[0.97] transition-all duration-150">
               Iniciar sesión
               <ArrowRightIcon className="size-5 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
             <button type="button" onClick={() => openTab("register")} tabIndex={open ? -1 : 0}
-              className="h-14 sm:px-8 rounded-2xl border border-white/30 bg-white/10 text-white text-base font-semibold backdrop-blur-sm
+              className="h-13 sm:px-8 rounded-lg border border-white/40 bg-white/5 text-white text-base font-semibold backdrop-blur-sm
                          hover:bg-white/15 active:scale-[0.97] transition-all duration-150">
               Crear mi negocio
             </button>
@@ -192,7 +192,7 @@ export default function AuthExperience({ initial = "intro", children }: Props) {
         </div>
 
         <p className="pb-[max(env(safe-area-inset-bottom),1rem)] pt-2 text-center text-xs text-muted-foreground">
-          <span className="font-heading font-bold text-foreground/80">{BRAND.name}</span>
+          <span className="font-display font-extrabold text-foreground/80">{BRAND.name}</span>
           <span className="mx-1.5">·</span>
           <CompanyCredit strong="font-medium text-foreground/80" />
         </p>

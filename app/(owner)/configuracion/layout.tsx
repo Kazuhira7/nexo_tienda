@@ -19,8 +19,8 @@ export default async function ConfiguracionLayout({ children }: { children: Reac
         <h1 className="text-2xl font-bold tracking-tight">Configuración</h1>
         <p className="mt-0.5 text-sm text-muted-foreground">Todo lo de tu negocio y del sistema, en un solo lugar.</p>
       </div>
-      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
-        <div className="lg:sticky lg:top-6"><SettingsNav sections={sections} /></div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
+        <div className="min-w-0 lg:sticky lg:top-6"><SettingsNav sections={sections} /></div>
         <div className="min-w-0">{children}</div>
       </div>
     </div>

@@ -36,7 +36,7 @@ export default function PinPad({ orgName, canLeave }: Props) {
       <div className="relative z-10 w-full max-w-sm space-y-6">
         <div className="text-center text-white nx-fade">
           <div className="flex items-baseline justify-center gap-2">
-            <span className="font-heading text-4xl font-bold tracking-tight">{BRAND.name}</span>
+            <span className="font-display text-4xl font-extrabold tracking-[-0.03em]">{BRAND.name}</span>
           </div>
           <p className="mt-1 text-white/75 truncate">{orgName}</p>
         </div>

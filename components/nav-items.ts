@@ -74,3 +74,11 @@ export function isNavActive(pathname: string, href: string): boolean {
   if (href === "/ventas") return pathname.startsWith("/ventas") && !pathname.startsWith("/ventas/nueva");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+/** One color per section, so each area of the app is recognizable at a glance (dark sidebar / light menus). */
+export const NAV_SECTION_TONE: Record<NavItem["section"], { onDark: string; onLight: string; dot: string }> = {
+  main:       { onDark: "text-orange-300",  onLight: "text-orange-600",  dot: "bg-orange-400" },
+  operations: { onDark: "text-sky-300",     onLight: "text-sky-600",     dot: "bg-sky-400" },
+  finance:    { onDark: "text-emerald-300", onLight: "text-emerald-600", dot: "bg-emerald-400" },
+  account:    { onDark: "text-slate-300",   onLight: "text-slate-500",   dot: "bg-slate-400" },
+};

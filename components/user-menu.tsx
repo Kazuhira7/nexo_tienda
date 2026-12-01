@@ -22,9 +22,11 @@ interface Props {
   showPersonal?: boolean;
   /** Avatar only, menu opens downward (top header on phones). */
   compact?: boolean;
+  /** On the dark sidebar. */
+  tone?: "light" | "dark";
 }
 
-export default function UserMenu({ userName, orgName, showPersonal = true, compact = false }: Props) {
+export default function UserMenu({ userName, orgName, showPersonal = true, compact = false, tone = "light" }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -50,13 +52,13 @@ export default function UserMenu({ userName, orgName, showPersonal = true, compa
         aria-label={compact ? `Cuenta de ${userName}` : undefined}
         className={compact
           ? "flex items-center rounded-full p-0.5 hover:bg-muted transition-colors"
-          : "w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-muted transition-colors text-left"}
+          : `w-full flex items-center gap-2.5 px-3 py-2 rounded-md transition-colors text-left ${tone === "dark" ? "hover:bg-white/[0.06]" : "hover:bg-muted"}`}
       >
         <Avatar name={userName} />
         {!compact && (
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate leading-tight">{userName}</p>
-            {orgName && <p className="text-xs text-muted-foreground truncate leading-tight">{orgName}</p>}
+            <p className={`text-sm font-medium truncate leading-tight ${tone === "dark" ? "text-white" : ""}`}>{userName}</p>
+            {orgName && <p className={`text-xs truncate leading-tight ${tone === "dark" ? "text-slate-400" : "text-muted-foreground"}`}>{orgName}</p>}
           </div>
         )}
       </button>

@@ -15,7 +15,7 @@ import { CollectivePreview, RestaurantPreview, StorePreview } from "@/components
 import PwaRedirect from "@/components/landing/pwa-redirect";
 import { SALES, formatNio, whatsappUrl } from "@/lib/site";
 import { BRAND } from "@/lib/brand";
-import { CompanyCredit } from "@/components/brand-logo";
+import { BrandName, BrandWord, CompanyCredit, withBrand } from "@/components/brand-logo";
 
 type Style = React.CSSProperties & Record<`--${string}`, string | number>;
 type Feature = { icon: typeof StoreIcon; title: string; text: string };
@@ -125,10 +125,10 @@ const FAQS = [
 
 const CONTAINER = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 const CTA_PRIMARY =
-  "group h-14 px-8 rounded-2xl bg-brand-accent text-white text-base font-semibold inline-flex items-center justify-center gap-2 " +
+  "group h-13 px-7 rounded-lg bg-brand-accent text-white text-base font-semibold inline-flex items-center justify-center gap-2 " +
   "shadow-[0_14px_32px_-12px_var(--color-brand-glow)] hover:brightness-110 active:scale-[0.97] transition-all duration-150";
 const CTA_GHOST =
-  "h-14 px-8 rounded-2xl border border-white/30 bg-white/10 text-white text-base font-semibold inline-flex items-center " +
+  "h-13 px-7 rounded-lg border border-white/40 bg-white/5 text-white text-base font-semibold inline-flex items-center " +
   "justify-center backdrop-blur-sm hover:bg-white/15 active:scale-[0.97] transition-all duration-150";
 
 // WhatsApp when a sales number is configured; otherwise straight to self-service signup.
@@ -168,8 +168,8 @@ function SectionHeading({ eyebrow, title, text, center }: {
           {eyebrow.label}
         </p>
       )}
-      <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-balance">{title}</h2>
-      {text && <p className="mt-3 text-lg text-muted-foreground text-pretty">{text}</p>}
+      <h2 className="font-display text-3xl sm:text-[2.6rem] font-bold tracking-[-0.03em] leading-[1.05] text-balance">{title}</h2>
+      {text && <p className="mt-3 text-lg text-muted-foreground text-pretty">{withBrand(text)}</p>}
     </div>
   );
 }
@@ -179,12 +179,12 @@ function FeatureGrid({ items }: { items: Feature[] }) {
     <ul className="grid gap-x-6 gap-y-7 sm:grid-cols-2">
       {items.map(({ icon: Icon, title, text }) => (
         <li key={title} className="flex gap-4">
-          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
             <Icon className="size-5" />
           </span>
           <div>
             <h3 className="font-semibold">{title}</h3>
-            <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{text}</p>
+            <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{withBrand(text)}</p>
           </div>
         </li>
       ))}
@@ -208,13 +208,13 @@ export default function LandingPage() {
           <header className="flex items-center justify-between gap-4 pt-[max(env(safe-area-inset-top),1.25rem)] pb-2">
             <Wordmark />
             <nav className="flex items-center gap-6 text-sm font-medium">
-              <a href="#colectivos" className="hidden md:inline text-white/75 hover:text-white transition-colors">Tiendas colectivas</a>
-              <a href="#restaurantes" className="hidden md:inline text-white/75 hover:text-white transition-colors">Restaurantes</a>
-              <a href="#tiendas" className="hidden lg:inline text-white/75 hover:text-white transition-colors">Tiendas</a>
-              <a href="#precio" className="hidden md:inline text-white/75 hover:text-white transition-colors">Precio</a>
+              <a href="#colectivos" className="hidden md:inline text-white/85 hover:text-white transition-colors">Tiendas colectivas</a>
+              <a href="#restaurantes" className="hidden md:inline text-white/85 hover:text-white transition-colors">Restaurantes</a>
+              <a href="#tiendas" className="hidden lg:inline text-white/85 hover:text-white transition-colors">Tiendas</a>
+              <a href="#precio" className="hidden md:inline text-white/85 hover:text-white transition-colors">Precio</a>
               <Link href="/login"
-                className="h-10 px-4 rounded-xl border border-white/30 bg-white/10 font-semibold inline-flex items-center
-                           hover:bg-white/15 active:scale-[0.97] transition-all duration-150">
+                className="h-10 shrink-0 whitespace-nowrap px-4 rounded-lg bg-white text-brand-deep font-semibold inline-flex items-center
+                           shadow-sm hover:bg-white/90 active:scale-[0.97] transition-all duration-150">
                 Iniciar sesión
               </Link>
             </nav>
@@ -227,15 +227,15 @@ export default function LandingPage() {
                 <MapPinIcon className="size-3.5" />
                 Hecho en Nicaragua para tu negocio
               </p>
-              <h1 className="nx-fade mt-5 font-heading font-bold tracking-tight text-balance text-[2.35rem] leading-[1.05] sm:text-5xl lg:text-[3.5rem]"
+              <h1 className="nx-fade mt-5 font-display font-bold tracking-[-0.035em] text-balance text-[2.6rem] leading-[1] sm:text-[3.4rem] lg:text-[4rem]"
                 style={{ "--d": "0.2s" } as Style}>
-                Deja el cuaderno. Lleva tu negocio en{" "}
-                <span className="relative inline-block">
+                Deja el <em className="font-serif font-normal italic tracking-normal text-white/90">cuaderno</em>. Lleva tu negocio en{" "}
+                <span className="relative inline-block font-extrabold text-brand-highlight">
                   {BRAND.name}
                   <svg aria-hidden viewBox="0 0 120 12" preserveAspectRatio="none"
                     className="absolute left-0 -bottom-1.5 h-2.5 w-full overflow-visible">
                     <path d="M2 8 C 30 2, 70 2, 118 6" pathLength={1} fill="none" strokeWidth={4}
-                      strokeLinecap="round" className="nx-line" style={{ stroke: "var(--color-brand-accent)", "--d": "0.7s" } as Style} />
+                      strokeLinecap="round" className="nx-line" style={{ stroke: "var(--color-brand-highlight)", "--d": "0.7s" } as Style} />
                   </svg>
                 </span>.
               </h1>
@@ -252,7 +252,7 @@ export default function LandingPage() {
               <ul className="nx-fade mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/80" style={{ "--d": "0.65s" } as Style}>
                 {[TRIAL, `Luego ${PRICE} al mes`, "Sin contrato"].map((t) => (
                   <li key={t} className="flex items-center gap-1.5">
-                    <CheckIcon className="size-4 text-brand-accent" strokeWidth={3} />
+                    <CheckIcon className="size-4 text-brand-highlight" strokeWidth={3} />
                     {t}
                   </li>
                 ))}
@@ -272,17 +272,17 @@ export default function LandingPage() {
           <SectionHeading center title="¿Te suena alguna de estas?" />
           <ul className="mt-10 grid gap-4 sm:grid-cols-3">
             {PAINS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="rounded-3xl border bg-card p-6">
-                <span className="grid size-11 place-items-center rounded-2xl bg-muted text-muted-foreground">
+              <li key={title} className="rounded-xl border bg-card p-6">
+                <span className="grid size-11 place-items-center rounded-lg bg-muted text-muted-foreground">
                   <Icon className="size-5" />
                 </span>
                 <h3 className="mt-4 font-heading text-lg font-bold">{title}</h3>
-                <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{text}</p>
+                <p className="mt-1.5 text-sm text-muted-foreground leading-relaxed">{withBrand(text)}</p>
               </li>
             ))}
           </ul>
           <p className="mx-auto mt-10 max-w-2xl text-center text-lg font-medium text-pretty">
-            Con <span className="font-heading font-bold text-primary">{BRAND.name}</span> cada venta queda registrada en el
+            Con <BrandWord /> cada venta queda registrada en el
             momento. Las cuentas ya están hechas cuando las necesitas.
           </p>
         </div>
@@ -353,8 +353,8 @@ export default function LandingPage() {
             text={`Sin importar tu rubro, ${BRAND.name} trae lo que necesitas para el día a día.`} />
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {CORE.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-4 rounded-3xl border bg-card p-5">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+              <li key={title} className="flex gap-4 rounded-xl border bg-card p-5">
+                <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                   <Icon className="size-5" />
                 </span>
                 <div>
@@ -382,7 +382,7 @@ export default function LandingPage() {
                   {i + 1}
                 </span>
                 <h3 className="mt-4 font-heading text-lg font-bold">{s.title}</h3>
-                <p className="mx-auto mt-1.5 max-w-xs text-sm text-muted-foreground leading-relaxed">{s.text}</p>
+                <p className="mx-auto mt-1.5 max-w-xs text-sm text-muted-foreground leading-relaxed">{withBrand(s.text)}</p>
               </li>
             ))}
           </ol>
@@ -394,13 +394,13 @@ export default function LandingPage() {
         <div className={CONTAINER}>
           <SectionHeading center title="Un solo precio, todo incluido"
             text="Sin costos de instalación ni letra pequeña." />
-          <div className="mx-auto mt-10 max-w-md rounded-3xl border-2 border-primary bg-card p-6 sm:p-8 shadow-[0_30px_60px_-30px_var(--color-brand-glow-primary)]">
+          <div className="mx-auto mt-10 max-w-md rounded-xl border-2 border-primary bg-card p-6 sm:p-8 shadow-[0_30px_60px_-30px_var(--color-brand-glow-primary)]">
             <div className="flex items-center justify-between gap-3">
-              <p className="font-heading text-lg font-bold">Plan {BRAND.name}</p>
+              <p className="font-heading text-lg font-bold">Plan <BrandWord /></p>
               <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{TRIAL}</span>
             </div>
             <p className="mt-5 flex items-baseline gap-1.5">
-              <span className="font-heading text-5xl font-bold tracking-tight tabular-nums">{PRICE}</span>
+              <span className="font-display text-5xl font-extrabold tracking-[-0.03em] tabular-nums">{PRICE}</span>
               <span className="text-lg text-muted-foreground">/ mes</span>
             </p>
             <p className="mt-1 text-sm text-muted-foreground">por negocio</p>
@@ -418,7 +418,7 @@ export default function LandingPage() {
               <PrimaryCta href={startHref} label="Empezar mi prueba gratis" fallbackLabel="Empezar mi prueba gratis" />
             </div>
             <p className="mt-3 text-center text-xs text-muted-foreground">
-              Pagas al terminar la prueba, solo si {BRAND.name} te sirve.
+              Pagas al terminar la prueba, solo si <BrandWord /> te sirve.
             </p>
           </div>
         </div>
@@ -430,12 +430,12 @@ export default function LandingPage() {
           <SectionHeading center title="Preguntas frecuentes" />
           <div className="mx-auto mt-10 max-w-3xl space-y-3">
             {FAQS.map(({ q, a }) => (
-              <details key={q} className="group rounded-2xl border bg-card px-5 open:pb-5">
+              <details key={q} className="group rounded-lg border bg-card px-5 open:pb-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold [&::-webkit-details-marker]:hidden">
                   {q}
                   <ChevronDownIcon className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
                 </summary>
-                <p className="text-sm text-muted-foreground leading-relaxed">{a}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">{withBrand(a)}</p>
               </details>
             ))}
           </div>
@@ -446,7 +446,7 @@ export default function LandingPage() {
       <section className="relative overflow-hidden bg-brand-deep text-white">
         <BrandBackdrop />
         <div className={`relative z-10 ${CONTAINER} py-16 sm:py-24 text-center`}>
-          <h2 className="font-heading text-3xl sm:text-5xl font-bold tracking-tight text-balance">¿Vemos {BRAND.name} con tu negocio?</h2>
+          <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-balance">¿Vemos <BrandWord onDark /> con tu negocio?</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-white/80 text-pretty">
             {hasWhatsapp
               ? "Te lo mostramos en una llamada corta, sin compromiso. Si te convence, empiezas tu prueba gratis ese mismo día."
@@ -462,7 +462,7 @@ export default function LandingPage() {
       <footer className="border-t pt-8 pb-[max(env(safe-area-inset-bottom),2rem)]">
         <div className={`${CONTAINER} flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-sm text-muted-foreground`}>
           <p>
-            <span className="font-heading font-bold text-foreground/80">{BRAND.name}</span>
+            <BrandName className="text-foreground/80" />
             <span className="mx-1.5">·</span>
             <CompanyCredit strong="font-medium text-foreground/80" />
             <span className="mx-1.5">·</span>

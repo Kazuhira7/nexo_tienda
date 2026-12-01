@@ -7,14 +7,20 @@
 @theme inline {
   /* Brand palette (static; keep in sync with lib/brand.ts → BRAND.colors).
      Rebrand: change these (and the glows) and --primary / --accent below. */
-  --color-brand:        #EA580C;
-  --color-brand-accent: #1E3A8A;
-  --color-brand-deep:   #7C2D12;
-  --color-brand-bright: #FB923C;
-  --color-brand-mid:    #C2410C;
+  --color-brand:           #EA580C; /* logo orange */
+  --color-brand-accent:    #C2410C; /* call to action (white text 5.2:1) */
+  --color-brand-highlight: #FB923C; /* orange details on dark surfaces (8:1 on navy) */
+  --color-brand-navy:      #1E3A8A; /* "azul noche": the smile in the logo */
+  --color-brand-deep:      #0B1530; /* dark brand surface */
+  --color-brand-mid:       #111C3D;
+  --color-brand-bright:    #1E3A8A;
   /* Button glows (accent CTA, primary) */
-  --color-brand-glow:         rgba(30, 58, 138, 0.75);
-  --color-brand-glow-primary: rgba(234, 88, 12, 0.45);
+  --color-brand-glow:         rgba(194, 65, 12, 0.55);
+  --color-brand-glow-primary: rgba(194, 65, 12, 0.35);
+
+  /* Type: Jakarta for the interface; Bricolage for the brand (wordmark, landing titles); Instrument Serif for accents */
+  --font-display: var(--font-bricolage);
+  --font-serif:   var(--font-instrument);
 
   /* shadcn/ui token mapping */
   --color-background:                var(--background);
@@ -51,7 +57,7 @@
 
   /* Typography */
   --font-sans:    var(--font-jakarta);
-  --font-heading: var(--font-sora);
+  --font-heading: var(--font-jakarta);
   --font-mono:    ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Border radius — más redondeado, más boutique */
@@ -66,33 +72,33 @@
    TEMA: Ventti naranja (default)
    ============================================================ */
 :root {
-  --background:       oklch(0.969 0.002 106);   /* #F5F5F3 crema suave */
-  --foreground:       oklch(0.082 0 0);           /* #0F0F0F casi negro */
+  --background:       oklch(0.975 0.004 255);   /* #F5F7FA gris frío */
+  --foreground:       oklch(0.17 0.03 264);     /* #0F172A tinta azul noche */
 
   --card:             oklch(1 0 0);
-  --card-foreground:  oklch(0.082 0 0);
+  --card-foreground:  oklch(0.17 0.03 264);
 
   --popover:          oklch(1 0 0);
-  --popover-foreground: oklch(0.082 0 0);
+  --popover-foreground: oklch(0.17 0.03 264);
 
   --primary:          oklch(0.553 0.195 38.402);  /* #C2410C naranja Ventti (texto blanco AA) */
   --primary-foreground: oklch(0.985 0 0);
 
-  --secondary:        oklch(0.96 0.004 264);
-  --secondary-foreground: oklch(0.15 0 0);
+  --secondary:        oklch(0.955 0.008 255);
+  --secondary-foreground: oklch(0.2 0.03 264);
 
-  --muted:            oklch(0.94 0.003 264);
-  --muted-foreground: oklch(0.52 0.008 264);
+  --muted:            oklch(0.955 0.008 255);
+  --muted-foreground: oklch(0.5 0.03 260);     /* 4.9:1 sobre blanco */
 
   --accent:           oklch(0.379 0.146 265.522);  /* #1E3A8A azul noche CTA */
   --accent-foreground: oklch(0.985 0 0);
 
   --destructive:      oklch(0.577 0.245 27.325);
-  --border:           oklch(0.90 0.004 264);
-  --input:            oklch(0.90 0.004 264);
+  --border:           oklch(0.915 0.01 255);
+  --input:            oklch(0.88 0.012 255);
   --ring:             oklch(0.553 0.195 38.402);
 
-  --radius:           0.75rem;                    /* un poco más redondeado */
+  --radius:           0.5rem;                     /* sobrio, profesional */
 
   --chart-1: oklch(0.553 0.195 38.402);
   --chart-2: oklch(0.379 0.146 265.522);
@@ -115,61 +121,47 @@
    ============================================================ */
 .dark {
   /* Fondos */
-  --background:       oklch(0.16 0.006 264);
+  --background:       oklch(0.16 0.022 264);
   --foreground:       oklch(0.95 0 0);
-  --card:             oklch(0.20 0.006 264);
+  --card:             oklch(0.20 0.022 264);
   --card-foreground:  oklch(0.95 0 0);
-  --popover:          oklch(0.20 0.006 264);
+  --popover:          oklch(0.20 0.022 264);
   --popover-foreground: oklch(0.95 0 0);
 
   /* Secundarios */
-  --secondary:        oklch(0.26 0.005 264);
+  --secondary:        oklch(0.26 0.02 264);
   --secondary-foreground: oklch(0.95 0 0);
-  --muted:            oklch(0.23 0.005 264);
-  --muted-foreground: oklch(0.60 0 0);
+  --muted:            oklch(0.23 0.02 264);
+  --muted-foreground: oklch(0.72 0.02 260);
 
   /* Bordes e inputs */
-  --border:           oklch(0.30 0.005 264);
-  --input:            oklch(0.26 0.005 264);
+  --border:           oklch(0.30 0.02 264);
+  --input:            oklch(0.26 0.02 264);
 
   /* Destructivo más visible en dark */
   --destructive:      oklch(0.65 0.22 25);
 
   /* Sidebar */
-  --sidebar:          oklch(0.18 0.006 264);
+  --sidebar:          oklch(0.18 0.022 264);
   --sidebar-foreground: oklch(0.95 0 0);
-  --sidebar-accent:   oklch(0.23 0.005 264);
+  --sidebar-accent:   oklch(0.23 0.02 264);
   --sidebar-accent-foreground: oklch(0.95 0 0);
-  --sidebar-border:   oklch(0.30 0.005 264);
+  --sidebar-border:   oklch(0.30 0.02 264);
 
   /* Tokens directos para Tailwind v4 */
-  --color-background:       oklch(0.16 0.006 264);
+  --color-background:       oklch(0.16 0.022 264);
   --color-foreground:       oklch(0.95 0 0);
-  --color-card:             oklch(0.20 0.006 264);
+  --color-card:             oklch(0.20 0.022 264);
   --color-card-foreground:  oklch(0.95 0 0);
-  --color-popover:          oklch(0.20 0.006 264);
+  --color-popover:          oklch(0.20 0.022 264);
   --color-popover-foreground: oklch(0.95 0 0);
-  --color-secondary:        oklch(0.26 0.005 264);
+  --color-secondary:        oklch(0.26 0.02 264);
   --color-secondary-foreground: oklch(0.95 0 0);
-  --color-muted:            oklch(0.23 0.005 264);
-  --color-muted-foreground: oklch(0.60 0 0);
-  --color-border:           oklch(0.30 0.005 264);
-  --color-input:            oklch(0.26 0.005 264);
-  --color-sidebar:          oklch(0.18 0.006 264);
-}
-
-/* Dark + tema: ajustar fondos */
-.dark[data-theme="rosa"] {
-  --background: oklch(0.13 0.010 355); --card: oklch(0.18 0.010 355);
-  --color-background: oklch(0.13 0.010 355); --color-card: oklch(0.18 0.010 355);
-}
-.dark[data-theme="esmeralda"] {
-  --background: oklch(0.13 0.010 165); --card: oklch(0.18 0.010 165);
-  --color-background: oklch(0.13 0.010 165); --color-card: oklch(0.18 0.010 165);
-}
-.dark[data-theme="ciruelo"] {
-  --background: oklch(0.13 0.010 305); --card: oklch(0.18 0.010 305);
-  --color-background: oklch(0.13 0.010 305); --color-card: oklch(0.18 0.010 305);
+  --color-muted:            oklch(0.23 0.02 264);
+  --color-muted-foreground: oklch(0.72 0.02 260);
+  --color-border:           oklch(0.30 0.02 264);
+  --color-input:            oklch(0.26 0.02 264);
+  --color-sidebar:          oklch(0.18 0.022 264);
 }
 
 /* ============================================================
@@ -190,9 +182,10 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-sora), sans-serif;
+    font-family: var(--font-jakarta), sans-serif;
     @apply tracking-tight;
   }
+  .tabular, [data-tabular] { font-variant-numeric: tabular-nums; }
 
   /* Scrollbar refinada */
   ::-webkit-scrollbar       { width: 6px; height: 6px; }

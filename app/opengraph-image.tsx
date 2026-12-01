@@ -13,8 +13,8 @@ export const contentType = "image/png";
 
 export default async function OpengraphImage() {
   // process.cwd() is the project root; fonts are OFL (assets/fonts)
-  const [sora, jakarta] = await Promise.all([
-    readFile(join(process.cwd(), "assets/fonts/Sora-Bold.ttf")),
+  const [display, jakarta] = await Promise.all([
+    readFile(join(process.cwd(), "assets/fonts/BricolageGrotesque-ExtraBold.woff")),
     readFile(join(process.cwd(), "assets/fonts/PlusJakartaSans-Medium.ttf")),
   ]);
 
@@ -29,7 +29,7 @@ export default async function OpengraphImage() {
           color: "white",
           fontFamily: "Jakarta",
           backgroundColor: C.deep,
-          backgroundImage: `radial-gradient(120% 80% at 50% 30%, ${C.bright} 0%, ${C.primary} 38%, ${C.mid} 70%, ${C.deep} 100%)`,
+          backgroundImage: `radial-gradient(60% 70% at 92% 0%, rgba(234,88,12,0.38) 0%, rgba(234,88,12,0) 65%), linear-gradient(180deg, ${C.mid} 0%, ${C.deep} 100%)`,
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
@@ -44,13 +44,15 @@ export default async function OpengraphImage() {
                 );
               })}
             </svg>
-            <span style={{ fontFamily: "Sora", fontSize: 54, letterSpacing: -1.5 }}>{BRAND.name}</span>
+            <span style={{ fontFamily: "Brand", fontSize: 56, letterSpacing: -2 }}>{BRAND.name}</span>
             <span style={{ marginLeft: 14, marginTop: 18, fontSize: 22, color: "rgba(255,255,255,0.65)" }}>by {BRAND.company}</span>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontFamily: "Sora", fontSize: 70, lineHeight: 1.05, letterSpacing: -2, maxWidth: 760 }}>
-              {`Deja el cuaderno. Lleva tu negocio en ${BRAND.name}.`}
+            <div style={{ display: "flex", flexWrap: "wrap", fontFamily: "Brand", fontSize: 74, lineHeight: 1.02, letterSpacing: -2.5, maxWidth: 780 }}>
+              <span>Deja el cuaderno. Lleva tu negocio en&nbsp;</span>
+              <span style={{ color: C.highlight }}>{BRAND.name}</span>
+              <span>.</span>
             </div>
             <div style={{ display: "flex", marginTop: 22, fontSize: 30, color: "rgba(255,255,255,0.82)" }}>
               Tiendas, colectivos y restaurantes · Nicaragua
@@ -59,8 +61,8 @@ export default async function OpengraphImage() {
 
           <div style={{ display: "flex" }}>
             <div style={{
-              display: "flex", backgroundColor: C.accent, borderRadius: 20, padding: "14px 26px",
-              fontFamily: "Sora", fontSize: 28,
+              display: "flex", backgroundColor: C.cta, borderRadius: 12, padding: "14px 26px",
+              fontFamily: "Brand", fontSize: 28,
             }}>
               {`${SALES.trialDays} días gratis · luego ${formatNio(SALES.monthlyPriceNio)} al mes`}
             </div>
@@ -91,7 +93,7 @@ export default async function OpengraphImage() {
     {
       ...size,
       fonts: [
-        { name: "Sora", data: sora, weight: 700, style: "normal" },
+        { name: "Brand", data: display, weight: 800, style: "normal" },
         { name: "Jakarta", data: jakarta, weight: 500, style: "normal" },
       ],
     }

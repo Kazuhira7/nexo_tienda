@@ -35,7 +35,7 @@ export default function NexoNetwork({ className }: { className?: string }) {
               style={{ "--d": `${d}s` } as Style} />
             <line x1={n.x} y1={n.y} x2={CENTER.x} y2={CENTER.y} pathLength={1}
               className="nx-spark" strokeWidth={3} strokeLinecap="round"
-              style={{ stroke: "var(--color-brand-accent)", "--d": `${d}s`, "--t": `${2.2 + (i % 3) * 0.5}s` } as Style} />
+              style={{ stroke: "var(--color-brand-highlight)", "--d": `${d}s`, "--t": `${2.2 + (i % 3) * 0.5}s` } as Style} />
           </g>
         );
       })}
@@ -66,7 +66,7 @@ export default function NexoNetwork({ className }: { className?: string }) {
       <g className="nx-center">
         <circle cx={CENTER.x} cy={CENTER.y} r={46} fill="#fff" />
         <svg x={CENTER.x - 30} y={CENTER.y - 30} width={60} height={60} viewBox="0 0 512 512" aria-hidden>
-          <MarkShapes main="var(--color-brand)" accent="var(--color-brand-accent)" />
+          <MarkShapes main="var(--color-brand)" accent="var(--color-brand-navy)" />
         </svg>
       </g>
     </svg>
