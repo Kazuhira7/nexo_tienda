@@ -31,7 +31,7 @@ export default function Breakdown({ b, money, showCommission, showFee, layout = 
   const lines = [
     { key: "gross", label: "Ventas", value: fmt(b.gross) },
     ...(showCommission ? [{ key: "commission", label: `Comisión (${rateLabel(b.rate)})`, value: `−${fmt(b.commission)}` }] : []),
-    ...(showFee ? [{ key: "fee", label: "Cuota por espacio", value: `−${fmt(b.fee)}` }] : []),
+    ...(showFee ? [{ key: "fee", label: "Mensualidad", value: `−${fmt(b.fee)}` }] : []),
   ];
   const netTone = net.owes ? "text-amber-700 dark:text-amber-400" : "text-foreground";
 

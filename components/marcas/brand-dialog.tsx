@@ -109,7 +109,7 @@ export default function BrandDialog({ brand, trigger }: Props) {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="space_fee">Cuota por espacio (C$)</Label>
+              <Label htmlFor="space_fee">Mensualidad (C$)</Label>
               <Input
                 id="space_fee"
                 name="space_fee"
@@ -134,6 +134,26 @@ export default function BrandDialog({ brand, trigger }: Props) {
               />
             </div>
           </div>
+
+          {/* One monthly fee per brand, charged on its own day (some on the 1st, some on the 15th) */}
+          <fieldset className="space-y-1.5">
+            <legend className="text-sm font-medium">La mensualidad se cobra el</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {([1, 15] as const).map((d) => (
+                <label key={d}
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                  <input type="radio" name="fee_day" value={d} defaultChecked={(brand?.fee_day ?? 1) === d}
+                    className="size-4 accent-[var(--primary)]" />
+                  <span>
+                    <span className="block font-semibold">Día {d}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {d === 15 ? "Se descuenta de las ventas del 1 al 15" : "Se descuenta de las ventas del 16 al fin de mes"}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
           {error && <p className="text-sm text-destructive">{error}</p>}
 

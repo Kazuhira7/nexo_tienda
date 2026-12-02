@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getSettlementSettings, salesByBrand } from "@/lib/settlement-server";
-import { computeSettlement, round2, settlementPayments } from "@/lib/settlement";
+import { computeSettlement, feeDueInPeriod, round2, settlementPayments } from "@/lib/settlement";
 import {
   dayLabel, hasPeriodEnded, isDayString, localDateString, localPeriodRange, periodKindOf, periodLabel, shiftDay,
 } from "@/lib/dates";
@@ -73,7 +73,7 @@ export async function createSettlement(brandId: string, periodStart: string, per
   const range = localPeriodRange(periodStart, periodEnd, timezone);
 
   const [brandRes, overlapRes, sales] = await Promise.all([
-    supabase.from("brands").select("id, space_fee, commission_rate").eq("id", brandId).maybeSingle(),
+    supabase.from("brands").select("id, space_fee, commission_rate, fee_day").eq("id", brandId).maybeSingle(),
     // Any settlement of this brand that touches these days (same period or one that overlaps it)
     supabase
       .from("settlements")
@@ -106,6 +106,7 @@ export async function createSettlement(brandId: string, periodStart: string, per
     model,
     commissionRate: Number(brand.commission_rate),
     spaceFee:       Number(brand.space_fee),
+    feeDue:         feeDueInPeriod(periodStart, periodEnd, brand.fee_day),
   });
   const amounts = {
     gross_sales:       b.gross,
