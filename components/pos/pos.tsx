@@ -307,7 +307,7 @@ export default function POS({ soldBy, customers }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-4 pb-48 sm:pb-0">
+    <div className="flex flex-col gap-4 pb-56 sm:pb-0">
       <h1 className="text-2xl font-bold" >
         Punto de venta
       </h1>
@@ -447,9 +447,10 @@ export default function POS({ soldBy, customers }: Props) {
         </div>
       )}
 
-      {/* Panel de pago — sticky en móvil, normal en desktop */}
+      {/* Panel de pago — fijo en el celular, justo encima de la barra de navegación (h-16), normal en desktop.
+          Antes iba en bottom-0 y la barra tapaba "Confirmar venta". */}
       {cart.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 sm:static bg-card sm:bg-transparent border-t sm:border sm:rounded-lg shadow-2xl sm:shadow-none p-4 space-y-3 z-40">
+        <div className="fixed bottom-16 left-0 right-0 sm:static bg-card sm:bg-transparent border-t sm:border sm:rounded-lg shadow-2xl sm:shadow-none p-4 space-y-3 z-40">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <Label className="text-xs">Cliente (opcional)</Label>
