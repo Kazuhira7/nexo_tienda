@@ -53,8 +53,10 @@ export default function CobrarScreen({ order, items, payments, business, cashOpe
   const balance = round2(total - paid);
   const closed = order.status !== "open";
 
-  const [method, setMethod] = useState<Method>("cash");
-  const [amount, setAmount] = useState(String(balance));
+  // Money rule (Gold Standard §4.1): a payment is never registered on its own. Method and amount start
+  // empty; the cashier picks both. "Todo" / "Entre N" are one-tap shortcuts that fill the amount.
+  const [method, setMethod] = useState<Method | null>(null);
+  const [amount, setAmount] = useState("");
   const [received, setReceived] = useState("");
   const [byItems, setByItems] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
@@ -64,10 +66,10 @@ export default function CobrarScreen({ order, items, payments, business, cashOpe
   const [lastBalance, setLastBalance] = useState(balance);
   const [cashDialog, setCashDialog] = useState(false);
 
-  // Server data changed (another payment landed): reset the suggested amount
+  // Server data changed (another payment landed): clear the amount, the cashier chooses again
   if (lastBalance !== balance) {
     setLastBalance(balance);
-    setAmount(String(balance));
+    setAmount("");
     setPicked([]);
     setReceived("");
   }
@@ -90,15 +92,24 @@ export default function CobrarScreen({ order, items, payments, business, cashOpe
     setAmount(String(round2(Math.min(sum, balance))));
   }
 
+  const methodLabel = METHODS.find((m) => m.id === method)?.label.toLowerCase();
+  const invalidAmount = amountNum <= 0 || amountNum > balance;
+  // Why the button is off, in words (never a silent disabled button)
+  const missing = courtesy ? null
+    : !method ? "Elige cómo paga el cliente"
+    : amount === "" ? "Escribe el monto o toca «Todo»"
+    : invalidAmount ? `El monto debe ser entre ${fmt(0.01)} y ${fmt(balance)}`
+    : null;
+
   function pay() {
     if (courtesy) {
-      run((pin) => payOrder(order.id, 0, method, pin), {
+      run((pin) => payOrder(order.id, 0, "cash", pin), {
         onSuccess: () => toast.success("Cuenta cerrada como cortesía"),
       });
       return;
     }
-    if (amountNum <= 0 || amountNum > balance) {
-      toast.error(`El monto debe ser entre ${fmt(0.01)} y ${fmt(balance)}`);
+    if (!method || invalidAmount) {
+      toast.error(missing ?? "Revisa el monto y la forma de pago");
       return;
     }
     if (change !== null && change < 0) {
@@ -107,7 +118,7 @@ export default function CobrarScreen({ order, items, payments, business, cashOpe
     }
     run((pin) => payOrder(order.id, amountNum, method, pin), {
       onSuccess: (remaining) => {
-        if (remaining === 0) toast.success("Cuenta cerrada. ¡Listo!");
+        if (remaining === 0) toast.success("Cuenta cerrada");
         else toast.success(`Pago registrado. Falta ${fmt(remaining)}`);
       },
     });
@@ -194,7 +205,7 @@ export default function CobrarScreen({ order, items, payments, business, cashOpe
             <div className="space-y-2">
               <Label>Dividir cuenta</Label>
               <div className="flex flex-wrap gap-2">
-                <Chip on={!byItems && amountNum === balance} onClick={() => split(1)}>Todo</Chip>
+                <Chip on={!byItems && amountNum === balance && amount !== ""} onClick={() => split(1)}>Todo</Chip>
                 {[2, 3, 4].map((n) => (
                   <Chip key={n} on={!byItems && amountNum === round2(balance / n) && amountNum !== balance}
                     onClick={() => split(n)}>
@@ -238,7 +249,8 @@ export default function CobrarScreen({ order, items, payments, business, cashOpe
               <div className="space-y-1.5">
                 <Label htmlFor="pay-amount">Monto de este pago (C$)</Label>
                 <Input id="pay-amount" type="number" inputMode="decimal" step="0.01" min={0} max={balance}
-                  value={amount} onChange={(e) => setAmount(e.target.value)} className="h-12 text-lg font-semibold" />
+                  value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={`Hasta ${fmt(balance)}`}
+                  className="h-12 text-lg font-semibold" />
               </div>
               {method === "cash" && (
                 <div className="space-y-1.5">
@@ -249,7 +261,7 @@ export default function CobrarScreen({ order, items, payments, business, cashOpe
                 </div>
               )}
             </div>
-            {method === "cash" && (
+            {method === "cash" && amountNum > 0 && (
               <div className="flex flex-wrap gap-2 -mt-2">
                 <Chip on={receivedNum === amountNum} onClick={() => setReceived(String(amountNum))}>Exacto</Chip>
                 {BILLS.filter((b) => b >= amountNum).slice(0, 3).map((b) => (
@@ -266,12 +278,17 @@ export default function CobrarScreen({ order, items, payments, business, cashOpe
               </div>
             )}
 
-            <Button variant="cta" className="w-full h-14 text-base font-semibold" onClick={pay}
-              disabled={pending || (!courtesy && (amountNum <= 0 || amountNum > balance))}>
-              {pending ? "Cobrando…"
-                : courtesy ? "Cerrar cuenta (cortesía)"
-                : amountNum === balance ? `Cobrar ${fmt(amountNum)}` : `Cobrar ${fmt(amountNum)} (parcial)`}
-            </Button>
+            {/* The label says exactly what will be registered */}
+            <div className="space-y-2">
+              {missing && <p role="status" className="text-sm text-muted-foreground text-center">{missing}</p>}
+              <Button variant="cta" className="w-full h-14 text-base font-semibold" onClick={pay}
+                disabled={pending || missing !== null}>
+                {pending ? "Cobrando…"
+                  : courtesy ? "Cerrar cuenta (cortesía)"
+                  : missing ? "Cobrar"
+                  : `Cobrar ${fmt(amountNum)} en ${methodLabel}${amountNum === balance ? "" : " (parcial)"}`}
+              </Button>
+            </div>
           </div>
         )}
       </div>

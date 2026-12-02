@@ -35,7 +35,7 @@ export default function PaymentDialog({ brandId, spaceFee, trigger }: Props) {
   const [pending, start]      = useTransition();
   const [type, setType]       = useState<BrandPaymentType>("payout");
   const [amount, setAmount]   = useState("");
-  const [method, setMethod]   = useState<PaymentMethod>("cash");
+  const [method, setMethod]   = useState<PaymentMethod | null>(null); // the person picks it, never preset
   const [date, setDate]       = useState(() => new Date().toISOString().split("T")[0]);
   const [notes, setNotes]     = useState("");
 
@@ -50,6 +50,7 @@ export default function PaymentDialog({ brandId, spaceFee, trigger }: Props) {
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const amountNum = parseFloat(amount || "0") || 0;
+    if (type !== "fee_charge" && !method) { toast.error("Elige cómo se pagó"); return; }
     start(async () => {
       const result = await createBrandPayment({
         brandId,
@@ -64,7 +65,7 @@ export default function PaymentDialog({ brandId, spaceFee, trigger }: Props) {
       } else {
         toast.success("Movimiento registrado");
         setOpen(false);
-        setAmount(""); setNotes(""); setType("payout"); setMethod("cash");
+        setAmount(""); setNotes(""); setType("payout"); setMethod(null);
         setDate(new Date().toISOString().split("T")[0]);
       }
     });

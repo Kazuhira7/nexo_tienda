@@ -80,7 +80,8 @@ export default function POS({ soldBy, customers }: Props) {
   const [suggestions, setSuggestions] = useState<ProductResult[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [paymentMethod, setPaymentMethod] = useState("cash");
+  // Starts empty on purpose: the cashier picks how the customer pays (Gold Standard §4.1)
+  const [paymentMethod, setPaymentMethod] = useState("");
   const [customerId, setCustomerId] = useState<string>("");
   const [globalDiscount, setGlobalDiscount] = useState(0);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -198,6 +199,7 @@ export default function POS({ soldBy, customers }: Props) {
 
   async function handleConfirm() {
     if (!cart.length) return;
+    if (!paymentMethod) { toast.error("Elige cómo paga el cliente"); return; }
     setSubmitting(true);
 
     const supabase = createClient();
@@ -220,7 +222,8 @@ export default function POS({ soldBy, customers }: Props) {
     });
 
     if (error) {
-      toast.error(error.message);
+      console.error("register_sale", error.message);
+      toast.error("No se pudo registrar la venta. Revisa tu conexión e inténtalo de nuevo.");
       setSubmitting(false);
       return;
     }
@@ -286,7 +289,7 @@ export default function POS({ soldBy, customers }: Props) {
               setCode("");
               setGlobalDiscount(0);
               setCustomerId("");
-              setPaymentMethod("cash");
+              setPaymentMethod("");
             }}
           >
             Nueva venta
@@ -465,9 +468,9 @@ export default function POS({ soldBy, customers }: Props) {
 
             <div className="space-y-1">
               <Label className="text-xs">Método de pago</Label>
-              <Select value={paymentMethod} onValueChange={(val) => setPaymentMethod(val ?? "cash")}>
+              <Select value={paymentMethod} onValueChange={(val) => setPaymentMethod(val ?? "")}>
                 <SelectTrigger className="h-9">
-                  <SelectValue />
+                  <SelectValue placeholder="Elige cómo paga" />
                 </SelectTrigger>
                 <SelectContent>
                   {Object.entries(PAYMENT_LABELS).map(([val, label]) => (
@@ -503,16 +506,16 @@ export default function POS({ soldBy, customers }: Props) {
                 </p>
               )}
               <p className="text-2xl font-bold">{money(total)}</p>
-              <Badge variant="outline" className="text-xs">{PAYMENT_LABELS[paymentMethod]}</Badge>
+              {paymentMethod && <Badge variant="outline" className="text-xs">{PAYMENT_LABELS[paymentMethod]}</Badge>}
             </div>
 
             <Button
               className="h-14 px-6 text-base font-bold flex-1 max-w-xs"
               variant="cta"
               onClick={handleConfirm}
-              disabled={submitting}
+              disabled={submitting || !paymentMethod}
             >
-              {submitting ? "Registrando…" : "Confirmar venta"}
+              {submitting ? "Registrando…" : paymentMethod ? "Confirmar venta" : "Elige cómo paga"}
             </Button>
           </div>
         </div>
