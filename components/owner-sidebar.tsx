@@ -28,7 +28,7 @@ export default function OwnerSidebar({ userName, orgName, orgLogo, modules, role
   const linkClass = (href: string) =>
     `relative flex items-center gap-3 px-3 py-2 rounded-md text-[13.5px] font-medium transition-colors duration-150 ${
       isActive(href)
-        ? "bg-white/[0.09] text-white before:absolute before:-left-3 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-brand-highlight"
+        ? "bg-white/[0.09] text-white before:absolute before:-left-3 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-[var(--app-highlight,#FB923C)]"
         : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
     }`;
 
@@ -37,7 +37,7 @@ export default function OwnerSidebar({ userName, orgName, orgLogo, modules, role
 
 
   return (
-    <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 w-56 bg-brand-deep text-white z-40 dark:border-r dark:border-white/10">
+    <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 w-56 bg-[var(--app-sidebar,#0B1530)] text-white z-40 dark:border-r dark:border-white/10">
       {/* Logo + org */}
       <div className="px-4 py-4 border-b border-white/10">
         <Link href={role === "owner" ? "/configuracion/marca" : "/"} className="block rounded-md -m-1.5 p-1.5 hover:bg-white/[0.05]"

@@ -64,6 +64,17 @@ export function feeDueInPeriod(periodStart: string, periodEnd: string, feeDay: n
   return (feeDay === 15 ? 1 : 2) === fortnight;     // default (1 or unknown) → second fortnight
 }
 
+export type FeeMode = "discount" | "separate";
+
+/**
+ * Is the monthly fee taken out of this period's sales? Only when it's due in this period and the brand
+ * pays it by discount. Brands that deposit or transfer it ("separate") get their full sales; the fee is
+ * still charged (pending) on their statement until the owner records it as received.
+ */
+export function feeTakenFromSales(periodStart: string, periodEnd: string, feeDay: number | null | undefined, feeMode: string | null | undefined): boolean {
+  return feeMode !== "separate" && feeDueInPeriod(periodStart, periodEnd, feeDay);
+}
+
 /** "el 1" / "el 15", for labels. */
 export function feeDayLabel(feeDay: number | null | undefined): string {
   return feeDay === 15 ? "el 15" : "el 1";

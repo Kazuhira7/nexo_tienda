@@ -34,3 +34,33 @@ export function readableOnWhite(hex: string): string {
   for (let i = 0; i < 12 && contrast(c, "#ffffff") < 4.5; i++) c = shade(c, -0.08);
   return c;
 }
+
+const isHex = (v: string | null | undefined): v is string => !!v && /^#[0-9a-fA-F]{6}$/.test(v);
+
+/**
+ * The app in the business's own color (owner's request: "the system in my collective's colors").
+ * Every value is adjusted until text on it passes AA, so any color the owner picks stays readable:
+ * - primary: buttons and accents in light mode (white text ≥ 4.5:1)
+ * - primaryDark: buttons in dark mode (dark text ≥ 4.5:1 on it, and it reads on the dark background)
+ * - sidebar: the side menu background (white text ≥ 7:1)
+ * - highlight: the active-item bar and small accents on that sidebar (≥ 3:1)
+ * Returns null without a valid color: the app keeps ventti's own palette.
+ */
+export function businessTheme(hex: string | null | undefined) {
+  if (!isHex(hex)) return null;
+  const primary = readableOnWhite(hex);
+  let primaryDark = hex;
+  for (let i = 0; i < 14 && (contrast(primaryDark, "#0f172a") < 4.5); i++) primaryDark = shade(primaryDark, 0.12);
+  let sidebar = shade(hex, -0.7);
+  for (let i = 0; i < 12 && contrast(sidebar, "#ffffff") < 7; i++) sidebar = shade(sidebar, -0.15);
+  let highlight = hex;
+  for (let i = 0; i < 14 && contrast(highlight, sidebar) < 3; i++) highlight = shade(highlight, 0.12);
+  return { primary, primaryDark, sidebar, highlight };
+}
+
+/** CSS custom properties for businessTheme (set on the app's root element). */
+export function businessThemeStyle(hex: string | null | undefined): Record<string, string> | undefined {
+  const t = businessTheme(hex);
+  if (!t) return undefined;
+  return { "--biz-primary": t.primary, "--biz-primary-dark": t.primaryDark, "--app-sidebar": t.sidebar, "--app-highlight": t.highlight };
+}

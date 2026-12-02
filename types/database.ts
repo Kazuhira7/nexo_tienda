@@ -266,6 +266,7 @@ export type Database = {
           space_fee:       number;
           commission_rate: number;
           fee_day:         1 | 15;
+          fee_mode:        "discount" | "separate";
           active:          boolean;
           created_at:      string;
         };
@@ -279,6 +280,7 @@ export type Database = {
           space_fee?:       number;
           commission_rate?: number;
           fee_day?:         1 | 15;
+          fee_mode?:        "discount" | "separate";
           active?:          boolean;
           created_at?:      string;
         };
@@ -292,6 +294,7 @@ export type Database = {
           space_fee?:       number;
           commission_rate?: number;
           fee_day?:         1 | 15;
+          fee_mode?:        "discount" | "separate";
           active?:          boolean;
           created_at?:      string;
         };

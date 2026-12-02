@@ -202,6 +202,7 @@ export const GUIDES: Guide[] = [
       "Agrega teléfono, correo y notas, y toca «Guardar».",
       "Toca «Editar» para corregir sus datos.",
       "Al vender, elígelo en «Cliente (opcional)» para que la venta quede a su nombre.",
+      "Para cargar o actualizar muchos de una vez, usa «Importar desde Excel» o «Descargar Excel».",
     ],
   },
   {
@@ -212,8 +213,25 @@ export const GUIDES: Guide[] = [
       "Toca «+ Nuevo cliente» y escribe el nombre; lo demás es opcional.",
       "Agrega teléfono, correo y notas, por ejemplo alergias o su mesa preferida, y toca «Guardar».",
       "Toca «Editar» para corregir sus datos.",
+      "Para cargar o actualizar muchos de una vez, usa «Importar desde Excel» o «Descargar Excel».",
     ],
     tips: ["Por ahora el cliente no se elige al cobrar una orden; esta lista es tu agenda."],
+  },
+  {
+    id: "clientes-importar", routes: ["/clientes/importar"], audience: OWNER,
+    title: "Importar clientes desde Excel",
+    summary: "Carga o actualiza tu lista de clientes de una vez desde tu hoja de Excel.",
+    steps: [
+      "Arrastra tu archivo .xlsx o .csv al recuadro, o tócalo para elegirlo.",
+      "En «Elige qué columna es cada dato» revisa los ejemplos y toca «Revisar clientes».",
+      "En «Revisa antes de importar» mira cuántos son nuevos, cuántos se actualizan y qué filas fallan.",
+      "Toca «Importar … clientes» y espera el resultado.",
+      "Para actualizar los que ya tienes, toca «Descargar mis clientes», edítalos en Excel y súbelos.",
+    ],
+    tips: [
+      "Un cliente con el mismo teléfono, o el mismo nombre sin teléfono, se actualiza en vez de repetirse.",
+      "Las celdas vacías no borran nada. La dirección se guarda en las notas.",
+    ],
   },
 
   // ── Inventario ──
@@ -223,7 +241,7 @@ export const GUIDES: Guide[] = [
     summary: "Tus productos con código, precio y existencias: aquí los creas, editas y ajustas.",
     steps: [
       "Toca «+ Nuevo producto» y llena código, nombre, precio y stock.",
-      "Para cargar muchos de una vez, usa «Importar desde Excel (CSV)» en el menú.",
+      "Para cargar muchos de una vez, usa «Importar desde Excel» en el menú.",
       "Toca «Stock» (en el celular, «Ajustar stock») y escribe +10 para entrada o -3 para salida.",
       "Revisa «Stock resultante» y toca «Confirmar».",
       "Apaga «Activo» para dejar de vender un producto sin borrarlo.",
@@ -232,6 +250,7 @@ export const GUIDES: Guide[] = [
     tips: [
       "«Bajo» quiere decir que el stock llegó a su alerta o menos; también sale en Inicio.",
       "El stock nunca puede quedar negativo.",
+      "«Descargar Excel» baja tu inventario; edítalo y súbelo en «Importar desde Excel» para actualizarlo.",
     ],
   },
   {
@@ -240,7 +259,7 @@ export const GUIDES: Guide[] = [
     summary: "Los productos de todas las marcas con código, precio y existencias.",
     steps: [
       "Toca «+ Nuevo producto», elige la «Marca» y llena código, nombre, precio y stock.",
-      "Para cargar muchos de una vez, usa «Importar desde Excel (CSV)» en el menú.",
+      "Toca «Descargar Excel» para bajar todas las marcas o una sola; súbelo editado en «Importar desde Excel».",
       "Toca «Stock» (en el celular, «Ajustar stock») y escribe +10 para entrada o -3 para salida.",
       "Revisa «Stock resultante» y toca «Confirmar».",
       "Apaga «Activo» para dejar de vender un producto sin borrarlo.",
@@ -256,38 +275,38 @@ export const GUIDES: Guide[] = [
   // ── Importar ──
   {
     id: "importar-tienda", routes: ["/importar"], audience: OWNER, verticals: ["retail"],
-    title: "Importar desde Excel (CSV)",
-    summary: "Carga o actualiza muchos productos de una vez desde una hoja de Excel.",
+    title: "Importar desde Excel",
+    summary: "Carga o actualiza muchos productos de una vez desde tu hoja de Excel, tal como la tienes.",
     steps: [
-      "Toca «Descargar plantilla para Excel» y llena una fila por producto.",
-      "Guárdala en Excel con Archivo, Guardar como, CSV.",
-      "Arrastra el archivo al recuadro o tócalo para elegirlo.",
+      "Arrastra tu archivo .xlsx o .csv al recuadro, o tócalo para elegirlo.",
+      "En «Elige qué columna es cada dato» revisa los ejemplos y corrige la columna que no cuadre.",
+      "Si tu archivo no tiene códigos, marca «Generar códigos automáticamente» y toca «Revisar productos».",
       "En «Revisa antes de importar» mira cuántos son nuevos, cuántos se actualizan y qué filas fallan.",
       "Toca «Importar … productos» y espera el resultado.",
-      "Al final toca «Ver inventario» o «Importar otro archivo».",
+      "Para actualizar lo que ya tienes, toca «Descargar mi inventario», edítalo en Excel y súbelo.",
     ],
     tips: [
       "Si el código ya existe, se actualiza ese producto; las celdas vacías no borran nada.",
-      "Los productos nuevos necesitan precio. Las filas con problemas no se importan: corrígelas y vuelve a subir.",
-      "Un archivo .xlsx no sirve: ábrelo en Excel y guárdalo como CSV.",
+      "Los productos nuevos necesitan precio. Las filas vacías y de totales se ignoran solas.",
+      "Un archivo .xls antiguo no se lee: ábrelo en Excel y guárdalo como .xlsx.",
     ],
   },
   {
     id: "importar-colectivo", routes: ["/importar"], audience: OWNER, verticals: ["colectivo"],
-    title: "Importar desde Excel (CSV)",
-    summary: "Carga o actualiza los productos de todas las marcas de una vez desde una hoja de Excel.",
+    title: "Importar desde Excel",
+    summary: "Carga o actualiza los productos de todas las marcas de una vez desde tu hoja de Excel.",
     steps: [
-      "Toca «Descargar plantilla para Excel» y llena una fila por producto, con su marca.",
-      "Guárdala en Excel con Archivo, Guardar como, CSV, y arrástrala al recuadro.",
+      "Arrastra tu archivo .xlsx o .csv al recuadro; necesita una columna con la marca de cada producto.",
+      "En «Elige qué columna es cada dato» revisa los ejemplos, corrige lo que no cuadre y toca «Revisar productos».",
       "En «Revisa antes de importar» mira cuántos son nuevos, cuántos se actualizan y qué filas fallan.",
       "Si salen marcas nuevas, revisa los nombres y marca «Sí, crear esta marca».",
       "Toca «Importar … productos» y espera el resultado.",
-      "Al final toca «Ver inventario» o «Importar otro archivo».",
+      "Para actualizar lo que ya tienes, toca «Descargar mi inventario», edítalo en Excel y súbelo.",
     ],
     tips: [
       "Una letra distinta crea otra marca. Si aparece «¿Es …?», corrige el nombre en Excel.",
       "Las marcas nuevas se crean sin mensualidad ni comisión: configúralas después en Marcas.",
-      "Si el código ya existe, se actualiza ese producto; las celdas vacías no borran nada.",
+      "Si el código ya existe, se actualiza ese producto; las celdas vacías no borran nada. Sin códigos, márcalos para generarlos.",
     ],
   },
 
@@ -299,7 +318,7 @@ export const GUIDES: Guide[] = [
     steps: [
       "Toca «+ Nueva marca» y escribe nombre, contacto, teléfono y correo.",
       "Pon la «Mensualidad (C$)» y la «Comisión (%)» que le cobras, y elige «Día 1» o «Día 15».",
-      "Toca «Guardar».",
+      "Toca «Guardar». Para cargar o actualizar muchas de una vez, usa «Importar desde Excel».",
       "Toca «Dar acceso a la marca», escribe nombre, correo y contraseña, y toca «Dar acceso».",
       "Toca «Copiar mensaje» y mándaselo a la marca por WhatsApp.",
       "Toca «Estado de cuenta» para ver lo que le debes y sus movimientos.",
@@ -308,6 +327,23 @@ export const GUIDES: Guide[] = [
       "La contraseña no se guarda: si cierras sin copiar el mensaje, tendrás que crear otra.",
       "Día 15: se descuenta de las ventas del 1 al 15. Día 1: de las ventas del 16 al fin de mes.",
       "Si apagas «Activa», el acceso de esa marca a su portal queda en pausa.",
+    ],
+  },
+  {
+    id: "marcas-importar", routes: ["/marcas/importar"], audience: OWNER, verticals: ["colectivo"],
+    title: "Importar marcas desde Excel",
+    summary: "Carga o actualiza las marcas del colectivo de una vez desde tu hoja de Excel.",
+    steps: [
+      "Arrastra tu archivo .xlsx o .csv al recuadro, o tócalo para elegirlo.",
+      "En «Elige qué columna es cada dato» revisa los ejemplos y toca «Revisar marcas».",
+      "En «Revisa antes de importar» mira cuántas son nuevas, cuántas se actualizan y qué filas fallan.",
+      "Toca «Importar … marcas» y espera el resultado.",
+      "Para actualizar las que ya tienes, toca «Descargar mis marcas», edítalas en Excel y súbelas.",
+    ],
+    tips: [
+      "Una marca que ya existe se reconoce por el nombre, sin importar mayúsculas ni tildes.",
+      "Las celdas vacías no borran nada y ninguna marca se desactiva.",
+      "El día de cobro es 1 o 15; también entiende «primero» y «quincena».",
     ],
   },
   {
@@ -821,7 +857,7 @@ export const WELCOME: Record<WelcomeAudience, { title: string; slides: WelcomeSl
       },
       {
         title: "Carga tus productos",
-        text:  "En «Importar desde Excel (CSV)» los subes todos de una vez, o uno por uno en «Inventario».",
+        text:  "En «Importar desde Excel» los subes todos de una vez, o uno por uno en «Inventario».",
       },
       {
         title: "Haz tu primera venta",

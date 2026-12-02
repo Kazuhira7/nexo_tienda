@@ -8,6 +8,7 @@ import ProductDialog from "@/components/inventario/product-dialog";
 import ToggleProductActive from "@/components/inventario/toggle-active";
 import StockDialog from "@/components/inventario/stock-dialog";
 import EmptyState from "@/components/empty-state";
+import { InventoryExport } from "@/components/importar/inventory-export";
 import { DishThumb } from "@/components/dish-thumb";
 import { getMoney } from "@/lib/get-currency";
 import { getOrgContext } from "@/lib/org-context";
@@ -39,6 +40,8 @@ export default async function InventarioPage() {
         <ProductDialog brands={brands ?? []} useBrands={useBrands}
           trigger={<Button variant="cta">+ Nuevo producto</Button>} />
       </div>
+
+      {!!products?.length && <InventoryExport brands={brands ?? []} useBrands={useBrands} />}
 
       {!products?.length ? (
         <EmptyState

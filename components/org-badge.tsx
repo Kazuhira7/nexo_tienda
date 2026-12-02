@@ -1,8 +1,9 @@
-import { BrandIcon } from "@/components/brand-logo";
 import { BRAND } from "@/lib/brand";
+import { initials } from "@/lib/color";
 import { cn } from "@/lib/utils";
 
-/** The business's logo (or the Ventti icon) + its name: the identity at the top of the app. */
+/** The business's logo (or its initials in its own color) + its name: the identity at the top of the app.
+ *  ventti only appears small ("en ventti"): the system is the business's, not ours. */
 export function OrgBadge({ orgName, orgLogo, size = "md", tone = "light", className }: {
   orgName?: string; orgLogo?: string | null; size?: "sm" | "md"; tone?: "light" | "dark"; className?: string;
 }) {
@@ -12,7 +13,11 @@ export function OrgBadge({ orgName, orgLogo, size = "md", tone = "light", classN
       {orgLogo
         // eslint-disable-next-line @next/next/no-img-element -- user upload on Supabase Storage
         ? <img src={orgLogo} alt="" className={cn(box, "shrink-0 bg-white object-contain p-0.5", tone === "light" && "border")} />
-        : <BrandIcon className={cn(box, "shrink-0")} />}
+        : (
+          <span aria-hidden className={cn(box, "grid shrink-0 place-items-center bg-primary font-heading font-bold text-primary-foreground", size === "sm" ? "text-xs" : "text-sm")}>
+            {initials(orgName || BRAND.displayName)}
+          </span>
+        )}
       <span className="min-w-0">
         <span className={cn("block truncate font-heading font-bold leading-tight", size === "sm" ? "text-sm" : "text-[15px]")}>
           {orgName || BRAND.displayName}

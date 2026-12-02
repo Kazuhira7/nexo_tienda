@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import BrandNav from "@/components/brand-nav";
 import SignOutButton from "@/components/sign-out-button";
 import WelcomeTour from "@/components/help/welcome-tour";
+import { businessTheme } from "@/lib/color";
 import { requireOpenOrg } from "@/lib/org-access";
 
 export default async function BrandLayout({
@@ -19,7 +20,7 @@ export default async function BrandLayout({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, full_name, brand_id, brands(name, active)")
+    .select("role, full_name, brand_id, brands(name, active), organizations(name, logo_url, brand_color)")
     .eq("id", user.id)
     .single();
 
@@ -27,6 +28,8 @@ export default async function BrandLayout({
   await requireOpenOrg();
 
   const brand = profile.brands as { name: string; active: boolean } | null;
+  const store = profile.organizations as { name: string; logo_url: string | null; brand_color: string | null } | null;
+  const theme = businessTheme(store?.brand_color);
   const brandName = brand?.name ?? "Mi tienda";
 
   // A deactivated brand (or one whose brand was removed) can't keep reading the store's data
@@ -46,7 +49,9 @@ export default async function BrandLayout({
 
   return (
     <div className="min-h-screen flex flex-col">
-      <BrandNav brandName={brandName} userName={profile.full_name ?? user.email ?? ""} />
+      {/* The collective's color (validated hex from businessTheme) */}
+      {theme && <style>{`:root{--primary:${theme.primary};--ring:${theme.primary}}.dark{--primary:${theme.primaryDark};--ring:${theme.primaryDark}}`}</style>}
+      <BrandNav brandName={brandName} userName={profile.full_name ?? user.email ?? ""} storeName={store?.name} storeLogo={store?.logo_url} />
       <WelcomeTour auto audience="brand" vertical="colectivo" />
       <main className="flex-1 container max-w-5xl mx-auto px-4 py-6">
         {children}

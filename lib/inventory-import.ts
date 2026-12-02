@@ -1,16 +1,23 @@
-// Inventory import from a spreadsheet (CSV saved from Excel): shared types and pure helpers
-// for the importer screen and its server actions. Nothing here touches the database.
+// Inventory import from a spreadsheet (.xlsx or .csv, "as it comes"): fields, row rules, generated
+// codes and the plan shown in the preview. Shared by the importer screen and its server actions;
+// nothing here touches the database.
 //
 // Rules that protect existing data:
-// - An empty cell (or a missing column) never overwrites: existing products keep that value.
+// - An empty cell (or a column marked "No usar") never overwrites: existing products keep that value.
 //   New products get stock 0 and no cost/description; a new product without price is rejected.
 // - The import never changes whether a product is active. New products start active.
 // - Brands that don't exist are only created when the owner confirmed them in the preview.
+// - Generated codes only create products: if one is taken by then, the row is skipped, never merged.
 
-import { readCsv, parseNumber, type Delimiter } from "@/lib/csv";
+import {
+  capitalize, cellNumber, cellText, dataRows, nameKey,
+  type FieldDef, type Mapping, type NumberConvention, type RowIssue, type Table,
+} from "./sheet-table";
+
+export type { RowIssue };
 
 export interface ImportRow {
-  line:           number;          // row number as Excel shows it (header = 1)
+  line:           number;          // row number as Excel shows it
   brand_name:     string;
   code:           string;
   name:           string;
@@ -18,16 +25,13 @@ export interface ImportRow {
   cost:           number | null;
   stock_quantity: number | null;
   description:    string | null;
-}
-
-export interface RowIssue {
-  line:    number;
-  code:    string;
-  message: string;
+  /** The code was generated here: the row may only create a product. */
+  new_only?:      boolean;
 }
 
 export interface ImportColumns {
   brand:       boolean;
+  code:        boolean;
   price:       boolean;
   cost:        boolean;
   stock:       boolean;
@@ -35,16 +39,18 @@ export interface ImportColumns {
 }
 
 export interface ParsedFile {
-  rows:           ImportRow[];
-  issues:         RowIssue[];
-  delimiter:      Delimiter;
-  columns:        ImportColumns;
-  missingColumns: string[];
+  rows:    ImportRow[];
+  issues:  RowIssue[];
+  columns: ImportColumns;
+  /** Blank rows, totals and repeated titles that were left out. */
+  skipped: number;
 }
 
 export interface ImportPreviewData {
   existingCodes: string[];
   brands:        { name: string; active: boolean }[];
+  /** Existing codes that start with a generated-code prefix ("GE-…"), to number after them. */
+  prefixCodes:   string[];
 }
 
 export interface ImportResult {
@@ -60,24 +66,50 @@ export const IMPORT_BATCH_SIZE = 300;
 export const MAX_PRICE = 9_999_999_999;   // numeric(12,2)
 export const MAX_STOCK = 1_000_000_000;
 
-const HEADER_KEYS = {
-  brand:       ["marca", "brand", "brand name"],
-  code:        ["codigo", "code", "sku", "barras", "codigo de barras"],
-  name:        ["nombre", "name", "producto", "nombre del producto", "descripcion corta"],
-  price:       ["precio", "price", "precio venta", "precio de venta"],
-  cost:        ["costo", "cost", "precio compra", "precio de compra"],
-  stock:       ["stock", "stock quantity", "cantidad", "existencias", "existencia", "inventario"],
-  description: ["descripcion", "description", "detalle"],
-} as const;
+export type InventoryField = "brand" | "code" | "name" | "price" | "cost" | "stock" | "description";
 
-type HeaderKey = keyof typeof HEADER_KEYS;
+const FIELDS: FieldDef<InventoryField>[] = [
+  {
+    key: "brand", label: "Marca", required: true,
+    synonyms: ["marca", "brand", "brand name", "nombre marca", "proveedor", "proveedora", "vendedor", "vendedora",
+      "emprendedor", "emprendedora", "emprendimiento"],
+  },
+  {
+    key: "code", label: "Código",
+    hint: "Si tu archivo no trae códigos, elige «No usar» y genéralos.",
+    synonyms: ["codigo", "cod", "code", "sku", "ref", "referencia", "codigo barras", "barras", "codigo producto",
+      "cod producto", "codigo articulo", "id producto"],
+  },
+  {
+    key: "name", label: "Nombre", required: true, fallbackFrom: "description",
+    synonyms: ["nombre", "producto", "nombre producto", "articulo", "nombre articulo", "name", "descripcion corta",
+      "producto nombre"],
+  },
+  {
+    key: "price", label: "Precio",
+    hint: "Obligatorio para productos nuevos; sin columna, los que ya existen conservan su precio.",
+    synonyms: ["precio", "precio venta", "p venta", "pvp", "precio publico", "costo publico", "precio unitario",
+      "precio unidad", "valor", "valor venta", "price"],
+  },
+  {
+    key: "cost", label: "Costo",
+    synonyms: ["costo", "precio compra", "costo unitario", "costo unidad", "p compra", "cost"],
+  },
+  {
+    key: "stock", label: "Stock",
+    hint: "Sin columna, los productos que ya existen conservan sus existencias.",
+    synonyms: ["stock", "existencia", "existencias", "cantidad", "inventario", "unidades", "cant", "stock quantity",
+      "disponible", "qty"],
+  },
+  {
+    key: "description", label: "Descripción",
+    synonyms: ["descripcion", "detalle", "detalles", "notas", "nota", "observaciones", "description"],
+  },
+];
 
-function stripAccents(s: string): string {
-  return s.normalize("NFD").replace(/[̀-ͯ]/g, "");
-}
-
-function normalizeHeader(h: string): string {
-  return stripAccents(h.toLowerCase()).replace(/[^a-z0-9]+/g, " ").trim();
+/** Fields of the mapping step; "Marca" only where products belong to brands. */
+export function inventoryFields(useBrands: boolean): FieldDef<InventoryField>[] {
+  return useBrands ? FIELDS : FIELDS.filter((f) => f.key !== "brand");
 }
 
 /** Same brand for the importer: case and extra spaces don't matter ("Glam  express" = "Glam Express"). */
@@ -105,11 +137,11 @@ function distance(a: string, b: string): number {
 
 /** Existing brand a new name probably meant to be ("Glam Expres" → "Glam Express"), if any. */
 export function similarBrand(name: string, existing: readonly string[]): string | null {
-  const target = stripAccents(brandKey(name)).replace(/[^a-z0-9]/g, "");
+  const target = nameKey(name).replace(/[^a-z0-9]/g, "");
   if (!target) return null;
   let best: { name: string; d: number } | null = null;
   for (const candidate of existing) {
-    const other = stripAccents(brandKey(candidate)).replace(/[^a-z0-9]/g, "");
+    const other = nameKey(candidate).replace(/[^a-z0-9]/g, "");
     const d = distance(target, other);
     const limit = Math.min(target.length, other.length) <= 5 ? 1 : 2;
     if (d <= limit && (!best || d < best.d)) best = { name: candidate, d };
@@ -117,48 +149,47 @@ export function similarBrand(name: string, existing: readonly string[]): string 
   return best?.name ?? null;
 }
 
-const COLUMN_LABEL: Record<HeaderKey, string> = {
-  brand: "marca", code: "codigo", name: "nombre", price: "precio",
-  cost: "costo", stock: "stock", description: "descripcion",
-};
+/** Excel turned a long number typed as text into "7.50123E+12": the digits are already lost. */
+const SCIENTIFIC = /^\d+([.,]\d+)?e\+\d+$/i;
 
-export function parseInventoryFile(text: string, useBrands: boolean): ParsedFile {
-  const { rows: table, delimiter } = readCsv(text);
-  const [header = [], ...lines] = table;
-  const cols = header.map(normalizeHeader);
-  const idx = Object.fromEntries(
-    (Object.keys(HEADER_KEYS) as HeaderKey[]).map((k) => [k, cols.findIndex((h) => (HEADER_KEYS[k] as readonly string[]).includes(h))]),
-  ) as Record<HeaderKey, number>;
+export interface ParseOptions {
+  useBrands:     boolean;
+  convention:    NumberConvention;
+  /** Rows without code get one generated (see assignGeneratedCodes) instead of being rejected. */
+  generateCodes: boolean;
+}
 
+export function parseInventoryTable(
+  table: Table, headerIndex: number, mapping: Mapping<InventoryField>, opts: ParseOptions,
+): ParsedFile {
+  const { useBrands, convention, generateCodes } = opts;
+  const map: Mapping<InventoryField> = { ...mapping, ...(useBrands ? {} : { brand: null }) };
   const columns: ImportColumns = {
-    brand: idx.brand >= 0, price: idx.price >= 0, cost: idx.cost >= 0,
-    stock: idx.stock >= 0, description: idx.description >= 0,
+    brand: map.brand !== null, code: map.code !== null, price: map.price !== null, cost: map.cost !== null,
+    stock: map.stock !== null, description: map.description !== null,
   };
-  const required: HeaderKey[] = useBrands ? ["brand", "code", "name"] : ["code", "name"];
-  const missingColumns = required.filter((k) => idx[k] < 0).map((k) => COLUMN_LABEL[k]);
-  if (missingColumns.length > 0) return { rows: [], issues: [], delimiter, columns, missingColumns };
+  const { rows: lines, skipped } = dataRows(table, headerIndex, map);
 
   const rows: ImportRow[] = [];
   const issues: RowIssue[] = [];
   const seen = new Map<string, number>();
 
-  lines.forEach((values, i) => {
-    const line = i + 2;
-    const at = (k: HeaderKey) => (idx[k] >= 0 ? values[idx[k]] ?? "" : "");
-    const code = at("code").trim();
-    const name = at("name").trim();
-    const brand = useBrands ? cleanBrandName(at("brand")) : "";
+  for (const { line, cells } of lines) {
+    const at = (k: InventoryField) => (map[k] !== null ? cells[map[k]] : null);
+    const code = cellText(at("code"));
+    const name = cellText(at("name"));
+    const brand = useBrands ? cleanBrandName(cellText(at("brand"))) : "";
     const problems: string[] = [];
 
-    if (!code) problems.push("falta el código");
-    else if (/^\d+([.,]\d+)?e\+\d+$/i.test(code)) {
-      problems.push("Excel cambió el código a notación científica; pon esa columna como Texto y guarda de nuevo");
-    }
+    if (!code && !generateCodes) problems.push("falta el código");
+    else if (SCIENTIFIC.test(code)) {
+      problems.push("Excel cambió el código a notación científica; pon esa columna como Texto, escribe el código de nuevo y guarda");
+    } else if (code.length > 80) problems.push("el código es demasiado largo");
     if (!name) problems.push("falta el nombre");
     if (useBrands && !brand) problems.push("falta la marca");
 
-    const number = (k: HeaderKey, label: string, maxDecimals: number, max: number) => {
-      const r = parseNumber(at(k), delimiter, { maxDecimals });
+    const number = (k: InventoryField, label: string, maxDecimals: number, max: number) => {
+      const r = cellNumber(at(k), convention, { maxDecimals });
       if (!r.ok) { problems.push(`${label}: ${r.reason}`); return null; }
       if (r.value !== null && r.value > max) { problems.push(`${label}: el número es demasiado grande`); return null; }
       return r.value;
@@ -171,22 +202,65 @@ export function parseInventoryFile(text: string, useBrands: boolean): ParsedFile
 
     if (problems.length > 0) {
       issues.push({ line, code, message: capitalize(problems.join("; ")) + "." });
-      return;
+      continue;
     }
-    seen.set(code, line);
-    const description = at("description").trim();
+    if (code) seen.set(code, line);
+    const description = cellText(at("description"));
     rows.push({
       line, brand_name: brand, code, name, price, cost,
       stock_quantity: stock,
       description: description || null,
+      ...(code ? {} : { new_only: true }),
     });
-  });
+  }
 
-  return { rows, issues, delimiter, columns, missingColumns };
+  return { rows, issues, columns, skipped };
 }
 
-function capitalize(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+/** Prefix of generated codes: initials of the brand ("Glam Express" → "GE", "Flor" → "FLO"), else "PRD". */
+export function codePrefix(brandName: string | null | undefined): string {
+  const words = nameKey(brandName ?? "").toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+  if (words.length === 0) return "PRD";
+  if (words.length === 1) return words[0].slice(0, 3);
+  return words.slice(0, 3).map((w) => w[0]).join("");
+}
+
+/** Prefixes the rows without code will use, to look up the codes already taken with them. */
+export function prefixesNeeded(rows: readonly ImportRow[], useBrands: boolean): string[] {
+  return [...new Set(rows.filter((r) => !r.code).map((r) => codePrefix(useBrands ? r.brand_name : null)))];
+}
+
+/**
+ * Gives every row without code the next free "PREFIX-0001" code: after the highest number already
+ * used with that prefix, skipping any code that exists or is in the file. Mutates the rows.
+ */
+export function assignGeneratedCodes(rows: ImportRow[], useBrands: boolean, taken: Iterable<string>): number {
+  const used = new Set(taken);
+  for (const r of rows) if (r.code) used.add(r.code);
+  const next = new Map<string, number>();
+  const start = (prefix: string) => {
+    const pattern = new RegExp(`^${prefix}-(\\d+)$`);
+    let max = 0;
+    for (const code of used) {
+      const m = code.match(pattern);
+      if (m) max = Math.max(max, Number(m[1]));
+    }
+    return max + 1;
+  };
+  let assigned = 0;
+  for (const row of rows) {
+    if (row.code) continue;
+    const prefix = codePrefix(useBrands ? row.brand_name : null);
+    let n = next.get(prefix) ?? start(prefix);
+    let code = `${prefix}-${String(n).padStart(4, "0")}`;
+    while (used.has(code)) { n++; code = `${prefix}-${String(n).padStart(4, "0")}`; }
+    row.code = code;
+    row.new_only = true;
+    used.add(code);
+    next.set(prefix, n + 1);
+    assigned++;
+  }
+  return assigned;
 }
 
 export interface ImportPlan {
@@ -196,6 +270,10 @@ export interface ImportPlan {
   newBrands:      { name: string; products: number; similarTo: string | null }[];
   existingBrands: { name: string; products: number; active: boolean }[];
   newWithoutStock: number;
+  /** Codes generated for rows that had none. */
+  generated:      number;
+  /** Blank rows, totals and repeated titles left out of the file. */
+  skipped:        number;
 }
 
 /** What will happen with each row, given what the business already has. */
@@ -207,7 +285,9 @@ export function planImport(parsed: ParsedFile, data: ImportPreviewData, useBrand
   const issues: RowIssue[] = [...parsed.issues];
 
   for (const row of parsed.rows) {
-    if (existing.has(row.code)) toUpdate.push(row);
+    if (existing.has(row.code) && row.new_only) {
+      issues.push({ line: row.line, code: row.code, message: "El código generado ya lo usa otro producto. Vuelve a cargar el archivo." });
+    } else if (existing.has(row.code)) toUpdate.push(row);
     else if (row.price === null) {
       issues.push({ line: row.line, code: row.code, message: "Es un producto nuevo y no tiene precio." });
     } else toCreate.push(row);
@@ -244,5 +324,7 @@ export function planImport(parsed: ParsedFile, data: ImportPreviewData, useBrand
     newBrands: fresh,
     existingBrands: [...existingBrands.values()],
     newWithoutStock: toCreate.filter((r) => r.stock_quantity === null).length,
+    generated: toCreate.filter((r) => r.new_only).length,
+    skipped: parsed.skipped,
   };
 }

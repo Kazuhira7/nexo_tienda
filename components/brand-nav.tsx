@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import ThemeControls from "@/components/theme-controls";
 import HelpButton from "@/components/help/help-button";
+import { OrgBadge } from "@/components/org-badge";
 import { BRAND } from "@/lib/brand";
 
 const NAV_LINKS = [
@@ -29,9 +30,14 @@ const NAV_LINKS = [
 export default function BrandNav({
   brandName,
   userName,
+  storeName,
+  storeLogo,
 }: {
   brandName: string;
   userName: string;
+  /** The collective the brand sells in: its identity leads the header, ventti stays small. */
+  storeName?: string;
+  storeLogo?: string | null;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -55,10 +61,10 @@ export default function BrandNav({
     <header className="sticky top-0 z-50 border-b bg-card shadow-sm">
       <div className="container max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <Link href="/mi-tienda" className="text-xl font-bold font-heading text-primary shrink-0">
-            {BRAND.name}
+          <Link href="/mi-tienda" className="min-w-0">
+            <OrgBadge orgName={storeName || BRAND.displayName} orgLogo={storeLogo} size="sm" />
           </Link>
-          <span className="hidden sm:block text-sm text-muted-foreground truncate">{brandName}</span>
+          <span className="hidden sm:block text-sm text-muted-foreground break-words">{brandName}</span>
         </div>
 
         {/* Nav desktop */}
@@ -88,7 +94,7 @@ export default function BrandNav({
           <SheetContent side="right" className="w-64 p-0">
             <div className="flex flex-col h-full">
               <div className="px-4 py-4 border-b">
-                <p className="text-xl font-bold font-heading text-primary">{BRAND.name}</p>
+                <OrgBadge orgName={storeName || BRAND.displayName} orgLogo={storeLogo} size="sm" />
                 <p className="text-sm font-medium mt-0.5">{brandName}</p>
                 <p className="text-xs text-muted-foreground truncate">{userName}</p>
               </div>

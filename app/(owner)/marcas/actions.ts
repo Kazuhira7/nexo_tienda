@@ -15,6 +15,8 @@ const BrandSchema = z.object({
   commission_rate: z.coerce.number().min(0).max(100),
   // Day of the month the brand's monthly fee is charged (1 or 15); defaults to 1
   fee_day:         z.coerce.number().pipe(z.union([z.literal(1), z.literal(15)])).catch(1),
+  // How the brand pays its monthly fee: discounted from its sales, or deposited/transferred apart
+  fee_mode:        z.enum(["discount", "separate"]).catch("discount"),
 });
 
 export async function createBrand(formData: FormData) {
