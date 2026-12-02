@@ -2,15 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
-import { getOrgContext } from "@/lib/org-context";
 import { friendlyDbError } from "@/lib/db-errors";
+import { chunks, fetchAll, ownerContext, type Supabase } from "@/lib/owner-import";
 import {
   brandKey, cleanBrandName, IMPORT_BATCH_SIZE, MAX_PRICE, MAX_STOCK,
   type ImportPreviewData, type ImportResult, type ImportRow,
 } from "@/lib/inventory-import";
-
-type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 const LOOKUP_CHUNK = 150;   // codes per "in (...)" query: keeps the request URL short
 const INSERT_CHUNK = 100;
@@ -27,28 +24,14 @@ const RowSchema = z.object({
   cost:           Money,
   stock_quantity: z.number().int().min(0).max(MAX_STOCK).nullable(),
   description:    z.string().max(2000).nullable(),
+  new_only:       z.boolean().optional(),
 });
 
 const PreviewSchema = z.object({
-  codes:      z.array(z.string().max(80)).max(20_000),
+  codes:    z.array(z.string().max(80)).max(20_000),
+  // Generated-code prefixes ("GE", "PRD"): letters and digits only, so they are safe inside LIKE
+  prefixes: z.array(z.string().regex(/^[A-Z0-9]{1,6}$/)).max(500),
 });
-
-async function ownerContext(supabase: Supabase): Promise<{ error: string } | { orgId: string; useBrands: boolean }> {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Tu sesión se cerró. Vuelve a entrar e inténtalo de nuevo." };
-  const { data: me } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-  if (me?.role !== "owner") return { error: "Solo la dueña del negocio puede importar inventario." };
-  const { orgId, modules } = await getOrgContext();
-  if (!orgId) return { error: "Tu sesión se cerró. Vuelve a entrar e inténtalo de nuevo." };
-  if (!modules.includes("inventory")) return { error: "Tu negocio no tiene inventario activado." };
-  return { orgId, useBrands: modules.includes("brands") };
-}
-
-function chunks<T>(list: T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
-  return out;
-}
 
 /** code → product id, for the codes of the file that already exist in this business. */
 async function existingProducts(
@@ -64,33 +47,46 @@ async function existingProducts(
   return { found };
 }
 
-/** Read-only: what the file will create and update. Nothing is written. */
-export async function previewImport(input: { codes: string[] }): Promise<ImportPreviewData | { error: string }> {
+/** Read-only: what the file will create and update, and the codes taken by each generated-code prefix. */
+export async function previewImport(input: { codes: string[]; prefixes: string[] }): Promise<ImportPreviewData | { error: string }> {
   const parsed = PreviewSchema.safeParse(input);
   if (!parsed.success) return { error: "El archivo es demasiado grande. Divídelo en partes de hasta 20,000 productos." };
 
-  const supabase = await createClient();
-  const ctx = await ownerContext(supabase);
+  const ctx = await ownerContext("inventory");
   if ("error" in ctx) return { error: ctx.error };
+  const { supabase, orgId } = ctx;
+  const useBrands = ctx.modules.includes("brands");
 
-  const products = await existingProducts(supabase, ctx.orgId, parsed.data.codes);
+  const products = await existingProducts(supabase, orgId, parsed.data.codes);
   if ("error" in products) return { error: products.error };
 
+  const prefixCodes: string[] = [];
+  for (const prefix of parsed.data.prefixes) {
+    const taken = await fetchAll<{ code: string }>(
+      (from, to) => supabase.from("products").select("code")
+        .eq("organization_id", orgId).like("code", `${prefix}-%`).order("code").range(from, to),
+      "importar: buscar códigos generados",
+    );
+    if ("error" in taken) return { error: taken.error };
+    prefixCodes.push(...taken.rows.map((r) => r.code));
+  }
+
   let brands: { name: string; active: boolean }[] = [];
-  if (ctx.useBrands) {
+  if (useBrands) {
     const { data, error } = await supabase
-      .from("brands").select("name, active").eq("organization_id", ctx.orgId).order("name");
+      .from("brands").select("name, active").eq("organization_id", orgId).order("name");
     if (error) return { error: friendlyDbError(error, "importar: leer marcas") };
     brands = data ?? [];
   }
 
-  return { existingCodes: [...products.found.keys()], brands };
+  return { existingCodes: [...products.found.keys()], brands, prefixCodes };
 }
 
 /**
  * Imports one batch of rows (the screen sends the file in batches of IMPORT_BATCH_SIZE).
  * Empty values keep what the product already has; `active` is never changed on existing products;
- * brands missing from the business are created only if listed in `confirmedNewBrands`.
+ * brands missing from the business are created only if listed in `confirmedNewBrands`;
+ * rows with a generated code only create products.
  */
 export async function importProducts(rows: ImportRow[], confirmedNewBrands: string[]): Promise<ImportResult> {
   const result: ImportResult = { created: 0, updated: 0, brandsCreated: [], issues: [] };
@@ -99,10 +95,10 @@ export async function importProducts(rows: ImportRow[], confirmedNewBrands: stri
     return { ...result, error: "Hay datos que no se pudieron leer. Vuelve a cargar el archivo e inténtalo de nuevo." };
   }
 
-  const supabase = await createClient();
-  const ctx = await ownerContext(supabase);
+  const ctx = await ownerContext("inventory");
   if ("error" in ctx) return { ...result, error: ctx.error };
-  const { orgId, useBrands } = ctx;
+  const { supabase, orgId } = ctx;
+  const useBrands = ctx.modules.includes("brands");
   const skip = (row: ImportRow, message: string) => result.issues.push({ line: row.line, code: row.code, message });
 
   // 1. Brands: existing ones by name; new ones only if the owner confirmed them
@@ -146,7 +142,12 @@ export async function importProducts(rows: ImportRow[], confirmedNewBrands: stri
   const lookup = await existingProducts(supabase, orgId, valid.map((r) => r.code));
   if ("error" in lookup) return { ...result, error: lookup.error };
   const creates = valid.filter((r) => !lookup.found.has(r.code));
-  const updates = valid.filter((r) => lookup.found.has(r.code));
+  const updates = valid.filter((r) => {
+    if (!lookup.found.has(r.code)) return false;
+    // A generated code that someone took since the preview: never merge into that product
+    if (r.new_only) { skip(r, `El código generado ${r.code} ya lo usa otro producto. Vuelve a cargar el archivo.`); return false; }
+    return true;
+  });
 
   // 3. New products: active, stock 0 when the file doesn't say
   const insertable = creates.filter((row) => {

@@ -49,7 +49,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/clientes",      label: "Clientes",       icon: UsersIcon,           section: "sales",      mobile: "more",    module: "customers" },
   // Productos
   { href: "/inventario",    label: "Inventario",     icon: PackageIcon,         section: "products",   mobile: "primary", module: "inventory" },
-  { href: "/importar",      label: "Importar desde Excel (CSV)", icon: UploadIcon,          section: "products",   mobile: "more",    module: "inventory" },
+  { href: "/importar",      label: "Importar desde Excel", icon: UploadIcon,       section: "products",   mobile: "more",    module: "inventory" },
   { href: "/marcas",        label: "Marcas",         icon: StoreIcon,           section: "products",   mobile: "more",    module: "brands" },
   // Equipo y reportes
   { href: "/reportes",      label: "Reportes",       icon: BarChart3Icon,       section: "team",       mobile: "more",    module: "restaurant" },
