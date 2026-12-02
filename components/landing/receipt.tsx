@@ -59,9 +59,9 @@ export default function Receipt({ header, meta, lines, total, footer, print = "s
 }
 
 /** The hero ticket: a real order from a Nicaraguan restaurant, the first thing a visitor sees. */
-export function HeroTicket({ compact, className }: { compact?: boolean; className?: string }) {
+export function HeroTicket({ compact, print = "load", className }: { compact?: boolean; print?: "load" | "scroll"; className?: string }) {
   return (
-    <Receipt print="load" compact={compact} className={className}
+    <Receipt print={print} compact={compact} className={className}
       header="Restaurante El Güegüense" meta="Mesa 4 · Orden #128 · 12:42"
       lines={[
         { label: "2 Churrasco", value: "C$760.00" },

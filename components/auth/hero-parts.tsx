@@ -8,9 +8,9 @@ type Style = React.CSSProperties & Record<`--${string}`, string | number>;
 export function Wordmark({ className }: { className?: string }) {
   return (
     <div className={`flex items-center gap-2.5 nx-fade ${className ?? ""}`} style={{ "--d": "0s" } as Style}>
-      <BrandIcon className="size-10 shrink-0 rounded-[11px] ring-2 ring-white/60" />
+      <BrandIcon className="size-10 shrink-0 rounded-[11px] ring-2 ring-white" />
       <span className="font-display text-[1.85rem] font-extrabold tracking-[-0.04em] leading-none">{BRAND.name}</span>
-      <span className="hidden min-[400px]:inline self-end mb-0.5 text-xs font-medium text-white">by {BRAND.company}</span>
+      <span className="hidden min-[400px]:inline self-end mb-0.5 text-xs font-medium">by {BRAND.company}</span>
     </div>
   );
 }

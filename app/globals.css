@@ -255,7 +255,8 @@
           mask: radial-gradient(circle at 50% 0, transparent calc(var(--tooth) - 0.5px), #000 var(--tooth)) 0 0 / calc(var(--tooth) * 2) calc(51%) repeat-x,
                 radial-gradient(circle at 50% 100%, transparent calc(var(--tooth) - 0.5px), #000 var(--tooth)) 0 100% / calc(var(--tooth) * 2) calc(51%) repeat-x;
 }
-@keyframes receipt-print { from { clip-path: inset(0 0 100% 0); translate: 0 -28px; } to { clip-path: inset(0 0 0 0); translate: 0 0; } }
+/* Reveal only (no translate): the paper never shows above the printer slot */
+@keyframes receipt-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .receipt-print { animation: receipt-print linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
@@ -265,6 +266,12 @@
 @keyframes receipt-print-load { from { clip-path: inset(0 0 100% 0); translate: 0 -40px; } to { clip-path: inset(0 0 0 0); translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
   .receipt-print-now { animation: receipt-print-load 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.5s both; }
+}
+
+/* Sun rings on the landing network: breathe out from the center (owner's call, Dec 2026) */
+@keyframes sun-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: 0.55; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sun-ring { transform-box: fill-box; transform-origin: center; animation: sun-pulse 3.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
 }
 
 /* Notebook page (the problem): ruled lines and a red margin */
