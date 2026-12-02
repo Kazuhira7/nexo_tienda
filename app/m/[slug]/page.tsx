@@ -1,34 +1,58 @@
 import type { Metadata } from "next";
 import { cache } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AtSignIcon, MapPinIcon, PhoneIcon, UtensilsCrossedIcon } from "lucide-react";
+import { UtensilsCrossedIcon } from "lucide-react";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { formatMoney } from "@/lib/money";
-import { DEFAULT_BUSINESS_COLOR, initials, readableOnWhite, shade } from "@/lib/color";
-import { BrandIcon } from "@/components/brand-logo";
-import { BRAND } from "@/lib/brand";
-import type { PublicMenu } from "@/types/database";
+import { DEFAULT_BUSINESS_COLOR, readableOnWhite } from "@/lib/color";
+import { PublicHero } from "@/components/catalogo/public-hero";
+import { PublicFooter } from "@/components/catalogo/public-footer";
+import { PublicError } from "@/components/catalogo/public-error";
+import { CatalogPage } from "@/components/catalogo/catalog-page";
+import type { PublicCatalog, PublicMenu } from "@/types/database";
 
-// Published menu (carta digital): what a guest sees after scanning the QR on the table or the ticket.
-// Read-only and public; the RPC returns nothing unless the business published it and its account is open.
+// Public page of a business, shared by link and QR. Read-only; each RPC returns nothing unless
+// the business published it (organizations.menu_public) and its account is open.
+//   restaurante       → carta digital (public_menu)
+//   retail, colectivo → catálogo de artículos (public_catalog, 028)
+// public_menu does not look at the vertical, so a published store also gets an (empty) menu:
+// the catalog wins whenever it exists. Both run in parallel to keep the restaurant path fast.
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// PostgREST "function not found": public_catalog is not in the database yet (028 pending), not an outage.
+const RPC_MISSING = "PGRST202";
 
-const getMenu = cache(async (slug: string, table: string | null): Promise<PublicMenu | null> => {
+type Loaded<T> = { data: T | null; failed: boolean };
+
+const getMenu = cache(async (slug: string, table: string | null): Promise<Loaded<PublicMenu>> => {
   const { data, error } = await createAnonClient().rpc("public_menu", {
     p_slug: slug, p_table: table && UUID.test(table) ? table : null,
   });
   if (error) console.error("public_menu", error.message);
-  return (data as PublicMenu | null) ?? null;
+  return { data: (data as PublicMenu | null) ?? null, failed: !!error };
 });
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ mesa?: string }> };
+const getCatalog = cache(async (slug: string): Promise<Loaded<PublicCatalog>> => {
+  const { data, error } = await createAnonClient().rpc("public_catalog", { p_slug: slug });
+  if (error && error.code !== RPC_MISSING) console.error("public_catalog", error.message);
+  return { data: (data as PublicCatalog | null) ?? null, failed: !!error && error.code !== RPC_MISSING };
+});
+
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ mesa?: string | string[]; marca?: string | string[] }> };
+
+const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : null);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const menu = await getMenu(slug, null);
-  if (!menu) return { title: "Menú no disponible" };
+  const [{ data: catalog }, { data: menu }] = await Promise.all([getCatalog(slug), getMenu(slug, null)]);
+  if (catalog) {
+    return {
+      title: `Catálogo · ${catalog.name}`,
+      description: catalog.slogan ?? `Mira los artículos de ${catalog.name}: fotos y precios.`,
+      openGraph: { title: `Catálogo de ${catalog.name}`, images: catalog.logo_url ? [catalog.logo_url] : undefined },
+    };
+  }
+  if (!menu) return { title: "Página no disponible" };
   return {
     title: `Menú · ${menu.name}`,
     description: menu.slogan ?? `Mira el menú de ${menu.name}: platillos, fotos y precios.`,
@@ -36,11 +60,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PublicMenuPage({ params, searchParams }: Props) {
-  const [{ slug }, { mesa }] = await Promise.all([params, searchParams]);
-  const menu = await getMenu(slug, mesa ?? null);
-  if (!menu) notFound();
+export default async function PublicBusinessPage({ params, searchParams }: Props) {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
+  const mesa = one(query.mesa), marca = one(query.marca);
+  const [catalog, menu] = await Promise.all([getCatalog(slug), getMenu(slug, mesa)]);
 
+  if (catalog.data) return <CatalogPage catalog={catalog.data} brandParam={marca} />;
+  // A store whose catalog failed to load would otherwise fall through to an empty restaurant menu.
+  if (menu.data && !(catalog.failed && menu.data.categories.length === 0)) return <MenuView menu={menu.data} />;
+  if (menu.failed || catalog.failed) {
+    const qs = new URLSearchParams();
+    if (mesa) qs.set("mesa", mesa);
+    if (marca) qs.set("marca", marca);
+    return <PublicError retryHref={`/m/${encodeURIComponent(slug)}${qs.size ? `?${qs}` : ""}`} />;
+  }
+  notFound();
+}
+
+/** Carta digital del restaurante: what a guest sees after scanning the QR on the table or the ticket. */
+function MenuView({ menu }: { menu: PublicMenu }) {
   const color = menu.brand_color ?? DEFAULT_BUSINESS_COLOR;
   const fmt = (n: number) => formatMoney(Number(n), menu.currency, Number(menu.exchange_rate));
   const categories = menu.categories.filter((c) => c.items.length > 0);
@@ -49,30 +87,13 @@ export default async function PublicMenuPage({ params, searchParams }: Props) {
   return (
     <div className="min-h-svh bg-[#F7F6F3] text-neutral-900" style={{ "--biz": color } as React.CSSProperties}>
       {/* ── Hero ── */}
-      <header className="relative overflow-hidden text-white"
-        style={{ background: `linear-gradient(150deg, ${shade(color, 0.12)} 0%, ${color} 45%, ${shade(color, -0.45)} 100%)` }}>
-        <div aria-hidden className="absolute -right-16 -top-16 size-56 rounded-full bg-white/10" />
-        <div aria-hidden className="absolute -left-10 bottom-0 size-32 rounded-full bg-white/5" />
-        <div className="relative mx-auto max-w-2xl px-5 pb-8 pt-10">
-          <div className="flex items-center gap-4">
-            <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white shadow-lg shadow-black/20">
-              {menu.logo_url
-                // eslint-disable-next-line @next/next/no-img-element -- business logo on Supabase Storage
-                ? <img src={menu.logo_url} alt={menu.name} className="size-full object-contain p-1.5" />
-                : <span className="font-heading text-2xl font-bold" style={{ color }}>{initials(menu.name)}</span>}
-            </div>
-            <div className="min-w-0">
-              <h1 className="font-heading text-2xl font-bold leading-tight sm:text-3xl">{menu.name}</h1>
-              {menu.slogan && <p className="mt-1 text-[15px] text-white/85">{menu.slogan}</p>}
-            </div>
-          </div>
-          {menu.table && (
-            <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-medium backdrop-blur">
-              <UtensilsCrossedIcon className="size-4" /> Estás en {menu.table}
-            </p>
-          )}
-        </div>
-      </header>
+      <PublicHero name={menu.name} slogan={menu.slogan} logoUrl={menu.logo_url} color={color} className="max-w-2xl">
+        {menu.table && (
+          <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-medium backdrop-blur">
+            <UtensilsCrossedIcon className="size-4" /> Estás en {menu.table}
+          </p>
+        )}
+      </PublicHero>
 
       {/* ── Category tabs ── */}
       {categories.length > 1 && (
@@ -128,25 +149,8 @@ export default async function PublicMenuPage({ params, searchParams }: Props) {
       </main>
 
       {/* ── Contact + footer ── */}
-      <footer className="mx-auto max-w-2xl px-5 pb-10">
-        {(menu.address || menu.phone || menu.social) && (
-          <div className="space-y-2.5 rounded-2xl bg-white p-5 text-sm text-neutral-700">
-            {menu.address && <p className="flex gap-2.5"><MapPinIcon className="mt-0.5 size-4 shrink-0" style={{ color }} />{menu.address}</p>}
-            {menu.phone && (
-              <a href={`tel:${menu.phone.replace(/[^\d+]/g, "")}`} className="flex gap-2.5 hover:underline">
-                <PhoneIcon className="mt-0.5 size-4 shrink-0" style={{ color }} />{menu.phone}
-              </a>
-            )}
-            {menu.social && <p className="flex gap-2.5"><AtSignIcon className="mt-0.5 size-4 shrink-0" style={{ color }} />{menu.social}</p>}
-          </div>
-        )}
-        <p className="mt-6 text-center text-xs text-neutral-600">
-          Precios en {menu.currency === "USD" ? "dólares" : "córdobas"}.{" "}
-        </p>
-        <Link href="/" className="mx-auto mt-3 flex w-fit items-center gap-1.5 text-xs text-neutral-600 hover:text-neutral-900">
-          Carta digital hecha con <BrandIcon className="size-4 rounded" /> <span className="font-heading font-bold">{BRAND.name}</span>
-        </Link>
-      </footer>
+      <PublicFooter address={menu.address} phone={menu.phone} social={menu.social}
+        currency={menu.currency} color={color} madeWith="Carta digital hecha con" className="max-w-2xl" />
     </div>
   );
 }
