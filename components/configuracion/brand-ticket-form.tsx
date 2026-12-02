@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import ImageUpload from "@/components/image-upload";
 import Ticket, { type TicketItem } from "@/components/restaurante/ticket";
+import SaleTicket, { type SaleTicketItem } from "@/components/ventas/sale-ticket";
 import { ticketInfoFromOrg } from "@/lib/ticket-info";
 import { updateBusinessProfile, type BusinessProfileInput } from "@/app/(owner)/configuracion/negocio-actions";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,14 @@ const COLORS = [
   "#0E7490", "#047857", "#4D7C0F", "#92400E", "#111827",
 ];
 const TIPS = [["", "No"], ["5", "5 %"], ["10", "10 %"], ["15", "15 %"]] as const;
+
+// Store / collective receipt preview
+const PREVIEW_DATE = "2026-12-02T18:30:00Z";
+const SAMPLE_SALE: SaleTicketItem[] = [
+  { name: "Café molido 1 lb", code: "CAF-001", brand: null, quantity: 2, unitPrice: 320, discount: 0, lineTotal: 640 },
+  { name: "Taza de barro", code: "CAF-004", brand: null, quantity: 1, unitPrice: 180, discount: 0, lineTotal: 180 },
+  { name: "Gorra bordada", code: "HIL-003", brand: null, quantity: 1, unitPrice: 300, discount: 0, lineTotal: 300 },
+];
 
 const SAMPLE_ITEMS: TicketItem[] = [
   { id: "1", item_name: "Churrasco", quantity: 2, line_total: 760, modifiers: [{ id: "m1", name: "Término medio", price_delta: 0 }] },
@@ -85,10 +94,10 @@ export default function BrandTicketForm({ orgId, org, hasRestaurant }: {
   const accent = form.brand_color || DEFAULT_BUSINESS_COLOR;
 
   return (
-    <div className={cn("grid gap-6 pb-24 lg:items-start", hasRestaurant && "xl:grid-cols-[minmax(0,1fr)_320px]")}>
+    <div className="grid gap-6 pb-24 lg:items-start xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-6 min-w-0">
         {/* ── Marca ── */}
-        <Section icon={SparklesIcon} title="Tu marca" desc="Aparece arriba en cada pantalla, en tus tickets y en tu carta digital.">
+        <Section icon={SparklesIcon} title="Tu marca" desc={`Aparece arriba en cada pantalla, en tus tickets y en tu ${hasRestaurant ? "carta digital" : "página pública"}.`}>
           <div className="grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)]">
             <div className="space-y-1.5">
               <Label>Logo</Label>
@@ -116,7 +125,7 @@ export default function BrandTicketForm({ orgId, org, hasRestaurant }: {
                     <span className="grid size-full place-items-center text-xs font-bold text-muted-foreground">+</span>
                   </label>
                 </div>
-                <p className="text-xs text-muted-foreground">Se usa en tu carta digital y en las tarjetas QR de las mesas.</p>
+                <p className="text-xs text-muted-foreground">{hasRestaurant ? "Se usa en tu carta digital y en las tarjetas QR de las mesas." : "Se usa en tu página pública y en tus tarjetas QR."}</p>
               </div>
             </div>
           </div>
@@ -138,16 +147,16 @@ export default function BrandTicketForm({ orgId, org, hasRestaurant }: {
           </div>
         </Section>
 
-        {/* ── Ticket ── */}
-        {hasRestaurant && (
-        <Section icon={ReceiptTextIcon} title="Tu ticket" desc="Pre-cuenta y recibo. Todo es opcional; mira la vista previa mientras escribes.">
+        {/* ── Ticket (every business: restaurants print pre-bill and receipt; stores and collectives, the sale receipt) ── */}
+        <Section icon={ReceiptTextIcon} title="Tu ticket"
+          desc={hasRestaurant ? "Pre-cuenta y recibo. Todo es opcional; mira la vista previa mientras escribes." : "Recibo de venta. Todo es opcional; mira la vista previa mientras escribes."}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="ticket_header" label="Encabezado" max={120} placeholder="Ej. ¡Bienvenidos!" value={form.ticket_header} onChange={(v) => set("ticket_header", v)} />
+            <Field id="ticket_header" label="Encabezado" max={120} placeholder="Ej. Bienvenidos" value={form.ticket_header} onChange={(v) => set("ticket_header", v)} />
             <Field id="ticket_phone" label="Teléfono" max={40} placeholder="Ej. 8888-0000" value={form.ticket_phone} onChange={(v) => set("ticket_phone", v)} />
             <Field id="ticket_address" label="Dirección" max={120} placeholder="Ej. Del parque central 2 c. al sur" value={form.ticket_address} onChange={(v) => set("ticket_address", v)} className="sm:col-span-2" />
             <Field id="ticket_tax_id" label="RUC" max={30} placeholder="Si tienes" value={form.ticket_tax_id} onChange={(v) => set("ticket_tax_id", v)} />
-            <Field id="ticket_social" label="Redes sociales" max={60} placeholder="Ej. @mirestaurante" value={form.ticket_social} onChange={(v) => set("ticket_social", v)} />
-            <Field id="ticket_footer" label="Mensaje al pie" max={120} placeholder="Ej. ¡Gracias por su visita!" value={form.ticket_footer} onChange={(v) => set("ticket_footer", v)} className="sm:col-span-2" />
+            <Field id="ticket_social" label="Redes sociales" max={60} placeholder={hasRestaurant ? "Ej. @mirestaurante" : "Ej. @mitienda"} value={form.ticket_social} onChange={(v) => set("ticket_social", v)} />
+            <Field id="ticket_footer" label="Mensaje al pie" max={120} placeholder={hasRestaurant ? "Ej. Gracias por su visita" : "Ej. Gracias por su compra"} value={form.ticket_footer} onChange={(v) => set("ticket_footer", v)} className="sm:col-span-2" />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -167,17 +176,16 @@ export default function BrandTicketForm({ orgId, org, hasRestaurant }: {
           <div className="divide-y rounded-xl border">
             <Toggle label="Imprimir el logo" desc={form.logo_url ? "Sale en blanco y negro en la impresora térmica." : "Primero sube tu logo arriba."}
               checked={form.ticket_show_logo} onChange={(v) => set("ticket_show_logo", v)} />
-            {hasRestaurant && (
-              <Toggle label="Imprimir el QR de la carta" desc={org.menu_public ? "Tus clientes ven el menú desde su celular." : "Primero publica tu carta en Carta digital y QR."}
-                checked={form.ticket_show_qr} onChange={(v) => set("ticket_show_qr", v)} />
-            )}
+            <Toggle label={hasRestaurant ? "Imprimir el QR de la carta" : "Imprimir el QR de tu página"}
+              desc={org.menu_public
+                ? (hasRestaurant ? "Tus clientes ven el menú desde su celular." : "Tus clientes ven tus productos desde su celular.")
+                : `Primero publica tu ${hasRestaurant ? "carta" : "página"} en ${hasRestaurant ? "Carta digital y QR" : "Página pública y QR"}.`}
+              checked={form.ticket_show_qr} onChange={(v) => set("ticket_show_qr", v)} />
           </div>
         </Section>
-        )}
       </div>
 
       {/* ── Live ticket preview ── */}
-      {hasRestaurant && (
       <aside className="space-y-3 lg:sticky lg:top-6">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold">Vista previa del ticket</p>
@@ -187,18 +195,22 @@ export default function BrandTicketForm({ orgId, org, hasRestaurant }: {
           )}
         </div>
         <div className="rounded-2xl bg-muted/60 p-4">
-          <Ticket kind={previewKind} title="Mesa 4" number={128} items={SAMPLE_ITEMS}
-            subtotal={950} discount={0}
-            payments={previewKind === "recibo" ? [{ payment_method: "cash", amount: 950, created_at: "" }] : []}
-            business={ticket} />
+          {hasRestaurant ? (
+            <Ticket kind={previewKind} title="Mesa 4" number={128} items={SAMPLE_ITEMS}
+              subtotal={950} discount={0}
+              payments={previewKind === "recibo" ? [{ payment_method: "cash", amount: 950, created_at: "" }] : []}
+              business={ticket} />
+          ) : (
+            <SaleTicket number={128} createdAt={PREVIEW_DATE} timezone="America/Managua" items={SAMPLE_SALE}
+              subtotal={1120} discount={0} total={1120} paymentMethod="cash" business={ticket} />
+          )}
         </div>
       </aside>
-      )}
 
       {/* ── Save bar ── */}
       <div className="fixed inset-x-0 bottom-16 z-30 border-t bg-card/95 backdrop-blur lg:bottom-0 lg:left-56">
         <div className="mx-auto flex max-w-6xl items-center justify-end gap-3 px-4 py-3 sm:px-6">
-          <p className="hidden text-xs text-muted-foreground sm:block">Los cambios se ven en tickets, encabezados y carta al guardar.</p>
+          <p className="hidden text-xs text-muted-foreground sm:block">Los cambios se ven en tickets, encabezados y {hasRestaurant ? "carta" : "página pública"} al guardar.</p>
           <Button type="button" variant="cta" className="h-10 px-6 font-semibold" disabled={pending} onClick={save}>
             {pending ? "Guardando…" : "Guardar cambios"}
           </Button>
