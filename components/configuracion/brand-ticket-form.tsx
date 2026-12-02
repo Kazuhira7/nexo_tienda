@@ -97,7 +97,7 @@ export default function BrandTicketForm({ orgId, org, hasRestaurant }: {
     <div className="grid gap-6 pb-24 lg:items-start xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-6 min-w-0">
         {/* ── Marca ── */}
-        <Section icon={SparklesIcon} title="Tu marca" desc={`Aparece arriba en cada pantalla, en tus tickets y en tu ${hasRestaurant ? "carta digital" : "página pública"}.`}>
+        <Section icon={SparklesIcon} title="Tu marca" desc={`Tu sistema con tu identidad: arriba en cada pantalla, en tus tickets y en tu ${hasRestaurant ? "carta digital" : "página pública"}.`}>
           <div className="grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)]">
             <div className="space-y-1.5">
               <Label>Logo</Label>
@@ -125,7 +125,9 @@ export default function BrandTicketForm({ orgId, org, hasRestaurant }: {
                     <span className="grid size-full place-items-center text-xs font-bold text-muted-foreground">+</span>
                   </label>
                 </div>
-                <p className="text-xs text-muted-foreground">{hasRestaurant ? "Se usa en tu carta digital y en las tarjetas QR de las mesas." : "Se usa en tu página pública y en tus tarjetas QR."}</p>
+                <p className="text-xs text-muted-foreground">
+                  Tu color y tu logo se usan en toda la app (botones y menú), en {hasRestaurant ? "tu carta digital y las tarjetas QR de las mesas" : "tu página pública y tu QR"}. ventti queda pequeño, abajo de tu nombre.
+                </p>
               </div>
             </div>
           </div>

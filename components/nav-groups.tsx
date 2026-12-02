@@ -32,7 +32,7 @@ const TONES = {
   dark: {
     label: "text-slate-400 hover:text-slate-200",
     item: "text-slate-300 hover:text-white hover:bg-white/[0.05]",
-    active: "bg-white/[0.09] text-white before:absolute before:-left-3 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-brand-highlight",
+    active: "bg-white/[0.09] text-white before:absolute before:-left-3 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-[var(--app-highlight,#FB923C)]",
   },
   light: {
     label: "text-muted-foreground hover:text-foreground",

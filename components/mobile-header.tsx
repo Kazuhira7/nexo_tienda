@@ -41,7 +41,7 @@ export default function MobileHeader({ userName, orgName, orgLogo, modules, role
           </SheetTrigger>
           <SheetContent side="left" className="w-64 p-0">
             <div className="flex flex-col h-full">
-              <div className="px-4 py-4 bg-brand-deep text-white">
+              <div className="px-4 py-4 bg-[var(--app-sidebar,#0B1530)] text-white">
                 <OrgBadge orgName={orgName} orgLogo={orgLogo} tone="dark" />
               </div>
               <nav className="flex-1 px-3 py-4 overflow-y-auto space-y-3">

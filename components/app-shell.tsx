@@ -5,6 +5,7 @@ import OwnerSidebar from "@/components/owner-sidebar";
 import MobileHeader from "@/components/mobile-header";
 import MobileBottomNav from "@/components/mobile-bottom-nav";
 import { OrgProvider } from "@/components/org-provider";
+import { businessTheme } from "@/lib/color";
 import WelcomeTour from "@/components/help/welcome-tour";
 import type { CurrencyCode, ModuleId, UserRole, VerticalType } from "@/types/database";
 
@@ -14,6 +15,8 @@ interface Props {
   orgId:        string | null;
   orgName:      string;
   orgLogo?:     string | null;
+  /** The business's own color: the app takes it (buttons, side menu); null keeps ventti's palette. */
+  brandColor?:  string | null;
   currency:     CurrencyCode;
   exchangeRate: number;
   vertical:     VerticalType;
@@ -24,8 +27,9 @@ interface Props {
 }
 
 export default function AppShell({
-  children, userName, orgId, orgName, orgLogo, currency, exchangeRate, vertical, modules, role, topBar, banner,
+  children, userName, orgId, orgName, orgLogo, brandColor, currency, exchangeRate, vertical, modules, role, topBar, banner,
 }: Props) {
+  const theme = businessTheme(brandColor);
   return (
     <OrgProvider
       orgId={orgId}
@@ -35,6 +39,10 @@ export default function AppShell({
       vertical={vertical}
       modules={modules}
     >
+      {/* The business's color for the whole page (portals included). Values come from businessTheme: validated hex. */}
+      {theme && (
+        <style>{`:root{--primary:${theme.primary};--ring:${theme.primary};--sidebar-primary:${theme.primary};--app-sidebar:${theme.sidebar};--app-highlight:${theme.highlight}}.dark{--primary:${theme.primaryDark};--ring:${theme.primaryDark};--sidebar-primary:${theme.primaryDark}}`}</style>
+      )}
       <div className="min-h-screen bg-background">
         <OwnerSidebar userName={userName} orgName={orgName} orgLogo={orgLogo} modules={modules} role={role} />
         <div className="lg:pl-56">

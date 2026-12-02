@@ -14,7 +14,7 @@ export default async function EstacionLayout({ children }: { children: React.Rea
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, full_name, organization_id, organizations(name, currency, exchange_rate, vertical, enabled_modules, logo_url)")
+    .select("role, full_name, organization_id, organizations(name, currency, exchange_rate, vertical, enabled_modules, logo_url, brand_color)")
     .eq("id", user.id)
     .single();
 
@@ -22,7 +22,7 @@ export default async function EstacionLayout({ children }: { children: React.Rea
   await requireOpenOrg();
   const org = profile.organizations as {
     name: string; currency: CurrencyCode; exchange_rate: number; vertical: VerticalType;
-    enabled_modules: ModuleId[]; logo_url: string | null;
+    enabled_modules: ModuleId[]; logo_url: string | null; brand_color: string | null;
   } | null;
   const modules = org?.enabled_modules ?? [];
   if (!modules.includes("restaurant")) redirect("/");
@@ -33,6 +33,7 @@ export default async function EstacionLayout({ children }: { children: React.Rea
       orgId={profile.organization_id}
       orgName={org?.name ?? "Mi Restaurante"}
       orgLogo={org?.logo_url ?? null}
+      brandColor={org?.brand_color ?? null}
       currency={org?.currency ?? "NIO"}
       exchangeRate={org?.exchange_rate ?? 36.63}
       vertical={org?.vertical ?? "restaurante"}
