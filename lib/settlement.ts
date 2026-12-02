@@ -2,7 +2,9 @@
 // One place for the math so the Liquidaciones screen, the report and both statements agree.
 //
 //   commission = gross × rate / 100   (models "commission" and "both")
-//   fee        = brand's space fee    (models "space_fee" and "both")
+//   fee        = brand's monthly fee  (models "space_fee" and "both"), only in the period where it's due:
+//                monthly settlements → every period; fortnightly → once a month, in the fortnight of the
+//                brand's fee day (day 15 → 1–15; day 1 → 16–end of month). See feeDueInPeriod().
 //   net        = gross − commission − fee   (negative: the brand owes the store)
 //
 // When a settlement is paid:
@@ -43,6 +45,28 @@ export interface SettlementInput {
   model:          SettlementModel;
   commissionRate: number;
   spaceFee:       number;
+  /** false when this period isn't the one where the brand's monthly fee is due (default true). */
+  feeDue?:        boolean;
+}
+
+export type FeeDay = 1 | 15;
+
+/**
+ * Is the brand's monthly fee charged in this settlement period?
+ * A month-long period always carries it. In fortnights it's charged once: brands that pay on the 15th
+ * have it taken from the 1–15 settlement; brands that pay on the 1st, from the 16–end settlement.
+ */
+export function feeDueInPeriod(periodStart: string, periodEnd: string, feeDay: number | null | undefined): boolean {
+  const startDay = Number(periodStart.slice(8, 10));
+  const endDay = Number(periodEnd.slice(8, 10));
+  const fortnight = startDay === 1 && endDay === 15 ? 1 : startDay === 16 ? 2 : 0;
+  if (fortnight === 0) return true;                 // monthly (or any non-fortnight period)
+  return (feeDay === 15 ? 1 : 2) === fortnight;     // default (1 or unknown) → second fortnight
+}
+
+/** "el 1" / "el 15", for labels. */
+export function feeDayLabel(feeDay: number | null | undefined): string {
+  return feeDay === 15 ? "el 15" : "el 1";
 }
 
 export interface SettlementBreakdown {
@@ -56,11 +80,11 @@ export interface SettlementBreakdown {
 
 const nonNegative = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0);
 
-export function computeSettlement({ gross, model, commissionRate, spaceFee }: SettlementInput): SettlementBreakdown {
+export function computeSettlement({ gross, model, commissionRate, spaceFee, feeDue = true }: SettlementInput): SettlementBreakdown {
   const g = round2(nonNegative(gross));
   const rate = chargesCommission(model) ? Math.min(nonNegative(commissionRate), 100) : 0;
   const commission = round2((g * rate) / 100);
-  const fee = chargesSpaceFee(model) ? round2(nonNegative(spaceFee)) : 0;
+  const fee = chargesSpaceFee(model) && feeDue ? round2(nonNegative(spaceFee)) : 0;
   return { gross: g, rate, commission, fee, net: round2(g - commission - fee) };
 }
 

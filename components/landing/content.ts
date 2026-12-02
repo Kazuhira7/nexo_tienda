@@ -20,11 +20,11 @@ export const COLLECTIVE: Feature[] = [
   { title: "Inventario por marca",
     text: "Cada producto con su marca, precio y existencias. Te avisa cuando algo se está agotando." },
   { title: "Liquidaciones sin sacar cuentas",
-    text: "Cada quincena ves cuánto vendió cada marca y su cuota, listo para pagarle." },
+    text: "Cada quincena ves cuánto vendió cada marca y su mensualidad, listo para pagarle." },
   { title: "Un acceso para cada marca",
     text: "Cada marca entra con su usuario y ve sus ventas, su inventario y su estado de cuenta. Solo lo suyo." },
   { title: "Estado de cuenta por marca",
-    text: "Cuotas, pagos y saldos de cada marca en un solo lugar, sin hojas sueltas." },
+    text: "Mensualidades, pagos y saldos de cada marca en un solo lugar, sin hojas sueltas." },
   { title: "Tu inventario desde Excel",
     text: "Si ya tienes tus productos en una hoja de cálculo, se cargan todos de una vez." },
 ];

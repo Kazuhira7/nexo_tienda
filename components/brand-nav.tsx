@@ -15,6 +15,7 @@ import {
   UserIcon,
 } from "lucide-react";
 import ThemeControls from "@/components/theme-controls";
+import HelpButton from "@/components/help/help-button";
 import { BRAND } from "@/lib/brand";
 
 const NAV_LINKS = [
@@ -71,12 +72,15 @@ export default function BrandNav({
         </nav>
 
         <div className="hidden lg:flex items-center gap-3">
+          <HelpButton variant="header" audience="brand" vertical="colectivo" userName={userName} orgName={brandName} />
           <ThemeControls />
           <span className="text-sm text-muted-foreground truncate max-w-[120px]">{userName}</span>
           <Button variant="outline" size="sm" onClick={handleLogout}>Salir</Button>
         </div>
 
         {/* Hamburger móvil */}
+        <div className="flex items-center gap-1 lg:hidden">
+        <HelpButton audience="brand" vertical="colectivo" userName={userName} orgName={brandName} />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger render={<Button variant="ghost" size="icon" className="lg:hidden" />}>
             <MenuIcon className="size-5" />
@@ -113,6 +117,7 @@ export default function BrandNav({
             </div>
           </SheetContent>
         </Sheet>
+        </div>
       </div>
     </header>
   );

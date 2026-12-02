@@ -98,9 +98,9 @@ export default function NewOrgForm() {
             <Select value={model} onValueChange={(v) => setModel(v ?? "space_fee")}>
               <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="space_fee">Cuota por espacio</SelectItem>
+                <SelectItem value="space_fee">Mensualidad</SelectItem>
                 <SelectItem value="commission">Comisión %</SelectItem>
-                <SelectItem value="both">Cuota + Comisión</SelectItem>
+                <SelectItem value="both">Mensualidad + comisión</SelectItem>
                 <SelectItem value="none">Sin cobro</SelectItem>
               </SelectContent>
             </Select>

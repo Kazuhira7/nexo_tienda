@@ -5,6 +5,7 @@ import OwnerSidebar from "@/components/owner-sidebar";
 import MobileHeader from "@/components/mobile-header";
 import MobileBottomNav from "@/components/mobile-bottom-nav";
 import { OrgProvider } from "@/components/org-provider";
+import WelcomeTour from "@/components/help/welcome-tour";
 import type { CurrencyCode, ModuleId, UserRole, VerticalType } from "@/types/database";
 
 interface Props {
@@ -45,6 +46,7 @@ export default function AppShell({
           </main>
         </div>
         <MobileBottomNav modules={modules} role={role} />
+        {role === "owner" && <WelcomeTour auto audience="owner" vertical={vertical === "restaurante" ? "restaurante" : vertical === "retail" ? "retail" : "colectivo"} />}
       </div>
     </OrgProvider>
   );

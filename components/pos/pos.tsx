@@ -2,7 +2,8 @@
 
 import { DishThumb } from "@/components/dish-thumb";
 import { useState, useCallback, useEffect, useRef } from "react";
-import { useMoney } from "@/components/org-provider";
+import { useMoney, useOrg } from "@/components/org-provider";
+import { currencySymbol } from "@/lib/money";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
@@ -76,6 +77,7 @@ const PAYMENT_LABELS: Record<string, string> = {
 export default function POS({ soldBy, customers }: Props) {
   const router = useRouter();
   const money = useMoney();
+  const { currency } = useOrg();
   const [code, setCode] = useState("");
   const [suggestions, setSuggestions] = useState<ProductResult[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -254,7 +256,7 @@ export default function POS({ soldBy, customers }: Props) {
         </div>
 
         <div>
-          <h2 className="text-2xl font-bold font-heading">¡Venta registrada!</h2>
+          <h2 className="text-2xl font-bold font-heading">Venta registrada</h2>
           <p className="text-4xl font-bold text-primary mt-2">
             {money(confirmed.total)}
           </p>
@@ -483,7 +485,7 @@ export default function POS({ soldBy, customers }: Props) {
 
           {/* Descuento global */}
           <div className="flex items-center gap-2">
-            <Label className="text-xs shrink-0">Descuento total (C$)</Label>
+            <Label className="text-xs shrink-0">Descuento total ({currencySymbol(currency)})</Label>
             <Input
               type="number"
               min="0"

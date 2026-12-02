@@ -115,7 +115,7 @@ function Brands({ plan, confirmed, onConfirm }: { plan: ImportPlan; confirmed: b
                 {plan.newBrands.length === 1 ? "Se va a crear 1 marca nueva" : `Se van a crear ${plan.newBrands.length} marcas nuevas`}
               </p>
               <p>
-                Revisa que estén bien escritas: una letra distinta crea otra marca. Se crean sin cuota ni comisión;
+                Revisa que estén bien escritas: una letra distinta crea otra marca. Se crean sin mensualidad ni comisión;
                 configúralas después en Marcas.
               </p>
             </div>
@@ -233,7 +233,7 @@ export function ImportOutcome({ result, total, onReset }: { result: ImportResult
           <span><strong className="tabular-nums">{count.format(result.updated)}</strong> productos actualizados</span>
         </li>
         {result.brandsCreated.length > 0 && (
-          <li className="break-words">Marcas creadas: {result.brandsCreated.join(", ")}. Configura su cuota en Marcas.</li>
+          <li className="break-words">Marcas creadas: {result.brandsCreated.join(", ")}. Configura su mensualidad en Marcas.</li>
         )}
       </ul>
       <IssueList issues={result.issues} title={`${count.format(result.issues.length)} filas no se importaron`} />

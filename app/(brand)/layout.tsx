@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import BrandNav from "@/components/brand-nav";
 import SignOutButton from "@/components/sign-out-button";
+import WelcomeTour from "@/components/help/welcome-tour";
 import { requireOpenOrg } from "@/lib/org-access";
 
 export default async function BrandLayout({
@@ -46,6 +47,7 @@ export default async function BrandLayout({
   return (
     <div className="min-h-screen flex flex-col">
       <BrandNav brandName={brandName} userName={profile.full_name ?? user.email ?? ""} />
+      <WelcomeTour auto audience="brand" vertical="colectivo" />
       <main className="flex-1 container max-w-5xl mx-auto px-4 py-6">
         {children}
       </main>

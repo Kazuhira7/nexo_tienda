@@ -88,7 +88,7 @@ export default function MarkPaidButton({ settlementId, brandName, periodLabel, p
             </div>
             {fee > 0 && (
               <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">Cuota descontada</dt>
+                <dt className="text-muted-foreground">Mensualidad descontada</dt>
                 <dd className="font-medium">−{fmt(pay.feeDiscounted)}</dd>
               </div>
             )}
@@ -96,7 +96,7 @@ export default function MarkPaidButton({ settlementId, brandName, periodLabel, p
 
           {pay.brandOwes > 0 && (
             <p className="text-sm text-amber-700 dark:text-amber-400">
-              La cuota ({fmt(fee)}) es mayor que lo que le toca. Solo se descuentan {fmt(pay.feeDiscounted)} y
+              La mensualidad ({fmt(fee)}) es mayor que lo que le toca. Solo se descuentan {fmt(pay.feeDiscounted)} y
               la marca te queda debiendo {fmt(pay.brandOwes)}. Cuando te lo pague, regístralo en su estado de cuenta.
             </p>
           )}
@@ -124,7 +124,7 @@ export default function MarkPaidButton({ settlementId, brandName, periodLabel, p
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              No hay dinero que entregar en este periodo. Se cierra la liquidación y la cuota queda pendiente.
+              No hay dinero que entregar en este periodo. Se cierra la liquidación y la mensualidad queda pendiente.
             </p>
           )}
 

@@ -52,7 +52,7 @@ export default async function MarcasPage() {
                   <TableHead>Marca</TableHead>
                   <TableHead>Contacto</TableHead>
                   <TableHead>Teléfono</TableHead>
-                  <TableHead className="text-right">Cuota espacio</TableHead>
+                  <TableHead className="text-right">Mensualidad</TableHead>
                   <TableHead className="text-center">Activa</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
@@ -103,7 +103,7 @@ export default async function MarcasPage() {
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                   {brand.contact_name && <span>{brand.contact_name}</span>}
                   {brand.phone && <span>{brand.phone}</span>}
-                  {brand.space_fee > 0 && <span className="font-medium text-foreground">{fmt(brand.space_fee)}/período</span>}
+                  {brand.space_fee > 0 && <span className="font-medium text-foreground">{fmt(brand.space_fee)}/mes</span>}
                 </div>
                 <Link href={`/marcas/${brand.id}`} className="block">
                   <Button variant="outline" size="sm" className="w-full text-primary">Estado de cuenta</Button>

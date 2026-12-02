@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import UserMenu from "@/components/user-menu";
+import HelpButton from "@/components/help/help-button";
 import { MenuIcon, ShoppingCartIcon } from "lucide-react";
 import { visibleNavItems } from "@/components/nav-items";
 import NavGroups from "@/components/nav-groups";
@@ -32,6 +33,7 @@ export default function MobileHeader({ userName, orgName, orgLogo, modules, role
       </Link>
 
       <div className="flex items-center gap-2">
+        <HelpButton audience={role === "owner" ? "owner" : role === "brand" ? "brand" : "staff"} userName={userName} />
         <UserMenu userName={userName} orgName={orgName} showPersonal={role === "owner"} compact />
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger render={<Button variant="ghost" size="icon" />}>

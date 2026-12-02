@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgId } from "@/lib/supabase/get-org";
 import { z } from "zod";
+import { friendlyDbError } from "@/lib/db-errors";
 
 const BrandSchema = z.object({
   name:            z.string().min(1, "El nombre es requerido"),
@@ -12,6 +13,8 @@ const BrandSchema = z.object({
   email:           z.string().email("Correo inválido").optional().or(z.literal("")),
   space_fee:       z.coerce.number().min(0),
   commission_rate: z.coerce.number().min(0).max(100),
+  // Day of the month the brand's monthly fee is charged (1 or 15); defaults to 1
+  fee_day:         z.coerce.number().pipe(z.union([z.literal(1), z.literal(15)])).catch(1),
 });
 
 export async function createBrand(formData: FormData) {
@@ -29,7 +32,7 @@ export async function createBrand(formData: FormData) {
     phone:        parsed.data.phone || null,
   });
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyDbError(error) };
   revalidatePath("/marcas");
   return { success: true };
 }
@@ -49,7 +52,7 @@ export async function updateBrand(id: string, formData: FormData) {
     })
     .eq("id", id);
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyDbError(error) };
   revalidatePath("/marcas");
   return { success: true };
 }
@@ -57,7 +60,7 @@ export async function updateBrand(id: string, formData: FormData) {
 export async function toggleBrandActive(id: string, active: boolean) {
   const supabase = await createClient();
   const { error } = await supabase.from("brands").update({ active }).eq("id", id);
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyDbError(error) };
   revalidatePath("/marcas");
   return { success: true };
 }

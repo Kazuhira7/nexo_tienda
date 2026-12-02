@@ -265,6 +265,7 @@ export type Database = {
           email:           string | null;
           space_fee:       number;
           commission_rate: number;
+          fee_day:         1 | 15;
           active:          boolean;
           created_at:      string;
         };
@@ -277,6 +278,7 @@ export type Database = {
           email?:           string | null;
           space_fee?:       number;
           commission_rate?: number;
+          fee_day?:         1 | 15;
           active?:          boolean;
           created_at?:      string;
         };
@@ -289,6 +291,7 @@ export type Database = {
           email?:           string | null;
           space_fee?:       number;
           commission_rate?: number;
+          fee_day?:         1 | 15;
           active?:          boolean;
           created_at?:      string;
         };

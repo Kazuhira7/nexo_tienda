@@ -13,7 +13,7 @@ import { requireModule } from "@/lib/require-module";
 import { getOrgContext } from "@/lib/org-context";
 import { getSettlementSettings, salesByBrand } from "@/lib/settlement-server";
 import {
-  chargesCommission, chargesSpaceFee, computeSettlement, settlementPayments, sumMoney, type SettlementBreakdown,
+  chargesCommission, chargesSpaceFee, computeSettlement, feeDayLabel, feeDueInPeriod, settlementPayments, sumMoney, type SettlementBreakdown,
 } from "@/lib/settlement";
 import { dayLabel, localDateString, localPeriodRange, periodLabel, resolvePeriod, shiftDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -42,7 +42,7 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
 
   const supabase = await createClient();
   const [brandsRes, settlementsRes, sales] = await Promise.all([
-    supabase.from("brands").select("id, name, space_fee, commission_rate, active").order("name"),
+    supabase.from("brands").select("id, name, space_fee, commission_rate, fee_day, active").order("name"),
     supabase
       .from("settlements")
       .select("*")
@@ -63,6 +63,7 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
         model,
         commissionRate: Number(brand.commission_rate),
         spaceFee:       Number(brand.space_fee),
+        feeDue:         feeDueInPeriod(period.start, period.end, brand.fee_day),
       });
       const s = settlementByBrand.get(brand.id);
       const saved: SettlementBreakdown | null = s
@@ -74,7 +75,9 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
             net:        Number(s.net_payout),
           }
         : null;
-      return { brand, live, settlement: s, saved, shown: saved ?? live };
+      // Monthly fee that falls in the other fortnight: say so instead of silently showing no fee
+      const feeElsewhere = chargesSpaceFee(model) && Number(brand.space_fee) > 0 && !feeDueInPeriod(period.start, period.end, brand.fee_day);
+      return { brand, live, settlement: s, saved, shown: saved ?? live, feeElsewhere };
     });
 
   const totalVendido = sumMoney(rows.map((r) => r.live.gross));
@@ -126,7 +129,7 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
         </Card>
       ) : (
         <div className="space-y-3">
-          {rows.map(({ brand, live, settlement, saved, shown }) => {
+          {rows.map(({ brand, live, settlement, saved, shown, feeElsewhere }) => {
             const isPaid = settlement?.status === "paid";
             const isPending = settlement?.status === "pending";
             const changed = isPending && saved && !sameAmounts(saved, live);
@@ -150,10 +153,15 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
                   </div>
 
                   <Breakdown b={shown} money={money} showCommission={showCommission} showFee={showFee} />
+                  {feeElsewhere && !saved?.fee && (
+                    <p className="text-sm text-muted-foreground">
+                      Su mensualidad se cobra {feeDayLabel(brand.fee_day)}: no se descuenta en esta quincena.
+                    </p>
+                  )}
 
                   {shown.net < 0 && (
                     <p className="text-sm text-amber-700 dark:text-amber-400">
-                      Su cuota es mayor que lo que le toca por sus ventas: la marca te debe la diferencia.
+                      Su mensualidad es mayor que lo que le toca por sus ventas: la marca te debe la diferencia.
                     </p>
                   )}
                   {changed && (
@@ -173,7 +181,7 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
                     </p>
                   )}
                   {!settlement && !period.open && nothingToSettle && (
-                    <p className="text-sm text-muted-foreground">Sin ventas ni cuota en este periodo.</p>
+                    <p className="text-sm text-muted-foreground">Sin ventas ni mensualidad en este periodo.</p>
                   )}
 
                   <div className="flex flex-wrap gap-2">

@@ -15,8 +15,8 @@ import type { BrandPaymentType, PaymentMethod } from "@/types/database";
 
 const TYPES: { value: BrandPaymentType; label: string; hint: string }[] = [
   { value: "payout",      label: "Pago a la marca",  hint: "Le pagas a la marca lo vendido" },
-  { value: "fee_charge",  label: "Cargar cuota",     hint: "Solo cuotas extra: al liquidar ya se carga la del periodo" },
-  { value: "fee_payment", label: "Cuota recibida",   hint: "La marca te pagó su cuota" },
+  { value: "fee_charge",  label: "Cargar mensualidad",     hint: "Solo si no usas Liquidaciones: al liquidar ya se descuenta la mensualidad" },
+  { value: "fee_payment", label: "Mensualidad recibida",   hint: "La marca te pagó su mensualidad" },
 ];
 
 const METHODS: { value: PaymentMethod; label: string }[] = [
@@ -47,7 +47,7 @@ export default function PaymentDialog({ brandId, spaceFee, trigger, today }: Pro
 
   function chooseType(t: BrandPaymentType) {
     setType(t);
-    // Prellenar el monto con la cuota de la marca al cargar cuota
+    // Prellenar el monto con la mensualidad de la marca al cargar mensualidad
     if (t === "fee_charge" && spaceFee > 0 && amount === "") {
       setAmount(String(spaceFee));
     }

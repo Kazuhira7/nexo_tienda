@@ -68,9 +68,9 @@ export default function EditOrgForm({ org }: { org: Org }) {
         <Select value={model} onValueChange={(v) => setModel(v as "commission" | "space_fee" | "both" | "none")}>
           <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="space_fee">Cuota por espacio</SelectItem>
+            <SelectItem value="space_fee">Mensualidad</SelectItem>
             <SelectItem value="commission">Comisión %</SelectItem>
-            <SelectItem value="both">Cuota + Comisión</SelectItem>
+            <SelectItem value="both">Mensualidad + comisión</SelectItem>
             <SelectItem value="none">Sin cobro</SelectItem>
           </SelectContent>
         </Select>

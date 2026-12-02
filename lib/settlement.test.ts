@@ -150,3 +150,23 @@ test("periodo de la pantalla: un rango a medias se ajusta a la quincena", () => 
   const future = D.resolvePeriod("quincenal", "America/Managua", "2027-01-01", "2027-01-15", "current", now);
   assert.equal(future.start, "2026-12-01");
 });
+
+test("mensualidad una vez al mes: día 15 → quincena 1–15; día 1 → quincena 16–fin", () => {
+  assert.equal(S.feeDueInPeriod("2026-12-01", "2026-12-15", 15), true);
+  assert.equal(S.feeDueInPeriod("2026-12-16", "2026-12-31", 15), false);
+  assert.equal(S.feeDueInPeriod("2026-12-01", "2026-12-15", 1), false);
+  assert.equal(S.feeDueInPeriod("2026-12-16", "2026-12-31", 1), true);
+  assert.equal(S.feeDueInPeriod("2027-02-16", "2027-02-28", 1), true);
+  // sin día guardado se cobra en la segunda quincena (valor por omisión de la columna: 1)
+  assert.equal(S.feeDueInPeriod("2026-12-16", "2026-12-31", null), true);
+  // liquidación mensual: siempre
+  assert.equal(S.feeDueInPeriod("2026-12-01", "2026-12-31", 15), true);
+  assert.equal(S.feeDueInPeriod("2026-12-01", "2026-12-31", 1), true);
+});
+
+test("cuota que no toca en esta quincena: neto = ventas − comisión", () => {
+  const b = S.computeSettlement({ gross: 5000, model: "both", commissionRate: 10, spaceFee: 1500, feeDue: false });
+  assert.deepEqual([b.commission, b.fee, b.net], [500, 0, 4500]);
+  const c = S.computeSettlement({ gross: 5000, model: "space_fee", commissionRate: 0, spaceFee: 1500, feeDue: true });
+  assert.deepEqual([c.fee, c.net], [1500, 3500]);
+});

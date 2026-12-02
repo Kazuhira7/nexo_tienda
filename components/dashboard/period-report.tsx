@@ -97,7 +97,7 @@ export default async function PeriodReport({ fmt, showBrands = true }: Props) {
                     <p className="font-medium text-sm">{brand.name}</p>
                     {brand.space_fee > 0 && (
                       <p className="text-xs text-muted-foreground">
-                        Cuota: {fmt(brand.space_fee)}
+                        Mensualidad: {fmt(brand.space_fee)}
                       </p>
                     )}
                   </div>
@@ -143,7 +143,7 @@ export default async function PeriodReport({ fmt, showBrands = true }: Props) {
         <Card className="border-amber-200 dark:border-amber-900">
           <CardHeader className="pb-3">
             <CardTitle className="text-base text-amber-700 dark:text-amber-400 flex items-center gap-2">
-              <span>⚠</span> Sin ventas este periodo — {periodoLabel}
+              Sin ventas en el periodo {periodoLabel}
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
