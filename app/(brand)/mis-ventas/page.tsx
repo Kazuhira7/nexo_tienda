@@ -1,8 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
+import PeriodoSelector from "@/components/liquidaciones/periodo-selector";
 import { getMoney } from "@/lib/get-currency";
-import { getOrgContext } from "@/lib/org-context";
-import { currentFortnight, localPeriodRange, periodLabel } from "@/lib/dates";
+import { brandPortalSales, getSettlementSettings } from "@/lib/settlement-server";
+import { rateLabel, sumMoney } from "@/lib/settlement";
+import { dayLabel, localPeriodRange, resolvePeriod } from "@/lib/dates";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -11,7 +13,11 @@ const PAYMENT_LABELS: Record<string, string> = {
   cash: "Efectivo", pos: "POS", transfer: "Transferencia", mixed: "Mixto",
 };
 
-export default async function MisVentasPage() {
+interface Props {
+  searchParams: Promise<{ from?: string; to?: string }>;
+}
+
+export default async function MisVentasPage({ searchParams }: Props) {
   const fmt = await getMoney();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -24,28 +30,52 @@ export default async function MisVentasPage() {
 
   const brandId = profile?.brand_id;
   if (!brandId) return <p className="text-muted-foreground">Tu usuario no tiene una marca asignada. Pídele a la dueña que la revise.</p>;
-  const { timezone } = await getOrgContext();
-  const period = currentFortnight(timezone);
+
+  const { from, to } = await searchParams;
+  const settings = await getSettlementSettings();
+  const { timezone } = settings;
+  const period = resolvePeriod(settings.period, timezone, from, to, "current");
   const range = localPeriodRange(period.start, period.end, timezone);
 
   // This period's non-cancelled sales of the brand (brands can't read sales directly)
-  const { data: items } = await supabase.rpc("brand_sales", { p_from: range.start, p_to: range.end });
-  const rows = items ?? [];
+  const [sales, { data: settlement }] = await Promise.all([
+    brandPortalSales(supabase, range),
+    supabase
+      .from("settlements")
+      .select("status, gross_sales, commission_rate, commission_amount, space_fee_amount, net_payout")
+      .eq("brand_id", brandId)
+      .eq("period_start", period.start)
+      .eq("period_end", period.end)
+      .maybeSingle(),
+  ]);
+  const rows = sales.rows;
 
-  const totalPeriodo = rows.reduce((s, i) => s + Number(i.line_total), 0);
-  const totalDesc    = rows.reduce((s, i) => s + Number(i.discount), 0);
+  const totalPeriodo = sumMoney(rows.map((i) => i.line_total));
+  const totalDesc    = sumMoney(rows.map((i) => i.discount));
   const totalCant    = rows.reduce((s, i) => s + i.quantity, 0);
-
-  const periodoLabel = periodLabel(period.start, period.end);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold" >
-          Mis ventas
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">Periodo: {periodoLabel}</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Mis ventas</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            {period.open ? `Periodo en curso: cierra el ${dayLabel(period.end)}.` : "Periodo cerrado."}
+          </p>
+        </div>
+        <PeriodoSelector
+          value={{ start: period.start, end: period.end }}
+          options={period.options}
+          prev={period.prev}
+          next={period.next}
+        />
       </div>
+
+      {sales.failed && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          No pudimos cargar todas tus ventas. Recarga la página.
+        </p>
+      )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         {[
@@ -55,10 +85,27 @@ export default async function MisVentasPage() {
         ].map(({ label, value }) => (
           <div key={label} className="rounded-lg border bg-card p-4">
             <p className="text-sm text-muted-foreground">{label}</p>
-            <p className="text-2xl font-bold mt-1">{value}</p>
+            <p className="text-2xl font-bold mt-1 tabular-nums break-words">{value}</p>
           </div>
         ))}
       </div>
+
+      {settlement && (
+        <div className="rounded-lg border bg-card px-4 py-3 text-sm">
+          <p className="font-medium">
+            Liquidación de este periodo · {settlement.status === "paid" ? "pagada" : "por pagarte"}
+          </p>
+          <p className="mt-0.5 text-muted-foreground tabular-nums">
+            Ventas {fmt(settlement.gross_sales)}
+            {Number(settlement.commission_amount) > 0 &&
+              ` · comisión ${fmt(settlement.commission_amount)} (${rateLabel(Number(settlement.commission_rate))})`}
+            {Number(settlement.space_fee_amount) > 0 && ` · cuota ${fmt(settlement.space_fee_amount)}`}
+            {Number(settlement.net_payout) < 0
+              ? ` · le debes a la tienda ${fmt(-settlement.net_payout)}`
+              : ` · neto ${fmt(settlement.net_payout)}`}
+          </p>
+        </div>
+      )}
 
       <div className="rounded-lg border bg-card">
         <Table>
@@ -76,8 +123,10 @@ export default async function MisVentasPage() {
           <TableBody>
             {rows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7} className="text-center text-muted-foreground py-10">
-                  Sin ventas en este periodo.
+                <TableCell colSpan={7} className="text-center text-muted-foreground py-10 whitespace-normal">
+                  {period.open
+                    ? "Aún no hay ventas en este periodo. Cada venta de tus productos aparece aquí."
+                    : "No hubo ventas en este periodo."}
                 </TableCell>
               </TableRow>
             )}

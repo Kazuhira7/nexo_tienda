@@ -71,13 +71,127 @@ export function localPeriodRange(from: string, to: string, timeZone?: string | n
 
 /** Current half-month (1–15 or 16–end) in `timeZone`, as YYYY-MM-DD bounds. */
 export function currentFortnight(timeZone?: string | null): { start: string; end: string } {
-  const today = localDateString(timeZone);
-  const [y, m, d] = today.split("-").map(Number);
+  return periodContaining(localDateString(timeZone), "quincenal");
+}
+
+// ── Settlement periods ─────────────────────────────────────────────────────
+// How often brands are settled (organizations.settlement_period):
+// "quincenal" = 1–15 and 16–end of month; "mensual" = 1–end of month.
+export type PeriodKind = "quincenal" | "mensual";
+export interface Period { start: string; end: string }
+
+/** The `kind` period (YYYY-MM-DD bounds) that contains the calendar day `day`. */
+export function periodContaining(day: string, kind: PeriodKind): Period {
+  const [y, m, d] = day.split("-").map(Number);
   const pad = (n: number) => String(n).padStart(2, "0");
+  const month = `${y}-${pad(m)}`;
   const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  if (kind === "mensual") return { start: `${month}-01`, end: `${month}-${pad(lastDay)}` };
   return d <= 15
-    ? { start: `${y}-${pad(m)}-01`, end: `${y}-${pad(m)}-15` }
-    : { start: `${y}-${pad(m)}-16`, end: `${y}-${pad(m)}-${pad(lastDay)}` };
+    ? { start: `${month}-01`, end: `${month}-15` }
+    : { start: `${month}-16`, end: `${month}-${pad(lastDay)}` };
+}
+
+/** The period in progress today, in `timeZone`. */
+export function currentPeriod(kind: PeriodKind, timeZone?: string | null, now: Date = new Date()): Period {
+  return periodContaining(localDateString(timeZone, now), kind);
+}
+
+/** The period right before `period`. */
+export function previousPeriod(period: Period, kind: PeriodKind): Period {
+  return periodContaining(shiftDay(period.start, -1), kind);
+}
+
+/** The period right after `period`. */
+export function nextPeriod(period: Period, kind: PeriodKind): Period {
+  return periodContaining(shiftDay(period.end, 1), kind);
+}
+
+/** True once the last day of the period is over in `timeZone`, so it can be settled. */
+export function hasPeriodEnded(periodEnd: string, timeZone?: string | null, now: Date = new Date()): boolean {
+  return localDateString(timeZone, now) > periodEnd;
+}
+
+/** Which kind of period `start`..`end` is (a whole fortnight or calendar month), or null. */
+export function periodKindOf(start: string, end: string): PeriodKind | null {
+  if (!isDayString(start) || !isDayString(end)) return null;
+  for (const kind of ["quincenal", "mensual"] as const) {
+    const p = periodContaining(start, kind);
+    if (p.start === start && p.end === end) return kind;
+  }
+  return null;
+}
+
+/** The last `count` periods, newest first, starting with the one in progress (`open`). */
+export function recentPeriods(
+  kind: PeriodKind, timeZone?: string | null, count = 8, now: Date = new Date(),
+): (Period & { open: boolean })[] {
+  const list: (Period & { open: boolean })[] = [];
+  let p = currentPeriod(kind, timeZone, now);
+  while (list.length < count) {
+    list.push({ ...p, open: !hasPeriodEnded(p.end, timeZone, now) });
+    p = previousPeriod(p, kind);
+  }
+  return list;
+}
+
+export interface ResolvedPeriod extends Period {
+  kind:    PeriodKind;
+  /** The period hasn't ended yet (it can be previewed, not settled). */
+  open:    boolean;
+  prev:    Period;
+  /** Null when the selected period is the one in progress. */
+  next:    Period | null;
+  /** Choices for the period selector, newest first; always includes the selected one. */
+  options: { start: string; end: string; label: string }[];
+}
+
+/**
+ * The period a screen shows, from ?from=&to= (snapped to a whole fortnight or month) or,
+ * without them, the one in progress (`fallback: "current"`) or the last ended one ("last-ended").
+ */
+export function resolvePeriod(
+  kind: PeriodKind,
+  timeZone: string | null | undefined,
+  from: string | undefined,
+  to: string | undefined,
+  fallback: "current" | "last-ended",
+  now: Date = new Date(),
+): ResolvedPeriod {
+  const current = currentPeriod(kind, timeZone, now);
+  let period: Period;
+  let periodKind = kind;
+  if (isDayString(from) && from <= current.end) {
+    const exact = isDayString(to) ? periodKindOf(from, to) : null;
+    periodKind = exact ?? kind;
+    period = exact ? { start: from, end: to! } : periodContaining(from, kind);
+  } else {
+    period = fallback === "current" ? current : previousPeriod(current, kind);
+  }
+
+  const open = !hasPeriodEnded(period.end, timeZone, now);
+  const label = (p: Period, isOpen: boolean) => `${periodLabel(p.start, p.end)}${isOpen ? " · en curso" : ""}`;
+  const options = recentPeriods(kind, timeZone, kind === "mensual" ? 6 : 8, now)
+    .map((p) => ({ start: p.start, end: p.end, label: label(p, p.open) }));
+  if (!options.some((o) => o.start === period.start && o.end === period.end)) {
+    options.push({ start: period.start, end: period.end, label: label(period, open) });
+  }
+
+  return {
+    ...period,
+    kind: periodKind,
+    open,
+    prev: previousPeriod(period, periodKind),
+    next: open ? null : nextPeriod(period, periodKind),
+    options,
+  };
+}
+
+/** "15 de diciembre de 2026" for a YYYY-MM-DD day. */
+export function dayLabel(day: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString("es-NI", {
+    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+  });
 }
 
 /** "1–15 de noviembre de 2026" / "28 de octubre – 3 de noviembre de 2026" for YYYY-MM-DD bounds. */

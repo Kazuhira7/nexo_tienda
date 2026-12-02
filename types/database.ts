@@ -494,7 +494,9 @@ export type Database = {
           period_start:      string;
           period_end:        string;
           gross_sales:       number;
+          commission_rate:   number;
           commission_amount: number;
+          space_fee_amount:  number;
           net_payout:        number;
           status:            SettlementStatus;
           created_at:        string;
@@ -507,7 +509,9 @@ export type Database = {
           period_start:       string;
           period_end:         string;
           gross_sales?:       number;
+          commission_rate?:   number;
           commission_amount?: number;
+          space_fee_amount?:  number;
           net_payout?:        number;
           status?:            SettlementStatus;
           created_at?:        string;
@@ -520,7 +524,9 @@ export type Database = {
           period_start?:      string;
           period_end?:        string;
           gross_sales?:       number;
+          commission_rate?:   number;
           commission_amount?: number;
+          space_fee_amount?:  number;
           net_payout?:        number;
           status?:            SettlementStatus;
           created_at?:        string;

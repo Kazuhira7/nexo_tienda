@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgId } from "@/lib/supabase/get-org";
+import { friendlyDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import type { BrandPaymentType, PaymentMethod } from "@/types/database";
 
@@ -48,7 +49,7 @@ export async function createBrandPayment(raw: CreateBrandPaymentInput) {
     notes:           input.notes || null,
   });
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyDbError(error) };
   revalidatePath(`/marcas/${input.brandId}`);
   revalidatePath("/marcas");
   return { success: true };
@@ -56,9 +57,14 @@ export async function createBrandPayment(raw: CreateBrandPaymentInput) {
 
 export async function deleteBrandPayment(id: string, brandId: string) {
   const supabase = await createClient();
-  const { error } = await supabase.from("brand_payments").delete().eq("id", id);
+  // Movements created by a settlement belong to that document: they can't be deleted one by one
+  const { data, error } = await supabase.from("brand_payments").delete()
+    .eq("id", id).is("settlement_id", null).select("id");
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyDbError(error) };
+  if (!data?.length) {
+    return { error: "Este movimiento es parte de una liquidación y no se puede borrar. Si hay un error, corrige la liquidación." };
+  }
   revalidatePath(`/marcas/${brandId}`);
   revalidatePath("/marcas");
   return { success: true };

@@ -3,9 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
-import BrandBackdrop from "@/components/auth/brand-backdrop";
-import { HeroTicket } from "@/components/landing/receipt";
-import { Headline, Wordmark } from "@/components/auth/hero-parts";
+import BusinessNetwork from "@/components/landing/business-network";
+import { Wordmark } from "@/components/auth/hero-parts";
 import LoginForm from "@/components/auth/login-form";
 import RegisterForm from "@/components/auth/register-form";
 import { BRAND } from "@/lib/brand";
@@ -23,7 +22,7 @@ interface Props {
   children?: React.ReactNode;
 }
 
-// Welcome screen (brand + printed ticket + message) → tap "Iniciar sesión" →
+// Welcome screen (brand + the sun connecting businesses + message) → tap "Iniciar sesión" →
 // phones: the hero shrinks up and a sheet rises; desktop: the hero narrows and a panel slides in.
 export default function AuthExperience({ initial = "intro", children }: Props) {
   const isStatic = children !== undefined;
@@ -77,55 +76,57 @@ export default function AuthExperience({ initial = "intro", children }: Props) {
   }, [open, isStatic, close]);
 
   return (
-    <div className="relative h-[100svh] w-full overflow-hidden bg-brand-deep">
+    <div className="relative h-[100svh] w-full overflow-hidden bg-paper">
       {/* ───────────── Hero / welcome ───────────── */}
       <section
-        className={`absolute inset-y-0 left-0 w-full text-white overflow-hidden transition-[width] duration-700 ${EASE} ${
+        className={`absolute inset-y-0 left-0 w-full bg-paper text-brand-deep overflow-hidden transition-[width] duration-700 ${EASE} ${
           open ? "lg:w-[56%]" : ""
         }`}
       >
-        <BrandBackdrop />
         <div className="relative z-10 h-full flex flex-col px-6 pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)] lg:px-12 lg:py-10">
           <Wordmark />
 
-          {/* Ticket: shrinks up on phones when the sheet opens */}
-          <div className={`flex-1 min-h-0 flex items-center justify-center overflow-hidden py-4 transition-transform duration-700 ${EASE} origin-top ${
+          {/* The sun connecting each business (same as the landing): shrinks up on phones when the sheet opens */}
+          <div className={`flex-1 min-h-0 flex items-center justify-center overflow-hidden py-2 transition-transform duration-700 ${EASE} origin-top ${
             open ? "scale-[0.6] -translate-y-[12%] lg:scale-100 lg:translate-y-0" : ""
           }`}>
-            <HeroTicket compact className="max-w-[300px] lg:max-w-[340px]" />
+            <BusinessNetwork className="max-h-full w-auto max-w-[min(100%,440px)]" />
           </div>
 
           {/* Message (hidden behind the sheet on phones, stays on desktop) */}
           <div className={`transition-all duration-500 ${EASE} ${
             open ? "opacity-0 translate-y-6 pointer-events-none lg:opacity-100 lg:translate-y-0 lg:pointer-events-auto" : ""
           }`}>
-            <Headline className="max-w-xl text-[2.1rem] sm:text-[2.6rem] lg:text-[3.2rem]" />
-            <p className="nx-fade mt-3 max-w-lg text-base sm:text-lg text-white" style={{ "--d": "0.7s" } as React.CSSProperties}>
-              Restaurantes, tiendas y almacenes: ventas, inventario y caja en un solo lugar.
+            <h1 className="nx-fade max-w-xl font-display font-extrabold leading-[1.02] tracking-[-0.035em] text-balance text-[2.1rem] sm:text-[2.6rem] lg:text-[3.2rem]"
+              style={{ "--d": "0.15s" } as React.CSSProperties}>
+              Del pedido a la caja, <span className="text-brand-accent">sin papelitos.</span>
+            </h1>
+            <p className="nx-fade mt-3 max-w-lg text-base sm:text-lg text-slate-700" style={{ "--d": "0.3s" } as React.CSSProperties}>
+              Restaurantes, tiendas y colectivos: ventas, inventario y caja en un solo lugar.
             </p>
           </div>
 
           {/* Welcome actions */}
           {/* outer: entrance (nx-fade fills opacity) · inner: hide when the sheet opens */}
-          <div className="nx-fade" style={{ "--d": "0.9s" } as React.CSSProperties}>
+          <div className="nx-fade" style={{ "--d": "0.45s" } as React.CSSProperties}>
           <div className={`mt-7 flex flex-col sm:flex-row gap-3 transition-all duration-500 ${EASE} ${
             open ? "opacity-0 translate-y-8 pointer-events-none max-h-0 mt-0 overflow-hidden" : "max-h-40"
           }`} aria-hidden={open}>
             <button type="button" onClick={() => openTab("login")} tabIndex={open ? -1 : 0}
-              className="group h-13 sm:px-10 rounded-lg bg-white text-brand-ember text-base font-semibold flex items-center justify-center gap-2
-                         hover:bg-orange-50 active:scale-[0.97] transition-all duration-150">
+              className="group h-13 sm:px-10 rounded-lg bg-brand-accent text-white text-base font-semibold flex items-center justify-center gap-2
+                         hover:bg-brand-ember active:scale-[0.97] transition-all duration-150">
               Iniciar sesión
               <ArrowRightIcon className="size-5 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
             <button type="button" onClick={() => openTab("register")} tabIndex={open ? -1 : 0}
-              className="h-13 sm:px-8 rounded-lg border-2 border-white/70 text-white text-base font-semibold
-                         hover:bg-white/15 active:scale-[0.97] transition-all duration-150">
+              className="h-13 sm:px-8 rounded-lg border-2 border-brand-deep text-brand-deep text-base font-semibold
+                         hover:bg-brand-deep/5 active:scale-[0.97] transition-all duration-150">
               Crear mi negocio
             </button>
           </div>
           </div>
 
-          <p className={`mt-5 text-center sm:text-left text-xs text-white transition-opacity duration-300 ${open ? "opacity-0 lg:opacity-100" : ""}`}>
+          <p className={`mt-5 text-center sm:text-left text-xs text-slate-600 transition-opacity duration-300 ${open ? "opacity-0 lg:opacity-100" : ""}`}>
             <CompanyCredit />
           </p>
         </div>

@@ -1,9 +1,12 @@
 export default function Loading() {
   return (
     <div className="space-y-4 animate-pulse">
-      <div className="space-y-2">
-        <div className="h-8 w-32 bg-muted rounded-lg" />
-        <div className="h-4 w-48 bg-muted rounded" />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-2">
+          <div className="h-8 w-32 bg-muted rounded-lg" />
+          <div className="h-4 w-48 bg-muted rounded" />
+        </div>
+        <div className="h-11 w-full sm:w-80 bg-muted rounded-lg" />
       </div>
 
       <div className="rounded-xl border bg-card">

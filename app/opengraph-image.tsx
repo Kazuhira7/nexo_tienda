@@ -6,9 +6,9 @@ import { BRAND } from "@/lib/brand";
 
 const C = BRAND.colors;
 
-// Link preview card (WhatsApp, Facebook, Instagram…): flat brand orange + the printed ticket, like the landing hero.
+// Link preview card (WhatsApp, Facebook, Instagram…): warm paper + the bag as a sun connecting businesses, like the landing hero.
 // Rendered once at build time. Fonts: Schibsted Grotesk static TTFs in assets/fonts (OFL).
-export const alt = `${BRAND.name}: tu negocio, cuadrado al centavo. Ventas, inventario y caja, hecho en Nicaragua`;
+export const alt = `${BRAND.name}: del pedido a la caja, sin papelitos. Ventas, inventario y caja para restaurantes, tiendas y colectivos de Nicaragua`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -27,7 +27,8 @@ function Bag({ size, main, accent }: { size: number; main: string; accent: strin
   );
 }
 
-const TICKET = [["2 Churrasco", "C$760.00"], ["2 Fresco de cacao", "C$100.00"], ["1 Tres leches", "C$90.00"]];
+const NODES: [string, number, number][] = [["Restaurante", 40, 60], ["Tienda", 330, 60], ["Colectivo", 360, 250], ["Almacén", 10, 250], ["Ferretería", 190, 430]];
+const PAPER = "#FFF8F2";
 
 export default async function OpengraphImage() {
   // process.cwd() is the project root
@@ -38,60 +39,49 @@ export default async function OpengraphImage() {
 
   return new ImageResponse(
     (
-      <div style={{
-        width: "100%", height: "100%", display: "flex", padding: "56px 72px", color: "white", fontFamily: "Schibsted",
-        backgroundColor: C.surface, backgroundImage: `linear-gradient(180deg, ${C.surface} 0%, ${C.cta} 100%)`,
-      }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", padding: "52px 64px", backgroundColor: PAPER, color: C.deep, fontFamily: "Schibsted" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
           <div style={{ display: "flex", alignItems: "center" }}>
             <div style={{
-              display: "flex", alignItems: "center", justifyContent: "center", width: 64, height: 64, marginRight: 16, borderRadius: 15,
+              display: "flex", alignItems: "center", justifyContent: "center", width: 62, height: 62, marginRight: 16, borderRadius: 15,
               backgroundImage: `linear-gradient(150deg, ${C.light} 0%, ${C.primary} 55%, ${C.cta} 100%)`,
-              border: "3px solid rgba(255,255,255,0.7)",
             }}>
-              <Bag size={58} main="#fff" accent={C.accent} />
+              <Bag size={56} main="#fff" accent={C.accent} />
             </div>
-            <span style={{ fontWeight: 800, fontSize: 54, letterSpacing: -2 }}>{BRAND.name}</span>
+            <span style={{ fontWeight: 800, fontSize: 52, letterSpacing: -2 }}>{BRAND.name}</span>
           </div>
-
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", fontWeight: 800, fontSize: 76, lineHeight: 1.0, letterSpacing: -3, maxWidth: 640 }}>
-              <span>Tu negocio, cuadrado&nbsp;</span>
-              <span style={{ color: C.deep }}>al centavo.</span>
+            <div style={{ display: "flex", flexWrap: "wrap", fontWeight: 800, fontSize: 70, lineHeight: 1.0, letterSpacing: -3, maxWidth: 600 }}>
+              <span>Del pedido a la caja,&nbsp;</span>
+              <span style={{ color: C.cta }}>sin papelitos.</span>
             </div>
-            <div style={{ display: "flex", marginTop: 22, fontSize: 28, fontWeight: 500 }}>
-              Ventas, inventario y caja · Hecho en Nicaragua
+            <div style={{ display: "flex", marginTop: 20, fontSize: 26, fontWeight: 500, color: "#334155" }}>
+              Restaurantes · Tiendas · Colectivos
             </div>
           </div>
-
           <div style={{ display: "flex" }}>
-            <div style={{ display: "flex", backgroundColor: "white", color: C.ember, borderRadius: 10, padding: "14px 26px", fontWeight: 800, fontSize: 26 }}>
+            <div style={{ display: "flex", backgroundColor: C.cta, color: "white", borderRadius: 10, padding: "14px 26px", fontWeight: 800, fontSize: 26 }}>
               {`Prueba ${SALES.trialDays} días gratis`}
             </div>
           </div>
         </div>
 
-        {/* The printed ticket from the landing hero */}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: 360, marginLeft: 24 }}>
-          <div style={{ display: "flex", width: 380, height: 16, borderRadius: 8, backgroundColor: C.deep }} />
+        {/* The sun: the bag on an orange disc, with the businesses around it */}
+        <div style={{ display: "flex", position: "relative", width: 470, height: 500 }}>
+          <div style={{ display: "flex", position: "absolute", left: 85, top: 100, width: 300, height: 300, borderRadius: 9999, border: "2px solid rgba(234,88,12,0.2)" }} />
+          <div style={{ display: "flex", position: "absolute", left: 130, top: 145, width: 210, height: 210, borderRadius: 9999, border: "2px solid rgba(234,88,12,0.35)" }} />
           <div style={{
-            display: "flex", flexDirection: "column", width: 340, marginTop: -6, backgroundColor: "white", color: "#1C1917",
-            padding: "26px 26px 30px", fontSize: 20, fontWeight: 500,
+            display: "flex", position: "absolute", left: 165, top: 180, width: 140, height: 140, borderRadius: 9999, alignItems: "center", justifyContent: "center",
+            border: "4px solid white", backgroundImage: "radial-gradient(circle at 35% 30%, #FDBA74 0%, #F97316 55%, #EA580C 100%)",
           }}>
-            <div style={{ display: "flex", justifyContent: "center", color: C.ember, fontWeight: 800, fontSize: 14, letterSpacing: 1.5, whiteSpace: "nowrap" }}>RESTAURANTE EL GÜEGÜENSE</div>
-            <div style={{ display: "flex", justifyContent: "center", color: "#57534E", fontSize: 16, marginTop: 4 }}>Mesa 4 · Orden #128 · 12:42</div>
-            <div style={{ display: "flex", borderTop: "2px dashed #D6D3D1", margin: "16px 0" }} />
-            {TICKET.map(([label, value]) => (
-              <div key={label} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0" }}>
-                <span>{label}</span><span style={{ fontWeight: 800 }}>{value}</span>
-              </div>
-            ))}
-            <div style={{ display: "flex", borderTop: "2px dashed #D6D3D1", margin: "16px 0" }} />
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-              <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: 3 }}>TOTAL</span>
-              <span style={{ fontSize: 34, fontWeight: 800, color: C.deep }}>C$950.00</span>
-            </div>
+            <Bag size={92} main="#fff" accent={C.accent} />
           </div>
+          {NODES.map(([label, x, y]) => (
+            <div key={label} style={{
+              display: "flex", position: "absolute", left: x, top: y, backgroundColor: "white", border: "2px solid #E7C7AE",
+              borderRadius: 9999, padding: "8px 18px", fontSize: 22, fontWeight: 800,
+            }}>{label}</div>
+          ))}
         </div>
       </div>
     ),

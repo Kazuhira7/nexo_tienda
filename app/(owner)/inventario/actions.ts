@@ -6,6 +6,7 @@ import { getOrgId } from "@/lib/supabase/get-org";
 import { getOrgContext } from "@/lib/org-context";
 import { z } from "zod";
 import { isOrgAssetUrl } from "@/lib/org-assets";
+import { friendlyDbError } from "@/lib/db-errors";
 
 const ProductSchema = z.object({
   brand_id:            z.union([z.string().uuid(), z.literal("")]).optional()
@@ -46,7 +47,7 @@ export async function createProduct(formData: FormData) {
     cost:        parsed.data.cost ?? null,
   });
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyDbError(error, "crear producto") };
   revalidatePath("/inventario");
   return { success: true };
 }
@@ -65,7 +66,7 @@ export async function updateProduct(id: string, formData: FormData) {
     })
     .eq("id", id);
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyDbError(error, "editar producto") };
   revalidatePath("/inventario");
   return { success: true };
 }
@@ -73,7 +74,7 @@ export async function updateProduct(id: string, formData: FormData) {
 export async function toggleProductActive(id: string, active: boolean) {
   const supabase = await createClient();
   const { error } = await supabase.from("products").update({ active }).eq("id", id);
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyDbError(error, "activar o desactivar producto") };
   revalidatePath("/inventario");
   return { success: true };
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { localDateString, periodLabel } from "@/lib/dates";
 import {
   Select,
   SelectContent,
@@ -11,82 +11,67 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const pad = (n: number) => String(n).padStart(2, "0");
+type Range = { start: string; end: string };
 
-/** The last 8 half-months (1–15, 16–end), newest first, from calendar dates only (no time zone math). */
-function getPeriods(today: string) {
-  let [y, m] = today.split("-").map(Number);
-  let firstHalf = Number(today.slice(8, 10)) <= 15;
-  const periods: { from: string; to: string; label: string }[] = [];
-  while (periods.length < 8) {
-    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
-    const from = `${y}-${pad(m)}-${firstHalf ? "01" : "16"}`;
-    const to = `${y}-${pad(m)}-${firstHalf ? "15" : pad(last)}`;
-    periods.push({ from, to, label: periodLabel(from, to) });
-    if (firstHalf) { m -= 1; if (m === 0) { m = 12; y -= 1; } }
-    firstHalf = !firstHalf;
-  }
-  return periods;
+interface Props {
+  value:   Range;
+  options: (Range & { label: string })[];
+  prev:    Range | null;
+  next:    Range | null;
 }
 
-export default function PeriodoSelector({
-  currentFrom,
-  currentTo,
-}: {
-  currentFrom: string;
-  currentTo: string;
-}) {
+/** Fortnight / month picker. Period math happens on the server (resolvePeriod in lib/dates). */
+export default function PeriodoSelector({ value, options, prev, next }: Props) {
   const router = useRouter();
   const pathname = usePathname();
-  const periods = getPeriods(localDateString());
-  const currentValue = `${currentFrom}|${currentTo}`;
-  const currentLabel = periods.find((p) => p.from === currentFrom && p.to === currentTo)?.label
-    ?? periodLabel(currentFrom, currentTo);
+  const go = (p: Range) => router.push(`${pathname}?from=${p.start}&to=${p.end}`);
 
-  function handleChange(val: string) {
-    if (!val) return;
-    const [from, to] = val.split("|");
-    router.push(`${pathname}?from=${from}&to=${to}`);
-  }
-
-  const prev = () => {
-    const idx = periods.findIndex((p) => p.from === currentFrom);
-    if (idx < periods.length - 1) {
-      const p = periods[idx + 1];
-      router.push(`${pathname}?from=${p.from}&to=${p.to}`);
-    }
-  };
-
-  const next = () => {
-    const idx = periods.findIndex((p) => p.from === currentFrom);
-    if (idx > 0) {
-      const p = periods[idx - 1];
-      router.push(`${pathname}?from=${p.from}&to=${p.to}`);
-    }
-  };
-
-  const isLatest = periods[0]?.from === currentFrom;
-  const isOldest = periods[periods.length - 1]?.from === currentFrom;
+  const currentValue = `${value.start}|${value.end}`;
+  const currentLabel = options.find((o) => o.start === value.start && o.end === value.end)?.label ?? "";
 
   return (
-    <div className="flex items-center gap-2">
-      <Button variant="outline" size="sm" onClick={prev} disabled={isOldest}>
-        ‹
+    <div className="flex w-full items-center gap-2 sm:w-auto">
+      <Button
+        variant="outline"
+        size="icon"
+        className="size-11 shrink-0"
+        aria-label="Periodo anterior"
+        disabled={!prev}
+        onClick={() => prev && go(prev)}
+      >
+        <ChevronLeftIcon className="size-5" />
       </Button>
-      <Select value={currentValue} onValueChange={(val) => handleChange(val ?? "")}>
-        <SelectTrigger className="h-8 text-sm w-64">
+      <Select
+        value={currentValue}
+        onValueChange={(val) => {
+          if (typeof val !== "string" || !val) return;
+          const [start, end] = val.split("|");
+          go({ start, end });
+        }}
+      >
+        <SelectTrigger
+          aria-label="Periodo"
+          className="min-w-0 flex-1 whitespace-normal text-left data-[size=default]:h-auto min-h-11 sm:w-72 sm:flex-none *:data-[slot=select-value]:line-clamp-none"
+        >
           <SelectValue>{currentLabel}</SelectValue>
         </SelectTrigger>
         <SelectContent>
-          {periods.map((p) => (
-            <SelectItem key={p.from} value={`${p.from}|${p.to}`}>
-              {p.label}
+          {options.map((o) => (
+            <SelectItem key={`${o.start}|${o.end}`} value={`${o.start}|${o.end}`} className="min-h-11">
+              {o.label}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
-      <Button variant="outline" size="sm" onClick={next} disabled={isLatest}>
-        ›
+      <Button
+        variant="outline"
+        size="icon"
+        className="size-11 shrink-0"
+        aria-label="Periodo siguiente"
+        disabled={!next}
+        onClick={() => next && go(next)}
+      >
+        <ChevronRightIcon className="size-5" />
       </Button>
     </div>
   );
