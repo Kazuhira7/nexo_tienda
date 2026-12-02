@@ -13,7 +13,7 @@ import { requireModule } from "@/lib/require-module";
 import { getOrgContext } from "@/lib/org-context";
 import { getSettlementSettings, salesByBrand } from "@/lib/settlement-server";
 import {
-  chargesCommission, chargesSpaceFee, computeSettlement, feeDayLabel, feeDueInPeriod, settlementPayments, sumMoney, type SettlementBreakdown,
+  chargesCommission, chargesSpaceFee, computeSettlement, feeDayLabel, feeDueInPeriod, feeTakenFromSales, settlementPayments, sumMoney, type SettlementBreakdown,
 } from "@/lib/settlement";
 import { dayLabel, localDateString, localPeriodRange, periodLabel, resolvePeriod, shiftDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -42,7 +42,7 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
 
   const supabase = await createClient();
   const [brandsRes, settlementsRes, sales] = await Promise.all([
-    supabase.from("brands").select("id, name, space_fee, commission_rate, fee_day, active").order("name"),
+    supabase.from("brands").select("id, name, space_fee, commission_rate, fee_day, fee_mode, active").order("name"),
     supabase
       .from("settlements")
       .select("*")
@@ -63,7 +63,7 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
         model,
         commissionRate: Number(brand.commission_rate),
         spaceFee:       Number(brand.space_fee),
-        feeDue:         feeDueInPeriod(period.start, period.end, brand.fee_day),
+        feeDue:         feeTakenFromSales(period.start, period.end, brand.fee_day, brand.fee_mode),
       });
       const s = settlementByBrand.get(brand.id);
       const saved: SettlementBreakdown | null = s
@@ -76,8 +76,11 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
           }
         : null;
       // Monthly fee that falls in the other fortnight: say so instead of silently showing no fee
-      const feeElsewhere = chargesSpaceFee(model) && Number(brand.space_fee) > 0 && !feeDueInPeriod(period.start, period.end, brand.fee_day);
-      return { brand, live, settlement: s, saved, shown: saved ?? live, feeElsewhere };
+      const hasFee = chargesSpaceFee(model) && Number(brand.space_fee) > 0;
+      const feeElsewhere = hasFee && !feeDueInPeriod(period.start, period.end, brand.fee_day);
+      // Due this period but the brand deposits or transfers it: full sales are handed over
+      const feeApart = hasFee && !feeElsewhere && brand.fee_mode === "separate";
+      return { brand, live, settlement: s, saved, shown: saved ?? live, feeElsewhere, feeApart };
     });
 
   const totalVendido = sumMoney(rows.map((r) => r.live.gross));
@@ -129,7 +132,7 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
         </Card>
       ) : (
         <div className="space-y-3">
-          {rows.map(({ brand, live, settlement, saved, shown, feeElsewhere }) => {
+          {rows.map(({ brand, live, settlement, saved, shown, feeElsewhere, feeApart }) => {
             const isPaid = settlement?.status === "paid";
             const isPending = settlement?.status === "pending";
             const changed = isPending && saved && !sameAmounts(saved, live);
@@ -153,6 +156,12 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
                   </div>
 
                   <Breakdown b={shown} money={money} showCommission={showCommission} showFee={showFee} />
+                  {feeApart && (
+                    <p className="text-sm text-muted-foreground">
+                      Paga su mensualidad aparte ({fmt(Number(brand.space_fee))}): no se descuenta de sus ventas.
+                      Al liquidar queda pendiente; cuando te la deposite, regístrala en su estado de cuenta como «Mensualidad recibida».
+                    </p>
+                  )}
                   {feeElsewhere && !saved?.fee && (
                     <p className="text-sm text-muted-foreground">
                       Su mensualidad se cobra {feeDayLabel(brand.fee_day)}: no se descuenta en esta quincena.

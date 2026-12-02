@@ -4,7 +4,7 @@ import PrintButton from "@/components/reporte/print-button";
 import { getMoney } from "@/lib/get-currency";
 import { requireModule } from "@/lib/require-module";
 import { fetchAllPages, getSettlementSettings } from "@/lib/settlement-server";
-import { chargesCommission, chargesSpaceFee, computeSettlement, feeDueInPeriod, rateLabel, sumMoney } from "@/lib/settlement";
+import { chargesCommission, chargesSpaceFee, computeSettlement, feeTakenFromSales, rateLabel, sumMoney } from "@/lib/settlement";
 import { localPeriodRange, periodLabel, resolvePeriod } from "@/lib/dates";
 
 const PAYMENT_LABELS: Record<string, string> = {
@@ -31,7 +31,7 @@ export default async function ReportePage({ params, searchParams }: Props) {
 
   const { data: brand } = await supabase
     .from("brands")
-    .select("id, name, contact_name, email, phone, space_fee, commission_rate, fee_day")
+    .select("id, name, contact_name, email, phone, space_fee, commission_rate, fee_day, fee_mode")
     .eq("id", brandId)
     .maybeSingle();
 
@@ -86,7 +86,7 @@ export default async function ReportePage({ params, searchParams }: Props) {
       }
     : computeSettlement({
         gross: totalVentas, model, commissionRate: Number(brand.commission_rate), spaceFee: Number(brand.space_fee),
-        feeDue: feeDueInPeriod(period.start, period.end, brand.fee_day),
+        feeDue: feeTakenFromSales(period.start, period.end, brand.fee_day, brand.fee_mode),
       });
   const showCommission = settlement ? b.commission > 0 || b.rate > 0 : chargesCommission(model);
   const showFee = settlement ? b.fee > 0 : chargesSpaceFee(model) && b.fee > 0;

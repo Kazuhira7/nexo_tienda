@@ -147,8 +147,29 @@ export default function BrandDialog({ brand, trigger }: Props) {
                   <span>
                     <span className="block font-semibold">Día {d}</span>
                     <span className="block text-xs text-muted-foreground">
-                      {d === 15 ? "Se descuenta de las ventas del 1 al 15" : "Se descuenta de las ventas del 16 al fin de mes"}
+                      {d === 15 ? "Va en la liquidación del 1 al 15" : "Va en la liquidación del 16 al fin de mes"}
                     </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {/* Some brands prefer to deposit or transfer their monthly fee instead of having it discounted */}
+          <fieldset className="space-y-1.5">
+            <legend className="text-sm font-medium">¿Cómo paga su mensualidad?</legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {([
+                ["discount", "Se descuenta de sus ventas", "Al liquidar le entregas lo vendido menos la mensualidad"],
+                ["separate", "La paga aparte", "Deposita o transfiere; al liquidar le entregas todo lo vendido"],
+              ] as const).map(([mode, title, hint]) => (
+                <label key={mode}
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                  <input type="radio" name="fee_mode" value={mode} defaultChecked={(brand?.fee_mode ?? "discount") === mode}
+                    className="size-4 accent-[var(--primary)]" />
+                  <span>
+                    <span className="block font-semibold">{title}</span>
+                    <span className="block text-xs text-muted-foreground">{hint}</span>
                   </span>
                 </label>
               ))}

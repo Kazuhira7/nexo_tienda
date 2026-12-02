@@ -170,3 +170,13 @@ test("cuota que no toca en esta quincena: neto = ventas − comisión", () => {
   const c = S.computeSettlement({ gross: 5000, model: "space_fee", commissionRate: 0, spaceFee: 1500, feeDue: true });
   assert.deepEqual([c.fee, c.net], [1500, 3500]);
 });
+
+test("mensualidad aparte: no se descuenta aunque toque en la quincena", () => {
+  assert.equal(S.feeTakenFromSales("2026-12-01", "2026-12-15", 15, "separate"), false);
+  assert.equal(S.feeTakenFromSales("2026-12-01", "2026-12-15", 15, "discount"), true);
+  assert.equal(S.feeTakenFromSales("2026-12-16", "2026-12-31", 15, "discount"), false);
+  assert.equal(S.feeTakenFromSales("2026-12-16", "2026-12-31", 1, null), true);
+  const b = S.computeSettlement({ gross: 3000, model: "space_fee", commissionRate: 0, spaceFee: 45,
+    feeDue: S.feeTakenFromSales("2026-12-01", "2026-12-15", 15, "separate") });
+  assert.deepEqual([b.fee, b.net], [0, 3000]);
+});

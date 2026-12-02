@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getSettlementSettings, salesByBrand } from "@/lib/settlement-server";
-import { computeSettlement, feeDueInPeriod, round2, settlementPayments } from "@/lib/settlement";
+import { computeSettlement, feeDueInPeriod, feeTakenFromSales, round2, settlementPayments } from "@/lib/settlement";
 import {
   dayLabel, hasPeriodEnded, isDayString, localDateString, localPeriodRange, periodKindOf, periodLabel, shiftDay,
 } from "@/lib/dates";
@@ -73,7 +73,7 @@ export async function createSettlement(brandId: string, periodStart: string, per
   const range = localPeriodRange(periodStart, periodEnd, timezone);
 
   const [brandRes, overlapRes, sales] = await Promise.all([
-    supabase.from("brands").select("id, space_fee, commission_rate, fee_day").eq("id", brandId).maybeSingle(),
+    supabase.from("brands").select("id, space_fee, commission_rate, fee_day, fee_mode").eq("id", brandId).maybeSingle(),
     // Any settlement of this brand that touches these days (same period or one that overlaps it)
     supabase
       .from("settlements")
@@ -106,8 +106,12 @@ export async function createSettlement(brandId: string, periodStart: string, per
     model,
     commissionRate: Number(brand.commission_rate),
     spaceFee:       Number(brand.space_fee),
-    feeDue:         feeDueInPeriod(periodStart, periodEnd, brand.fee_day),
+    feeDue:         feeTakenFromSales(periodStart, periodEnd, brand.fee_day, brand.fee_mode),
   });
+  // The fee charged this period, whether it's discounted (b.fee) or paid apart by deposit/transfer
+  const feeDue = feeDueInPeriod(periodStart, periodEnd, brand.fee_day);
+  const charge = computeSettlement({ gross: 0, model, commissionRate: 0, spaceFee: Number(brand.space_fee), feeDue }).fee;
+  const separate = brand.fee_mode === "separate";
   const amounts = {
     gross_sales:       b.gross,
     commission_rate:   b.rate,
@@ -153,22 +157,22 @@ export async function createSettlement(brandId: string, periodStart: string, per
     .eq("type", "fee_charge");
   if (chargesError) return await undoOrRetry(created, settlementId);
 
-  const keep = b.fee > 0 && charges?.length === 1 && round2(Number(charges[0].amount)) === b.fee;
+  const keep = charge > 0 && charges?.length === 1 && round2(Number(charges[0].amount)) === charge;
   if (!keep) {
     if (charges?.length) {
       const { error } = await supabase.from("brand_payments").delete().in("id", charges.map((c) => c.id));
       if (error) return await undoOrRetry(created, settlementId);
     }
-    if (b.fee > 0) {
+    if (charge > 0) {
       const { error } = await supabase.from("brand_payments").insert({
         organization_id: orgId,
         brand_id:        brandId,
         settlement_id:   settlementId,
         type:            "fee_charge",
-        amount:          b.fee,
+        amount:          charge,
         method:          null,
         occurred_on:     localDateString(timezone),
-        notes:           `Mensualidad del periodo ${periodLabel(periodStart, periodEnd)}`,
+        notes:           `Mensualidad del periodo ${periodLabel(periodStart, periodEnd)}${separate ? " (la paga aparte)" : ""}`,
       });
       if (error) return await undoOrRetry(created, settlementId);
     }
