@@ -5,6 +5,7 @@ import {
 } from "@/components/ui/table";
 import CustomerDialog from "@/components/clientes/customer-dialog";
 import EmptyState from "@/components/empty-state";
+import { ExcelActions } from "@/components/importar/excel-actions";
 
 export default async function ClientesPage() {
   const supabase = await createClient();
@@ -22,6 +23,8 @@ export default async function ClientesPage() {
           trigger={<Button variant="cta">+ Nuevo cliente</Button>}
         />
       </div>
+
+      <ExcelActions kind="customers" canExport={!!customers?.length} />
 
       {!customers?.length ? (
         <EmptyState

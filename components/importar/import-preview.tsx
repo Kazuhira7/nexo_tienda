@@ -13,6 +13,12 @@ const SAMPLE_ROWS = 10;
 const ISSUES_SHOWN = 20;
 const count = new Intl.NumberFormat("en-US");
 
+export function skippedNote(skipped: number): string {
+  return skipped === 1
+    ? "Se ignora 1 fila vacía o de totales."
+    : `Se ignoran ${count.format(skipped)} filas vacías o de totales.`;
+}
+
 export function IssueList({ issues, title }: { issues: RowIssue[]; title: string }) {
   const [all, setAll] = useState(false);
   if (issues.length === 0) return null;
@@ -38,7 +44,7 @@ export function IssueList({ issues, title }: { issues: RowIssue[]; title: string
   );
 }
 
-function Stat({ value, label }: { value: number; label: string }) {
+export function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div className="rounded-lg border bg-card px-3 py-2">
       <p className="text-xl font-semibold tabular-nums">{count.format(value)}</p>
@@ -50,6 +56,15 @@ function Stat({ value, label }: { value: number; label: string }) {
 function Notes({ plan, columns }: { plan: ImportPlan; columns: ImportColumns }) {
   const { currency } = useOrg();
   const notes: string[] = [];
+  if (plan.skipped > 0) notes.push(skippedNote(plan.skipped));
+  if (plan.generated > 0) {
+    const example = plan.toCreate.find((r) => r.new_only)?.code;
+    notes.push(
+      `Se generan ${count.format(plan.generated)} códigos nuevos${example ? ` (por ejemplo ${example})` : ""}. ` +
+      "Para actualizar esos productos después, descarga tu inventario en Excel y edita ese archivo.",
+    );
+  }
+  if (!columns.code) notes.push("Sin columna de código, todas las filas se crean como productos nuevos.");
   if (!columns.stock) {
     notes.push("Tu archivo no trae la columna stock: los productos que ya existen conservan sus existencias y los nuevos empiezan en 0.");
   } else if (plan.newWithoutStock > 0 || plan.toUpdate.some((r) => r.stock_quantity === null)) {
@@ -212,25 +227,51 @@ export function ImportPreview({ plan, columns, useBrands, progress, onImport, on
   );
 }
 
-export function ImportOutcome({ result, total, onReset }: { result: ImportResult; total: number; onReset: () => void }) {
+/** What is being imported, for the result texts: products, brands or customers. */
+export interface ImportNouns {
+  /** "productos" */
+  plural:   string;
+  /** "productos nuevos" / "marcas nuevas" */
+  created:  string;
+  /** "productos actualizados" / "marcas actualizadas" */
+  updated:  string;
+  backHref:  string;
+  backLabel: string;
+  /** If re-importing the same file merges instead of duplicating, say it after an interrupted import. */
+  retryNote: string;
+}
+
+export const PRODUCT_NOUNS: ImportNouns = {
+  plural: "productos", created: "productos nuevos", updated: "productos actualizados",
+  backHref: "/inventario", backLabel: "Ver inventario",
+  retryNote: "Si vuelves a importar el mismo archivo, los que ya entraron se actualizan sin duplicarse.",
+};
+
+interface OutcomeProps {
+  result:  ImportResult;
+  total:   number;
+  onReset: () => void;
+  nouns?:  ImportNouns;
+}
+
+export function ImportOutcome({ result, total, onReset, nouns = PRODUCT_NOUNS }: OutcomeProps) {
   const saved = result.created + result.updated;
   return (
     <section className="rounded-xl border bg-card p-5 space-y-4">
       <h2 className="font-semibold">Resultado de la importación</h2>
       {result.error && (
         <p className="text-sm text-destructive">
-          {result.error} Se guardaron {count.format(saved)} de {count.format(total)} productos. Si vuelves a importar el
-          mismo archivo, los que ya entraron se actualizan sin duplicarse.
+          {result.error} Se guardaron {count.format(saved)} de {count.format(total)} {nouns.plural}. {nouns.retryNote}
         </p>
       )}
       <ul className="space-y-1 text-sm">
         <li className="flex items-center gap-2">
           <CheckIcon className="size-4 text-primary" aria-hidden />
-          <span><strong className="tabular-nums">{count.format(result.created)}</strong> productos nuevos</span>
+          <span><strong className="tabular-nums">{count.format(result.created)}</strong> {nouns.created}</span>
         </li>
         <li className="flex items-center gap-2">
           <CheckIcon className="size-4 text-primary" aria-hidden />
-          <span><strong className="tabular-nums">{count.format(result.updated)}</strong> productos actualizados</span>
+          <span><strong className="tabular-nums">{count.format(result.updated)}</strong> {nouns.updated}</span>
         </li>
         {result.brandsCreated.length > 0 && (
           <li className="break-words">Marcas creadas: {result.brandsCreated.join(", ")}. Configura su mensualidad en Marcas.</li>
@@ -238,8 +279,8 @@ export function ImportOutcome({ result, total, onReset }: { result: ImportResult
       </ul>
       <IssueList issues={result.issues} title={`${count.format(result.issues.length)} filas no se importaron`} />
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Link href="/inventario" className="sm:flex-1">
-          <Button variant="cta" className="h-11 w-full">Ver inventario</Button>
+        <Link href={nouns.backHref} className="sm:flex-1">
+          <Button variant="cta" className="h-11 w-full">{nouns.backLabel}</Button>
         </Link>
         <Button variant="outline" className="h-11" onClick={onReset}>Importar otro archivo</Button>
       </div>
