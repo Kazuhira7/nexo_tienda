@@ -10,6 +10,7 @@ Una tienda colectiva amiga del dueño usa ventti con su negocio real para probar
   - deja funcionar «Liquidar»;
   - guarda cómo se calculó cada liquidación.
 - [ ] **Saber cómo cobra ella a sus marcas:** cuota fija, comisión (%), las dos o ninguna, y si liquida por quincena o por mes.
+- [ ] **Si la cuota es mensual y ella liquida por quincena:** la cuota se cobraría dos veces al mes. En ese caso, o se pone la mitad por quincena, o se elige liquidar por mes.
 - [ ] **Decidir cuánto tiempo es gratis para ella.** La prueba normal dura 14 días; desde el panel de administración se puede extender.
 
 ## Mensaje para enviarle (sin emojis)
@@ -35,7 +36,8 @@ Una tienda colectiva amiga del dueño usa ventti con su negocio real para probar
 
 ## Lo que todavía no debe usar
 
-- **Liquidaciones**, hasta que se publiquen el arreglo y la migración 026. Antes de eso, el botón «Liquidar» falla y la comisión no se calcula. La primera quincena cierra el 15 de diciembre: tiene que estar publicado antes.
+- **Liquidaciones**, hasta que se apliquen la migración 026 y la publicación. El arreglo ya está en la rama: calcula la comisión y la cuota, y pagar deja cuadrado el estado de cuenta de la marca. La primera quincena cierra el 15 de diciembre, así que tiene que estar publicado antes.
+- **Cuotas a mano:** no cargarlas desde «Movimiento» si ella va a usar Liquidaciones, porque la liquidación ya carga la cuota del periodo y se duplicaría.
 
 ## Cómo recogemos lo que le pase
 
