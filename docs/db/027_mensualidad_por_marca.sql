@@ -1,6 +1,6 @@
 -- ============================================================
 -- 027_mensualidad_por_marca.sql — cada marca paga su mensualidad un día distinto (dic 2026)
--- NO APLICADA TODAVÍA: requiere permiso del dueño (Gold Standard §1.4).
+-- Aplicada el 2 de diciembre de 2026 con permiso del dueño (Supabase MCP).
 --
 -- El colectivo del piloto liquida ventas por quincena, pero cobra la mensualidad de cada marca
 -- una sola vez al mes: a unas el día 1 y a otras el día 15, según cuándo entraron.
