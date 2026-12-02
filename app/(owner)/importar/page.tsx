@@ -9,11 +9,11 @@ export default async function ImportarPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold">Importar inventario</h1>
+        <h1 className="text-2xl font-bold">Importar desde Excel (CSV)</h1>
         <p className="text-sm text-muted-foreground mt-1">
           {useBrands
-            ? "Sube un archivo CSV para cargar productos de varias marcas a la vez."
-            : "Sube un archivo CSV (puedes guardarlo desde Excel) para cargar todos tus productos de una vez."}
+            ? "Carga de una vez los productos de todas las marcas desde una hoja de Excel."
+            : "Carga de una vez todos tus productos desde una hoja de Excel."}
         </p>
       </div>
       <CSVImporter useBrands={useBrands} />
