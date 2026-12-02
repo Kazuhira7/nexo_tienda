@@ -1,6 +1,6 @@
 -- ============================================================
 -- 029_mensualidad_aparte.sql — cómo paga cada marca su mensualidad (dic 2026)
--- NO APLICADA TODAVÍA: requiere permiso del dueño (Gold Standard §1.4).
+-- Aplicada el 2 de diciembre de 2026 con permiso del dueño (Supabase MCP).
 --
 -- Algunas marcas del colectivo prefieren depositar o transferir su mensualidad
 -- en lugar de que se la descuenten de sus ventas.
