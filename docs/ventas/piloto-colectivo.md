@@ -4,43 +4,41 @@ Una tienda colectiva amiga del dueño usa ventti con su negocio real para probar
 
 ## Antes de mandarle el enlace
 
-- [ ] **Publicar los arreglos de la rama.** Hoy producción todavía tiene la forma de pago en efectivo ya marcada al vender.
-- [ ] **Aplicar la migración 026** (con permiso del dueño). Hace tres cosas:
-  - quita a las marcas la posibilidad de cambiar precios y stock;
-  - deja funcionar «Liquidar»;
-  - guarda cómo se calculó cada liquidación.
-- [ ] **Saber cómo cobra ella a sus marcas:** cuota fija, comisión (%), las dos o ninguna, y si liquida por quincena o por mes.
-- [ ] **Si la cuota es mensual y ella liquida por quincena:** la cuota se cobraría dos veces al mes. En ese caso, o se pone la mitad por quincena, o se elige liquidar por mes.
-- [ ] **Decidir cuánto tiempo es gratis para ella.** La prueba normal dura 14 días; desde el panel de administración se puede extender.
+- [x] Publicado: cobro sin forma de pago por omisión, importador nuevo, liquidaciones, mensualidad por marca y Ayuda (2 de diciembre).
+- [x] Migraciones 026 y 027 aplicadas con permiso del dueño.
+- [x] Cómo cobra ella: una **mensualidad por marca**, descontada de sus ventas, **una vez al mes**: a unas marcas el día 1 y a otras el día 15. El reporte de ventas es **quincenal**. Liquida el **16** (la quincena del 1 al 15) y el **1** (la del 16 al fin de mes).
+- [ ] En **Configuración**, elegir el modelo «Mensualidad por marca» y la frecuencia «Quincenal».
+- [ ] Al crear cada marca, poner su **mensualidad** y el **día en que se cobra (1 o 15)**.
+- [ ] Decidir cuánto tiempo es gratis para ella (la prueba normal dura 14 días; se extiende desde el panel de administración).
 
 ## Mensaje para enviarle (sin emojis)
 
 > Hola. Te paso ventti para que lo pruebes en tu tienda. Entra aquí y crea tu negocio eligiendo «Tienda colectiva»: https://nexo-tienda.vercel.app/registro
 >
 > Al entrar vas a ver «Primeros pasos» en el Inicio. Ese es el orden:
-> 1. Crea tus marcas, cada una con su cuota o comisión.
+> 1. Crea tus marcas, cada una con su mensualidad y el día en que la cobras (1 o 15).
 > 2. Carga tus productos. Te paso una plantilla de Excel, o la descargas en Importar.
 > 3. Dale acceso a cada marca para que vea sus ventas.
 > 4. Haz tu primera venta.
 >
-> Cualquier cosa que no se entienda o que falle, mándame captura por aquí. Eso es justo lo que necesitamos.
+> En cada pantalla hay un botón «Ayuda» (en el celular es el signo ? de arriba): ahí ves cómo se usa esa pantalla y me puedes mandar una pregunta o una falla directo por WhatsApp. Si es una falla, adjunta una captura. Eso es justo lo que necesitamos.
 
 ## Lo que ella necesita tener a mano
 
-- **Lista de marcas:** nombre, contacto, teléfono, y la cuota o el % de comisión de cada una.
+- **Lista de marcas:** nombre, contacto, teléfono, mensualidad y día de cobro (1 o 15) de cada una.
 - **Inventario en Excel** con estas columnas:
   - **obligatorias:** `marca`, `codigo`, `nombre`, `precio`;
   - **opcionales:** `costo`, `stock`, `descripcion`.
 
   Se guarda desde Excel con «Archivo → Guardar como → CSV».
 
-## Lo que todavía no debe usar
+## Cuidados
 
-- **Liquidaciones**, hasta que se apliquen la migración 026 y la publicación. El arreglo ya está en la rama: calcula la comisión y la cuota, y pagar deja cuadrado el estado de cuenta de la marca. La primera quincena cierra el 15 de diciembre, así que tiene que estar publicado antes.
-- **Cuotas a mano:** no cargarlas desde «Movimiento» si ella va a usar Liquidaciones, porque la liquidación ya carga la cuota del periodo y se duplicaría.
+- **No cargar la mensualidad a mano** desde «Movimiento» si usa Liquidaciones: la liquidación ya la descuenta en la quincena que le toca a cada marca, y se duplicaría.
+- **Liquidar al día siguiente del cierre** (el 16 y el 1), para que entren todas las ventas del último día.
 
 ## Cómo recogemos lo que le pase
 
-- Cada captura o queja se anota en `docs/auditoria/` con la fecha, la pantalla y lo que esperaba que pasara.
+- Lo que mande desde «Ayuda» llega por WhatsApp con el negocio, la pantalla y el equipo. Cada caso se anota en `docs/auditoria/` con la fecha y lo que esperaba que pasara.
 - Una vez por semana se revisa con ella: qué usó, qué le estorbó y qué le falta.
 - Lo que bloquee su venta del día se arregla primero, antes que cualquier mejora de diseño.
