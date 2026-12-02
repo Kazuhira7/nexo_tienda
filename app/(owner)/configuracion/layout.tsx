@@ -7,8 +7,9 @@ export default async function ConfiguracionLayout({ children }: { children: Reac
 
   const sections: SettingsSection[] = [
     { href: "/configuracion",             label: "General",            desc: "Nombre, moneda y cobros",    icon: "general" },
-    { href: "/configuracion/marca",       label: restaurant ? "Marca y ticket" : "Marca", desc: restaurant ? "Logo, color y tickets" : "Logo, eslogan y color", icon: "marca" },
-    ...(restaurant ? [{ href: "/configuracion/carta", label: "Carta digital y QR", desc: "Menú público y tarjetas", icon: "carta" } as const] : []),
+    { href: "/configuracion/marca",       label: "Marca y ticket",     desc: "Logo, color y recibos",      icon: "marca" },
+    { href: "/configuracion/carta",       label: restaurant ? "Carta digital y QR" : "Página pública y QR",
+      desc: restaurant ? "Menú público y tarjetas" : "Tus productos en internet", icon: "carta" },
     { href: "/configuracion/suscripcion", label: "Suscripción",        desc: "Tu plan y pagos",            icon: "suscripcion" },
     { href: "/configuracion/sistema",     label: "Sistema",            desc: "Dispositivo y soporte",      icon: "sistema" },
   ];
