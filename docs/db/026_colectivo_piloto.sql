@@ -1,6 +1,6 @@
 -- ============================================================
 -- 026_colectivo_piloto.sql — preparar el colectivo para el piloto real (dic 2026)
--- NO APLICADA TODAVÍA: requiere permiso del dueño (Gold Standard §1.4).
+-- Aplicada el 2 de diciembre de 2026 con permiso del dueño (Supabase MCP).
 -- ============================================================
 
 -- 1. Las marcas solo leen sus productos; precio, stock y altas los maneja la dueña.
