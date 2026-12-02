@@ -4,11 +4,12 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
+import { friendlyDbError } from "@/lib/db-errors";
 
 const Schema = z.object({
-  email:     z.string().email("Correo inválido"),
-  password:  z.string().min(8, "Mínimo 8 caracteres"),
-  full_name: z.string().min(1, "El nombre es requerido"),
+  email:     z.string().trim().toLowerCase().email("Ese correo no es válido. Revísalo e inténtalo de nuevo."),
+  password:  z.string().min(8, "La contraseña necesita al menos 8 caracteres."),
+  full_name: z.string().trim().min(1, "Escribe el nombre de la persona."),
 });
 
 export async function createBrandUser(brandId: string, formData: FormData) {
@@ -18,11 +19,11 @@ export async function createBrandUser(brandId: string, formData: FormData) {
   // The service role skips RLS: check here that the caller owns the business and the brand is theirs
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "No autenticado" };
+  if (!user) return { error: "Tu sesión se cerró. Vuelve a entrar e inténtalo de nuevo." };
   const { data: me } = await supabase.from("profiles").select("role, organization_id").eq("id", user.id).single();
-  if (me?.role !== "owner" || !me.organization_id) return { error: "Solo la dueña puede crear accesos de marca" };
+  if (me?.role !== "owner" || !me.organization_id) return { error: "Solo la dueña del negocio puede dar acceso a las marcas." };
   const { data: brand } = await supabase.from("brands").select("id").eq("id", brandId).maybeSingle();
-  if (!brand) return { error: "Marca no encontrada" };
+  if (!brand) return { error: "No encontramos esa marca. Recarga la página e inténtalo de nuevo." };
 
   const admin = createAdminClient();
   const orgId = me.organization_id;
@@ -33,7 +34,7 @@ export async function createBrandUser(brandId: string, formData: FormData) {
     email_confirm: true,
   });
 
-  if (authError) return { error: authError.message };
+  if (authError) return { error: friendlyDbError(authError, "dar acceso a marca: crear usuario") };
 
   const { error: profileError } = await admin.from("profiles").insert({
     id:              authData.user.id,
@@ -45,9 +46,10 @@ export async function createBrandUser(brandId: string, formData: FormData) {
 
   if (profileError) {
     await admin.auth.admin.deleteUser(authData.user.id);
-    return { error: profileError.message };
+    return { error: friendlyDbError(profileError, "dar acceso a marca: crear perfil") };
   }
 
   revalidatePath("/marcas");
-  return { success: true };
+  // The password is not stored nor returned: the dialog already has what the owner typed
+  return { success: true, email: parsed.data.email };
 }

@@ -1,93 +1,201 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { getOrgId } from "@/lib/supabase/get-org";
 import { getOrgContext } from "@/lib/org-context";
+import { friendlyDbError } from "@/lib/db-errors";
+import {
+  brandKey, cleanBrandName, IMPORT_BATCH_SIZE, MAX_PRICE, MAX_STOCK,
+  type ImportPreviewData, type ImportResult, type ImportRow,
+} from "@/lib/inventory-import";
 
-export interface ImportRow {
-  brand_name:     string;
-  code:           string;
-  name:           string;
-  price:          number;
-  cost?:          number;
-  stock_quantity?: number;
-  description?:   string;
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+const LOOKUP_CHUNK = 150;   // codes per "in (...)" query: keeps the request URL short
+const INSERT_CHUNK = 100;
+const UPDATE_PARALLEL = 8;
+
+const Money = z.number().finite().min(0).max(MAX_PRICE).nullable();
+
+const RowSchema = z.object({
+  line:           z.number().int().min(1),
+  brand_name:     z.string().max(120),
+  code:           z.string().trim().min(1).max(80),
+  name:           z.string().trim().min(1).max(200),
+  price:          Money,
+  cost:           Money,
+  stock_quantity: z.number().int().min(0).max(MAX_STOCK).nullable(),
+  description:    z.string().max(2000).nullable(),
+});
+
+const PreviewSchema = z.object({
+  codes:      z.array(z.string().max(80)).max(20_000),
+});
+
+async function ownerContext(supabase: Supabase): Promise<{ error: string } | { orgId: string; useBrands: boolean }> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Tu sesión se cerró. Vuelve a entrar e inténtalo de nuevo." };
+  const { data: me } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  if (me?.role !== "owner") return { error: "Solo la dueña del negocio puede importar inventario." };
+  const { orgId, modules } = await getOrgContext();
+  if (!orgId) return { error: "Tu sesión se cerró. Vuelve a entrar e inténtalo de nuevo." };
+  if (!modules.includes("inventory")) return { error: "Tu negocio no tiene inventario activado." };
+  return { orgId, useBrands: modules.includes("brands") };
 }
 
-export interface ImportResult {
-  imported: number;
-  skipped:  number;
-  errors:   string[];
+function chunks<T>(list: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
 }
 
-export async function importProducts(rows: ImportRow[]): Promise<ImportResult> {
+/** code → product id, for the codes of the file that already exist in this business. */
+async function existingProducts(
+  supabase: Supabase, orgId: string, codes: string[],
+): Promise<{ error: string } | { found: Map<string, string> }> {
+  const found = new Map<string, string>();
+  for (const part of chunks([...new Set(codes)], LOOKUP_CHUNK)) {
+    const { data, error } = await supabase
+      .from("products").select("id, code").eq("organization_id", orgId).in("code", part);
+    if (error) return { error: friendlyDbError(error, "importar: buscar productos") };
+    for (const p of data ?? []) found.set(p.code, p.id);
+  }
+  return { found };
+}
+
+/** Read-only: what the file will create and update. Nothing is written. */
+export async function previewImport(input: { codes: string[] }): Promise<ImportPreviewData | { error: string }> {
+  const parsed = PreviewSchema.safeParse(input);
+  if (!parsed.success) return { error: "El archivo es demasiado grande. Divídelo en partes de hasta 20,000 productos." };
+
   const supabase = await createClient();
-  const orgId = await getOrgId();
-  const result: ImportResult = { imported: 0, skipped: 0, errors: [] };
-  const { modules } = await getOrgContext();
-  if (!modules.includes("inventory")) return { ...result, errors: ["Tu negocio no tiene inventario activado"] };
-  const useBrands = modules.includes("brands");
+  const ctx = await ownerContext(supabase);
+  if ("error" in ctx) return { error: ctx.error };
 
-  const { data: existingBrands } = useBrands
-    ? await supabase.from("brands").select("id, name")
-    : { data: [] as { id: string; name: string }[] };
+  const products = await existingProducts(supabase, ctx.orgId, parsed.data.codes);
+  if ("error" in products) return { error: products.error };
 
-  const brandMap = new Map(existingBrands?.map((b) => [b.name.toLowerCase().trim(), b.id]) ?? []);
+  let brands: { name: string; active: boolean }[] = [];
+  if (ctx.useBrands) {
+    const { data, error } = await supabase
+      .from("brands").select("name, active").eq("organization_id", ctx.orgId).order("name");
+    if (error) return { error: friendlyDbError(error, "importar: leer marcas") };
+    brands = data ?? [];
+  }
 
-  for (const row of rows) {
-    try {
-      if ((useBrands && !row.brand_name?.trim()) || !row.code?.trim() || !row.name?.trim()) {
-        result.skipped++;
-        continue;
+  return { existingCodes: [...products.found.keys()], brands };
+}
+
+/**
+ * Imports one batch of rows (the screen sends the file in batches of IMPORT_BATCH_SIZE).
+ * Empty values keep what the product already has; `active` is never changed on existing products;
+ * brands missing from the business are created only if listed in `confirmedNewBrands`.
+ */
+export async function importProducts(rows: ImportRow[], confirmedNewBrands: string[]): Promise<ImportResult> {
+  const result: ImportResult = { created: 0, updated: 0, brandsCreated: [], issues: [] };
+  const parsedRows = z.array(RowSchema).max(IMPORT_BATCH_SIZE).safeParse(rows);
+  if (!parsedRows.success) {
+    return { ...result, error: "Hay datos que no se pudieron leer. Vuelve a cargar el archivo e inténtalo de nuevo." };
+  }
+
+  const supabase = await createClient();
+  const ctx = await ownerContext(supabase);
+  if ("error" in ctx) return { ...result, error: ctx.error };
+  const { orgId, useBrands } = ctx;
+  const skip = (row: ImportRow, message: string) => result.issues.push({ line: row.line, code: row.code, message });
+
+  // 1. Brands: existing ones by name; new ones only if the owner confirmed them
+  const brandIds = new Map<string, string>();
+  let valid: ImportRow[] = parsedRows.data;
+  if (useBrands) {
+    const { data: brands, error } = await supabase.from("brands").select("id, name").eq("organization_id", orgId);
+    if (error) return { ...result, error: friendlyDbError(error, "importar: leer marcas") };
+    for (const b of brands ?? []) brandIds.set(brandKey(b.name), b.id);
+
+    const confirmed = new Set(confirmedNewBrands.map(brandKey));
+    const toCreate = new Map<string, string>();
+    for (const row of valid) {
+      const key = brandKey(row.brand_name);
+      if (key && !brandIds.has(key) && confirmed.has(key)) toCreate.set(key, cleanBrandName(row.brand_name));
+    }
+    if (toCreate.size > 0) {
+      const { data: created, error: brandError } = await supabase
+        .from("brands")
+        .insert([...toCreate.values()].map((name) => ({ name, organization_id: orgId })))
+        .select("id, name");
+      if (brandError) return { ...result, error: friendlyDbError(brandError, "importar: crear marcas") };
+      for (const b of created ?? []) {
+        brandIds.set(brandKey(b.name), b.id);
+        result.brandsCreated.push(b.name);
       }
+    }
 
-      const brandKey = useBrands ? row.brand_name.toLowerCase().trim() : "";
-      let brandId: string | null = useBrands ? brandMap.get(brandKey) ?? null : null;
-
-      if (useBrands && !brandId) {
-        const { data: newBrand, error } = await supabase
-          .from("brands")
-          .insert({ name: row.brand_name.trim(), organization_id: orgId })
-          .select("id")
-          .single();
-
-        if (error || !newBrand) {
-          result.errors.push(`Error creando marca "${row.brand_name}": ${error?.message}`);
-          result.skipped++;
-          continue;
-        }
-        brandId = newBrand.id;
-        brandMap.set(brandKey, newBrand.id);
+    valid = valid.filter((row) => {
+      if (!row.brand_name.trim()) { skip(row, "Falta la marca."); return false; }
+      if (!brandIds.has(brandKey(row.brand_name))) {
+        skip(row, `La marca «${row.brand_name}» no existe y no se confirmó en la vista previa. Vuelve a cargar el archivo.`);
+        return false;
       }
+      return true;
+    });
+  }
+  const brandOf = (row: ImportRow) => (useBrands ? brandIds.get(brandKey(row.brand_name)) ?? null : null);
 
-      const { error: productError } = await supabase
-        .from("products")
-        .upsert({
-          organization_id:     orgId,
-          brand_id:            brandId,
-          code:                row.code.trim(),
-          name:                row.name.trim(),
-          price:               Math.max(0, row.price || 0),
-          cost:                row.cost ? Math.max(0, row.cost) : null,
-          stock_quantity:      Math.max(0, row.stock_quantity || 0),
-          description:         row.description?.trim() || null,
-          active:              true,
-        }, { onConflict: "organization_id,code" });
+  // 2. Which rows are new and which update an existing product
+  const lookup = await existingProducts(supabase, orgId, valid.map((r) => r.code));
+  if ("error" in lookup) return { ...result, error: lookup.error };
+  const creates = valid.filter((r) => !lookup.found.has(r.code));
+  const updates = valid.filter((r) => lookup.found.has(r.code));
 
-      if (productError) {
-        result.errors.push(`Error en "${row.code}": ${productError.message}`);
-        result.skipped++;
-      } else {
-        result.imported++;
-      }
-    } catch {
-      result.errors.push(`Error procesando fila con código "${row.code}"`);
-      result.skipped++;
+  // 3. New products: active, stock 0 when the file doesn't say
+  const insertable = creates.filter((row) => {
+    if (row.price === null) { skip(row, "Es un producto nuevo y no tiene precio."); return false; }
+    return true;
+  });
+  const toInsert = (row: ImportRow) => ({
+    organization_id: orgId,
+    brand_id:        brandOf(row),
+    code:            row.code.trim(),
+    name:            row.name.trim(),
+    price:           row.price ?? 0,
+    cost:            row.cost,
+    stock_quantity:  row.stock_quantity ?? 0,
+    description:     row.description?.trim() || null,
+    active:          true,
+  });
+  for (const part of chunks(insertable, INSERT_CHUNK)) {
+    const { error } = await supabase.from("products").insert(part.map(toInsert));
+    if (!error) { result.created += part.length; continue; }
+    // One bad row rejects the whole batch: retry one by one to say exactly which one failed
+    for (const row of part) {
+      const { error: rowError } = await supabase.from("products").insert(toInsert(row));
+      if (rowError) skip(row, friendlyDbError(rowError, `importar: crear ${row.code}`));
+      else result.created++;
     }
   }
 
+  // 4. Existing products: only the values the file brings; never `active`, never an empty cell
+  const toUpdate = (row: ImportRow) => ({
+    name: row.name.trim(),
+    ...(useBrands ? { brand_id: brandOf(row) } : {}),
+    ...(row.price !== null ? { price: row.price } : {}),
+    ...(row.cost !== null ? { cost: row.cost } : {}),
+    ...(row.stock_quantity !== null ? { stock_quantity: row.stock_quantity } : {}),
+    ...(row.description?.trim() ? { description: row.description.trim() } : {}),
+  });
+  for (const part of chunks(updates, UPDATE_PARALLEL)) {
+    await Promise.all(part.map(async (row) => {
+      const { error } = await supabase
+        .from("products").update(toUpdate(row))
+        .eq("id", lookup.found.get(row.code)!).eq("organization_id", orgId);
+      if (error) skip(row, friendlyDbError(error, `importar: actualizar ${row.code}`));
+      else result.updated++;
+    }));
+  }
+
+  result.issues.sort((a, b) => a.line - b.line);
   revalidatePath("/inventario");
-  revalidatePath("/marcas");
+  if (useBrands) revalidatePath("/marcas");
   return result;
 }

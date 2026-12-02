@@ -78,7 +78,7 @@ export default async function MarcasPage() {
                           <Button variant="ghost" size="sm" className="text-primary">Estado de cuenta</Button>
                         </Link>
                         <UserDialog brandId={brand.id} brandName={brand.name}
-                          trigger={<Button variant="ghost" size="sm" className="text-muted-foreground">+ Usuario</Button>} />
+                          trigger={<Button variant="ghost" size="sm" className="text-muted-foreground">Dar acceso a la marca</Button>} />
                         <BrandDialog brand={brand}
                           trigger={<Button variant="ghost" size="sm">Editar</Button>} />
                       </div>
@@ -110,7 +110,7 @@ export default async function MarcasPage() {
                 </Link>
                 <div className="flex gap-2 pt-1 border-t">
                   <UserDialog brandId={brand.id} brandName={brand.name}
-                    trigger={<Button variant="outline" size="sm" className="flex-1">+ Usuario</Button>} />
+                    trigger={<Button variant="outline" size="sm" className="flex-1">Dar acceso a la marca</Button>} />
                   <BrandDialog brand={brand}
                     trigger={<Button variant="outline" size="sm" className="flex-1">Editar</Button>} />
                 </div>
