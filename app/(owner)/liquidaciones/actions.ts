@@ -168,7 +168,7 @@ export async function createSettlement(brandId: string, periodStart: string, per
         amount:          b.fee,
         method:          null,
         occurred_on:     localDateString(timezone),
-        notes:           `Cuota del periodo ${periodLabel(periodStart, periodEnd)}`,
+        notes:           `Mensualidad del periodo ${periodLabel(periodStart, periodEnd)}`,
       });
       if (error) return await undoOrRetry(created, settlementId);
     }
@@ -183,8 +183,8 @@ export async function createSettlement(brandId: string, periodStart: string, per
     revalidate(brandId);
     return {
       error: isNew
-        ? "No pudimos registrar la cuota de la marca, así que no guardamos la liquidación. Intenta de nuevo."
-        : "Guardamos los montos pero no la cuota de la marca. Toca «Volver a liquidar» para completarla.",
+        ? "No pudimos registrar la mensualidad de la marca, así que no guardamos la liquidación. Intenta de nuevo."
+        : "Guardamos los montos pero no la mensualidad de la marca. Toca «Volver a liquidar» para completarla.",
     };
   }
 }
@@ -247,7 +247,7 @@ export async function markSettlementPaid(
     rows.push({
       organization_id: orgId, brand_id: s.brand_id, settlement_id: s.id,
       type: "fee_payment", amount: pay.feeDiscounted, method: parsed.data.method, occurred_on: date,
-      notes: `Cuota descontada de la liquidación ${label}`,
+      notes: `Mensualidad descontada de la liquidación ${label}`,
     });
   }
 

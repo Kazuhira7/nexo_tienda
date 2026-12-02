@@ -11,9 +11,9 @@ import type { Database } from "@/types/database";
 type Org = Database["public"]["Tables"]["organizations"]["Row"];
 
 const MODEL_INFO = {
-  space_fee:  { label: "Cuota por espacio", desc: "Se cobra una tarifa fija a cada marca por su espacio en la tienda" },
+  space_fee:  { label: "Mensualidad por marca", desc: "Cada marca paga una mensualidad fija por su espacio en la tienda" },
   commission: { label: "Comisión por venta", desc: "Se cobra un porcentaje de las ventas de cada marca" },
-  both:       { label: "Cuota + Comisión", desc: "Se cobran ambos: tarifa fija de espacio más comisión sobre ventas" },
+  both:       { label: "Mensualidad + comisión", desc: "Se cobran ambos: mensualidad fija más comisión sobre ventas" },
   none:       { label: "Sin cobro", desc: "No se aplica ningún cargo a las marcas" },
 };
 

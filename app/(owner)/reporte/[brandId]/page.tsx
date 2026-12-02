@@ -240,7 +240,7 @@ export default async function ReportePage({ params, searchParams }: Props) {
             )}
             {showFee && (
               <div className="flex justify-between gap-3">
-                <dt className="text-gray-600">Cuota por espacio</dt>
+                <dt className="text-gray-600">Mensualidad</dt>
                 <dd>−{fmt(b.fee)}</dd>
               </div>
             )}

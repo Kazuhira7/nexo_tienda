@@ -61,8 +61,8 @@ export default function LiquidarButton({
 
           {preview.net < 0 && (
             <p className="text-sm text-amber-700 dark:text-amber-400">
-              La cuota es mayor que lo que le toca por sus ventas. Al pagar, se descuenta lo que alcance
-              y la marca queda debiendo {fmt(-preview.net)} de cuota.
+              La mensualidad es mayor que lo que le toca por sus ventas. Al pagar, se descuenta lo que alcance
+              y la marca queda debiendo {fmt(-preview.net)} de mensualidad.
             </p>
           )}
           <p className="text-sm text-muted-foreground">

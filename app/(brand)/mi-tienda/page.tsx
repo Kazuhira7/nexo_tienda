@@ -154,7 +154,7 @@ export default async function BrandDashboard({ searchParams }: Props) {
             )}
             {showFee && (
               <div className="flex items-center justify-between gap-3">
-                <p className="text-muted-foreground">Cuota por espacio cada periodo</p>
+                <p className="text-muted-foreground">Mensualidad (una vez al mes)</p>
                 <p className="font-semibold tabular-nums">{fmt(Number(brand!.space_fee))}</p>
               </div>
             )}

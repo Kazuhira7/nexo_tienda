@@ -316,14 +316,14 @@ export const GUIDES: Guide[] = [
     summary: "Lo que le debes a una marca, su mensualidad pendiente y cada movimiento de dinero con ella.",
     steps: [
       "Mira «Por pagar a la marca»: lo vendido, menos comisión, menos lo que ya le pagaste.",
-      "Mira «Cuota pendiente»: lo cargado de mensualidad menos lo que la marca ya pagó.",
+      "Mira «Mensualidad pendiente»: lo cargado de mensualidad menos lo que la marca ya pagó.",
       "Para dinero fuera de una liquidación, toca «Movimiento» y elige el tipo.",
       "Escribe el monto, elige el método de pago y la fecha, y toca «Registrar».",
       "Revisa abajo «Liquidaciones»: cada periodo dice «Pagada» o «Falta pagar».",
     ],
     tips: [
       "El pago de una liquidación se registra en Liquidaciones con «Marcar pagada», no aquí.",
-      "«Cargar cuota» es solo para cobros extra: la mensualidad ya se carga al liquidar.",
+      "«Cargar mensualidad» es solo para cobros extra: la mensualidad ya se carga al liquidar.",
       "Los movimientos que vienen de una liquidación no se borran uno por uno.",
     ],
   },
@@ -467,7 +467,7 @@ export const GUIDES: Guide[] = [
     summary: "El nombre, la moneda, cómo les cobras a las marcas y cada cuánto liquidas.",
     steps: [
       "Revisa el «Nombre del negocio», la moneda y la «Tasa de cambio».",
-      "En «Modelo de cobro a marcas» elige cuota, comisión, las dos o «Sin cobro».",
+      "En «Modelo de cobro a marcas» elige mensualidad, comisión, las dos o «Sin cobro».",
       "En «Periodo de liquidación» elige «Quincenal» o «Mensual».",
       "Toca «Guardar configuración».",
     ],
@@ -715,8 +715,8 @@ export const GUIDES: Guide[] = [
     summary: "Lo que la tienda te debe, tu mensualidad pendiente y cada pago entre ustedes.",
     steps: [
       "Mira «Por cobrar a la tienda»: lo vendido, menos comisión, menos lo que ya recibiste.",
-      "Mira «Cuota pendiente de pagar»: mensualidad cargada menos lo que ya pagaste.",
-      "Revisa los movimientos: pagos recibidos, cuotas cargadas y cuotas pagadas.",
+      "Mira «Mensualidad pendiente de pagar»: mensualidad cargada menos lo que ya pagaste.",
+      "Revisa los movimientos: pagos recibidos, mensualidades cargadas y mensualidades pagadas.",
       "Revisa las liquidaciones: cada periodo dice «Pagada» o «Por pagarte».",
     ],
     tips: [

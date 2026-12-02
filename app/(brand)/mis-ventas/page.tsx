@@ -99,7 +99,7 @@ export default async function MisVentasPage({ searchParams }: Props) {
             Ventas {fmt(settlement.gross_sales)}
             {Number(settlement.commission_amount) > 0 &&
               ` · comisión ${fmt(settlement.commission_amount)} (${rateLabel(Number(settlement.commission_rate))})`}
-            {Number(settlement.space_fee_amount) > 0 && ` · cuota ${fmt(settlement.space_fee_amount)}`}
+            {Number(settlement.space_fee_amount) > 0 && ` · mensualidad ${fmt(settlement.space_fee_amount)}`}
             {Number(settlement.net_payout) < 0
               ? ` · le debes a la tienda ${fmt(-settlement.net_payout)}`
               : ` · neto ${fmt(settlement.net_payout)}`}

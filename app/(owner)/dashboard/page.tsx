@@ -48,7 +48,7 @@ export default async function OwnerDashboard() {
 
   // Day-one guide for a new store or collective; disappears once every step is done
   const steps: FirstStep[] = [
-    ...(showBrands ? [{ title: "Crea tus marcas", hint: "Cada marca con su nombre, contacto y cuota.", href: "/marcas", done: (brandsCount ?? 0) > 0 }] : []),
+    ...(showBrands ? [{ title: "Crea tus marcas", hint: "Cada marca con su nombre, contacto y mensualidad.", href: "/marcas", done: (brandsCount ?? 0) > 0 }] : []),
     { title: "Carga tus productos", hint: "Desde Excel de una vez, o uno por uno en Inventario.", href: "/importar", done: (productsCount ?? 0) > 0 },
     ...(showBrands ? [{ title: "Dale acceso a cada marca", hint: "Para que vea sus ventas y su estado de cuenta.", href: "/marcas", done: (brandUsersCount ?? 0) > 0 }] : []),
     { title: "Haz tu primera venta", hint: "Busca el producto, elige cómo paga el cliente y confirma.", href: "/ventas/nueva", done: (salesEver ?? 0) > 0 },

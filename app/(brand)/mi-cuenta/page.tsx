@@ -9,8 +9,8 @@ import type { BrandPaymentType } from "@/types/database";
 
 const TYPE_META: Record<BrandPaymentType, { label: string; sign: "out" | "in"; tone: string }> = {
   payout:      { label: "Pago recibido de la tienda", sign: "in",  tone: "text-emerald-700 dark:text-emerald-400" },
-  fee_charge:  { label: "Cuota cargada",              sign: "out", tone: "text-amber-600 dark:text-amber-400" },
-  fee_payment: { label: "Cuota pagada",               sign: "out", tone: "text-foreground" },
+  fee_charge:  { label: "Mensualidad cargada",              sign: "out", tone: "text-amber-600 dark:text-amber-400" },
+  fee_payment: { label: "Mensualidad pagada",               sign: "out", tone: "text-foreground" },
 };
 
 const METHOD_LABEL: Record<string, string> = {
@@ -72,7 +72,7 @@ export default async function BrandAccountPage() {
       <div>
         <h1 className="text-2xl font-bold">Mi estado de cuenta</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Tus ventas, pagos y cuotas con la tienda, al día.
+          Tus ventas, pagos y mensualidades con la tienda, al día.
         </p>
       </div>
 
@@ -109,7 +109,7 @@ export default async function BrandAccountPage() {
         <Card>
           <CardHeader className="pb-1.5">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Cuota pendiente de pagar
+              Mensualidad pendiente de pagar
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -128,8 +128,8 @@ export default async function BrandAccountPage() {
         {[
           { label: "Ventas acumuladas",  value: ventasAcum },
           { label: "Pagos recibidos",    value: totalPayout },
-          { label: "Cuotas cargadas",    value: totalFeeCharge },
-          { label: "Cuotas pagadas",     value: totalFeePaid },
+          { label: "Mensualidades cargadas",    value: totalFeeCharge },
+          { label: "Mensualidades pagadas",     value: totalFeePaid },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border bg-card px-3 py-2.5">
             <p className="text-[11px] text-muted-foreground leading-tight">{s.label}</p>
@@ -193,7 +193,7 @@ export default async function BrandAccountPage() {
                   <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
                     Ventas {fmt(s.gross_sales)}
                     {Number(s.commission_amount) > 0 && ` · comisión ${fmt(s.commission_amount)} (${rateLabel(Number(s.commission_rate))})`}
-                    {Number(s.space_fee_amount) > 0 && ` · cuota ${fmt(s.space_fee_amount)}`}
+                    {Number(s.space_fee_amount) > 0 && ` · mensualidad ${fmt(s.space_fee_amount)}`}
                     {Number(s.net_payout) < 0
                       ? ` · le debes a la tienda ${fmt(-s.net_payout)}`
                       : ` · neto ${fmt(s.net_payout)}`}

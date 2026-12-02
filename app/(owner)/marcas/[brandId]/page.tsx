@@ -16,8 +16,8 @@ import type { BrandPaymentType } from "@/types/database";
 
 const TYPE_META: Record<BrandPaymentType, { label: string; sign: "out" | "in"; tone: string }> = {
   payout:      { label: "Pago a la marca",  sign: "out", tone: "text-foreground" },
-  fee_charge:  { label: "Cuota cargada",    sign: "in",  tone: "text-amber-600 dark:text-amber-400" },
-  fee_payment: { label: "Cuota recibida",   sign: "in",  tone: "text-emerald-700 dark:text-emerald-400" },
+  fee_charge:  { label: "Mensualidad cargada",    sign: "in",  tone: "text-amber-600 dark:text-amber-400" },
+  fee_payment: { label: "Mensualidad recibida",   sign: "in",  tone: "text-emerald-700 dark:text-emerald-400" },
 };
 
 const METHOD_LABEL: Record<string, string> = {
@@ -134,7 +134,7 @@ export default async function BrandAccountPage({ params }: Props) {
         <Card>
           <CardHeader className="pb-1.5">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Cuota pendiente
+              Mensualidad pendiente
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -153,8 +153,8 @@ export default async function BrandAccountPage({ params }: Props) {
         {[
           { label: "Ventas acumuladas", value: ventasAcum },
           { label: "Pagado a la marca", value: totalPayout },
-          { label: "Cuotas cargadas",   value: totalFeeCharge },
-          { label: "Cuotas pagadas",    value: totalFeePaid },
+          { label: "Mensualidades cargadas",   value: totalFeeCharge },
+          { label: "Mensualidades pagadas",    value: totalFeePaid },
         ].map((s) => (
           <div key={s.label} className="rounded-xl border bg-card px-3 py-2.5">
             <p className="text-[11px] text-muted-foreground leading-tight">{s.label}</p>
@@ -222,7 +222,7 @@ export default async function BrandAccountPage({ params }: Props) {
                   <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
                     Ventas {fmt(s.gross_sales)}
                     {Number(s.commission_amount) > 0 && ` · comisión ${fmt(s.commission_amount)} (${rateLabel(Number(s.commission_rate))})`}
-                    {Number(s.space_fee_amount) > 0 && ` · cuota ${fmt(s.space_fee_amount)}`}
+                    {Number(s.space_fee_amount) > 0 && ` · mensualidad ${fmt(s.space_fee_amount)}`}
                     {Number(s.net_payout) < 0
                       ? ` · la marca debe ${fmt(-s.net_payout)}`
                       : ` · neto ${fmt(s.net_payout)}`}

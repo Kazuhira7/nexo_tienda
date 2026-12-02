@@ -1,4 +1,4 @@
-// Settlement breakdown (ventas · comisión · cuota · neto). No hooks: renders on server and client.
+// Settlement breakdown (ventas · comisión · mensualidad · neto). No hooks: renders on server and client.
 import { formatMoney } from "@/lib/money";
 import { rateLabel, type SettlementBreakdown } from "@/lib/settlement";
 import { cn } from "@/lib/utils";

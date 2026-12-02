@@ -161,7 +161,7 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
 
                   {shown.net < 0 && (
                     <p className="text-sm text-amber-700 dark:text-amber-400">
-                      Su cuota es mayor que lo que le toca por sus ventas: la marca te debe la diferencia.
+                      Su mensualidad es mayor que lo que le toca por sus ventas: la marca te debe la diferencia.
                     </p>
                   )}
                   {changed && (
@@ -181,7 +181,7 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
                     </p>
                   )}
                   {!settlement && !period.open && nothingToSettle && (
-                    <p className="text-sm text-muted-foreground">Sin ventas ni cuota en este periodo.</p>
+                    <p className="text-sm text-muted-foreground">Sin ventas ni mensualidad en este periodo.</p>
                   )}
 
                   <div className="flex flex-wrap gap-2">

@@ -15,8 +15,8 @@ import { BillingForm, PaymentForm, DeletePaymentButton, NoteForm } from "@/compo
 
 const CURRENCY_LABEL: Record<string, string> = { NIO: "C$ Córdoba", USD: "$ Dólar" };
 const MODEL_LABEL: Record<string, string> = {
-  space_fee: "Cuota por espacio", commission: "Comisión %",
-  both: "Cuota + Comisión", none: "Sin cobro",
+  space_fee: "Mensualidad", commission: "Comisión %",
+  both: "Mensualidad + comisión", none: "Sin cobro",
 };
 
 interface Props { params: Promise<{ orgId: string }> }
@@ -176,7 +176,7 @@ export default async function OrgDetailPage({ params }: Props) {
               <div>
                 <p className="font-medium text-sm">{b.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {b.space_fee > 0 && `Cuota: ${org.currency === "USD" ? "$" : "C$"}${b.space_fee}`}
+                  {b.space_fee > 0 && `Mensualidad: ${org.currency === "USD" ? "$" : "C$"}${b.space_fee}`}
                   {b.commission_rate > 0 && ` · Comisión: ${b.commission_rate}%`}
                 </p>
               </div>
