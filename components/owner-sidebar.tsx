@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ShoppingCartIcon, SettingsIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import UserMenu from "@/components/user-menu";
+import HelpButton from "@/components/help/help-button";
 import NavGroups from "@/components/nav-groups";
 import { NAV_SECTION_TONE, isNavActive, visibleNavItems } from "@/components/nav-items";
 import type { UserRole } from "@/types/database";
@@ -68,6 +69,7 @@ export default function OwnerSidebar({ userName, orgName, orgLogo, modules, role
 
       {/* Fondo del sidebar */}
       <div className="border-t border-white/10 px-3 py-3 space-y-1">
+        <HelpButton variant="sidebar" audience={role === "owner" ? "owner" : role === "brand" ? "brand" : "staff"} userName={userName} />
         {role === "owner" && (
           <Link href="/configuracion" className={linkClass("/configuracion")}>
             <SettingsIcon className={`size-4 shrink-0 ${NAV_SECTION_TONE.account.onDark}`} />
