@@ -10,11 +10,12 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { createBrandPayment } from "@/app/(owner)/marcas/[brandId]/actions";
+import { localDateString } from "@/lib/dates";
 import type { BrandPaymentType, PaymentMethod } from "@/types/database";
 
 const TYPES: { value: BrandPaymentType; label: string; hint: string }[] = [
   { value: "payout",      label: "Pago a la marca",  hint: "Le pagas a la marca lo vendido" },
-  { value: "fee_charge",  label: "Cargar cuota",     hint: "Registras una cuota a cobrar" },
+  { value: "fee_charge",  label: "Cargar cuota",     hint: "Solo cuotas extra: al liquidar ya se carga la del periodo" },
   { value: "fee_payment", label: "Cuota recibida",   hint: "La marca te pagó su cuota" },
 ];
 
@@ -28,15 +29,20 @@ interface Props {
   brandId:   string;
   spaceFee:  number;
   trigger:   React.ReactNode;
+  /** Today in the business's time zone (YYYY-MM-DD), computed on the server. */
+  today?:    string;
 }
 
-export default function PaymentDialog({ brandId, spaceFee, trigger }: Props) {
+export default function PaymentDialog({ brandId, spaceFee, trigger, today }: Props) {
+  // The business's local day; without it, the default zone (America/Managua), never UTC
+  const localToday = () => today ?? localDateString();
   const [open, setOpen]       = useState(false);
   const [pending, start]      = useTransition();
   const [type, setType]       = useState<BrandPaymentType>("payout");
   const [amount, setAmount]   = useState("");
-  const [method, setMethod]   = useState<PaymentMethod | null>(null); // the person picks it, never preset
-  const [date, setDate]       = useState(() => new Date().toISOString().split("T")[0]);
+  // Starts empty: the person picks how the money moved (no default method)
+  const [method, setMethod]   = useState<PaymentMethod | null>(null);
+  const [date, setDate]       = useState(localToday);
   const [notes, setNotes]     = useState("");
 
   function chooseType(t: BrandPaymentType) {
@@ -49,6 +55,10 @@ export default function PaymentDialog({ brandId, spaceFee, trigger }: Props) {
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (showMethod && !method) {
+      toast.error("Elige el método de pago.");
+      return;
+    }
     const amountNum = parseFloat(amount || "0") || 0;
     if (type !== "fee_charge" && !method) { toast.error("Elige cómo se pagó"); return; }
     start(async () => {
@@ -66,7 +76,7 @@ export default function PaymentDialog({ brandId, spaceFee, trigger }: Props) {
         toast.success("Movimiento registrado");
         setOpen(false);
         setAmount(""); setNotes(""); setType("payout"); setMethod(null);
-        setDate(new Date().toISOString().split("T")[0]);
+        setDate(localToday());
       }
     });
   }
@@ -136,7 +146,8 @@ export default function PaymentDialog({ brandId, spaceFee, trigger }: Props) {
                       key={m.value}
                       type="button"
                       onClick={() => setMethod(m.value)}
-                      className={`p-2.5 rounded-lg border-2 text-sm font-medium transition-all ${
+                      aria-pressed={method === m.value}
+                      className={`min-h-11 p-2.5 rounded-lg border-2 text-sm font-medium transition-all ${
                         method === m.value ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
                       }`}
                     >
@@ -175,7 +186,7 @@ export default function PaymentDialog({ brandId, spaceFee, trigger }: Props) {
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" variant="cta" disabled={pending}>
+              <Button type="submit" variant="cta" disabled={pending || (showMethod && !method)}>
                 {pending ? "Guardando…" : "Registrar"}
               </Button>
             </div>
