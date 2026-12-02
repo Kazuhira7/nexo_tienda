@@ -37,6 +37,9 @@ export interface RowIssue {
 
 export const HEADER_SEARCH_ROWS = 20;
 
+/** Loose e-mail check, the same in the preview and in the server action. */
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const STOPWORDS = new Set(["de", "del", "la", "el", "los", "las", "al", "en", "por", "para", "x", "y", "a", "o", "no", "n"]);
 
 function stripAccents(s: string): string {

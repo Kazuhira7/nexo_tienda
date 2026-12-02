@@ -202,6 +202,7 @@ export const GUIDES: Guide[] = [
       "Agrega teléfono, correo y notas, y toca «Guardar».",
       "Toca «Editar» para corregir sus datos.",
       "Al vender, elígelo en «Cliente (opcional)» para que la venta quede a su nombre.",
+      "Para cargar o actualizar muchos de una vez, usa «Importar desde Excel» o «Descargar Excel».",
     ],
   },
   {
@@ -212,8 +213,25 @@ export const GUIDES: Guide[] = [
       "Toca «+ Nuevo cliente» y escribe el nombre; lo demás es opcional.",
       "Agrega teléfono, correo y notas, por ejemplo alergias o su mesa preferida, y toca «Guardar».",
       "Toca «Editar» para corregir sus datos.",
+      "Para cargar o actualizar muchos de una vez, usa «Importar desde Excel» o «Descargar Excel».",
     ],
     tips: ["Por ahora el cliente no se elige al cobrar una orden; esta lista es tu agenda."],
+  },
+  {
+    id: "clientes-importar", routes: ["/clientes/importar"], audience: OWNER,
+    title: "Importar clientes desde Excel",
+    summary: "Carga o actualiza tu lista de clientes de una vez desde tu hoja de Excel.",
+    steps: [
+      "Arrastra tu archivo .xlsx o .csv al recuadro, o tócalo para elegirlo.",
+      "En «Elige qué columna es cada dato» revisa los ejemplos y toca «Revisar clientes».",
+      "En «Revisa antes de importar» mira cuántos son nuevos, cuántos se actualizan y qué filas fallan.",
+      "Toca «Importar … clientes» y espera el resultado.",
+      "Para actualizar los que ya tienes, toca «Descargar mis clientes», edítalos en Excel y súbelos.",
+    ],
+    tips: [
+      "Un cliente con el mismo teléfono, o el mismo nombre sin teléfono, se actualiza en vez de repetirse.",
+      "Las celdas vacías no borran nada. La dirección se guarda en las notas.",
+    ],
   },
 
   // ── Inventario ──
@@ -300,7 +318,7 @@ export const GUIDES: Guide[] = [
     steps: [
       "Toca «+ Nueva marca» y escribe nombre, contacto, teléfono y correo.",
       "Pon la «Mensualidad (C$)» y la «Comisión (%)» que le cobras, y elige «Día 1» o «Día 15».",
-      "Toca «Guardar».",
+      "Toca «Guardar». Para cargar o actualizar muchas de una vez, usa «Importar desde Excel».",
       "Toca «Dar acceso a la marca», escribe nombre, correo y contraseña, y toca «Dar acceso».",
       "Toca «Copiar mensaje» y mándaselo a la marca por WhatsApp.",
       "Toca «Estado de cuenta» para ver lo que le debes y sus movimientos.",
@@ -309,6 +327,23 @@ export const GUIDES: Guide[] = [
       "La contraseña no se guarda: si cierras sin copiar el mensaje, tendrás que crear otra.",
       "Día 15: se descuenta de las ventas del 1 al 15. Día 1: de las ventas del 16 al fin de mes.",
       "Si apagas «Activa», el acceso de esa marca a su portal queda en pausa.",
+    ],
+  },
+  {
+    id: "marcas-importar", routes: ["/marcas/importar"], audience: OWNER, verticals: ["colectivo"],
+    title: "Importar marcas desde Excel",
+    summary: "Carga o actualiza las marcas del colectivo de una vez desde tu hoja de Excel.",
+    steps: [
+      "Arrastra tu archivo .xlsx o .csv al recuadro, o tócalo para elegirlo.",
+      "En «Elige qué columna es cada dato» revisa los ejemplos y toca «Revisar marcas».",
+      "En «Revisa antes de importar» mira cuántas son nuevas, cuántas se actualizan y qué filas fallan.",
+      "Toca «Importar … marcas» y espera el resultado.",
+      "Para actualizar las que ya tienes, toca «Descargar mis marcas», edítalas en Excel y súbelas.",
+    ],
+    tips: [
+      "Una marca que ya existe se reconoce por el nombre, sin importar mayúsculas ni tildes.",
+      "Las celdas vacías no borran nada y ninguna marca se desactiva.",
+      "El día de cobro es 1 o 15; también entiende «primero» y «quincena».",
     ],
   },
   {

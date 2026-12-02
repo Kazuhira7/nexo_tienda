@@ -1,4 +1,4 @@
-// Excel downloads: the columns are the ones the importers recognize,
+// Excel downloads (inventory, brands, customers): the columns are the ones the importers recognize,
 // so a downloaded file can be edited in Excel and uploaded again to update the same records.
 // Pure module: the server action builds the rows, the browser turns them into an .xlsx.
 
@@ -62,6 +62,57 @@ export function inventoryRows(products: readonly InventoryExportProduct[], useBr
     ...(useBrands ? [p.brand ?? ""] : []),
     p.code, p.name, Number(p.price), p.cost === null ? null : Number(p.cost), p.stock, p.description ?? "", p.active,
   ]);
+}
+
+// ── Brands ──
+
+export interface BrandExportRow {
+  name:            string;
+  contact_name:    string | null;
+  phone:           string | null;
+  email:           string | null;
+  space_fee:       number;
+  commission_rate: number;
+  fee_day:         number;
+  active:          boolean;
+}
+
+export const BRAND_COLUMNS: ExportColumn[] = [
+  { header: "marca",        width: 26, type: "text" },
+  { header: "contacto",     width: 24, type: "text" },
+  { header: "telefono",     width: 14, type: "text" },
+  { header: "correo",       width: 28, type: "text" },
+  { header: "mensualidad",  width: 13, type: "money" },
+  { header: "comision",     width: 10, type: "percent" },
+  { header: "dia de cobro", width: 12, type: "integer" },
+  { header: "activa",       width: 8,  type: "yesno" },
+];
+
+export function brandRows(brands: readonly BrandExportRow[]): ExportValue[][] {
+  return brands.map((b) => [
+    b.name, b.contact_name ?? "", b.phone ?? "", b.email ?? "",
+    Number(b.space_fee), Number(b.commission_rate), b.fee_day, b.active,
+  ]);
+}
+
+// ── Customers ──
+
+export interface CustomerExportRow {
+  name:  string;
+  phone: string | null;
+  email: string | null;
+  notes: string | null;
+}
+
+export const CUSTOMER_COLUMNS: ExportColumn[] = [
+  { header: "nombre",   width: 30, type: "text" },
+  { header: "telefono", width: 14, type: "text" },
+  { header: "correo",   width: 28, type: "text" },
+  { header: "notas",    width: 44, type: "text" },
+];
+
+export function customerRows(customers: readonly CustomerExportRow[]): ExportValue[][] {
+  return customers.map((c) => [c.name, c.phone ?? "", c.email ?? "", c.notes ?? ""]);
 }
 
 // ── Workbook ──

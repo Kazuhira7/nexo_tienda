@@ -9,6 +9,7 @@ import BrandDialog from "@/components/marcas/brand-dialog";
 import ToggleBrandActive from "@/components/marcas/toggle-active";
 import UserDialog from "@/components/marcas/user-dialog";
 import EmptyState from "@/components/empty-state";
+import { ExcelActions } from "@/components/importar/excel-actions";
 import { getMoney } from "@/lib/get-currency";
 import { requireModule } from "@/lib/require-module";
 
@@ -32,6 +33,8 @@ export default async function MarcasPage() {
           trigger={<Button variant="cta">+ Nueva marca</Button>}
         />
       </div>
+
+      <ExcelActions kind="brands" canExport={!!brands?.length} />
 
       {!brands?.length ? (
         <EmptyState
