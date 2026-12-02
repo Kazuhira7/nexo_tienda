@@ -35,7 +35,7 @@ export const RESTAURANT: Feature[] = [
   { title: "Órdenes en pocos toques",
     text: "El mesero toma la orden en el celular, con una mano, junto a la mesa." },
   { title: "Comandas a cocina",
-    text: "En pantalla o impresas: la cocina recibe cada orden al momento, sin papelitos." },
+    text: "Cada orden sale impresa en la estación de cocina al momento, sin papelitos." },
   { title: "Cuentas divididas",
     text: "Divide la cuenta entre varias personas y cobra en efectivo, POS o transferencia." },
   { title: "Cada quien con su PIN",

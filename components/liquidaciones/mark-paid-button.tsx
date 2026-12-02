@@ -29,12 +29,14 @@ interface Props {
   /** From the saved settlement (settlementPayments in lib/settlement). */
   pay:          SettlementPayments;
   fee:          number;
+  /** Commission of the saved settlement; 0 when the business doesn't charge one. */
+  commission?:  number;
   money:        MoneyFormat;
   /** Today in the business's time zone (YYYY-MM-DD). */
   today:        string;
 }
 
-export default function MarkPaidButton({ settlementId, brandName, periodLabel, pay, fee, money, today }: Props) {
+export default function MarkPaidButton({ settlementId, brandName, periodLabel, pay, fee, commission = 0, money, today }: Props) {
   const [open, setOpen] = useState(false);
   const [method, setMethod] = useState<Method | null>(null);
   const [date, setDate] = useState(today);
@@ -83,7 +85,7 @@ export default function MarkPaidButton({ settlementId, brandName, periodLabel, p
 
           <dl className="space-y-1.5 text-sm tabular-nums">
             <div className="flex justify-between gap-3">
-              <dt className="text-muted-foreground">Ventas menos comisión</dt>
+              <dt className="text-muted-foreground">{commission > 0 ? "Ventas menos comisión" : "Ventas"}</dt>
               <dd className="font-medium">{fmt(pay.payout)}</dd>
             </div>
             {fee > 0 && (

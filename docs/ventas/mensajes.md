@@ -5,7 +5,7 @@ Lo que va entre [corchetes] se cambia en cada mensaje.
 
 - **Oferta:** 14 días gratis con sus datos reales. Luego **C$1,500 al mes** por negocio, sin contrato.
   Incluye configurar el negocio y cargar sus productos o su menú.
-- **Página:** https://nexo-tienda.vercel.app. Mándala solo cuando la página nueva ya esté en producción.
+- **Página:** https://ventti.vercel.app. Mándala solo cuando la página nueva ya esté en producción.
 - **Trato:** los textos usan "tú". Si al negocio le hablas de "usted", ajústalos.
 
 ---

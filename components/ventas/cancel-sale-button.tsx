@@ -19,16 +19,19 @@ import { cancelSale } from "@/app/(owner)/ventas/actions";
 export default function CancelSaleButton({
   saleId,
   saleNumber,
+  className,
 }: {
   saleId: string;
   saleNumber: number;
+  /** e.g. a bigger tap target on phones */
+  className?: string;
 }) {
   const [pending, startTransition] = useTransition();
 
   return (
     <AlertDialog>
       <AlertDialogTrigger
-        render={<Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" />}
+        render={<Button variant="ghost" size="sm" className={`text-destructive hover:text-destructive ${className ?? ""}`} />}
       >
         Anular
       </AlertDialogTrigger>

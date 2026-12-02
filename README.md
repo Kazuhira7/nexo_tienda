@@ -8,7 +8,7 @@ de caja y estado de cuenta por marca.
 Producto de la agencia **Nexo**. Arquitectura **multi-tenant** (varias tiendas en la misma
 base), pensado para revenderse a otras tiendas colectivas.
 
-- **Producción:** https://nexo-tienda.vercel.app
+- **Producción:** https://ventti.vercel.app (antes nexo-tienda.vercel.app)
 - **Contexto y rumbo del proyecto:** [`docs/CONTEXTO.md`](docs/CONTEXTO.md) ← **léelo primero**
 
 ---
