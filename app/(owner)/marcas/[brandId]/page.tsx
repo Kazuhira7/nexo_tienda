@@ -7,6 +7,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChevronLeftIcon, PlusIcon } from "lucide-react";
 import { getMoney } from "@/lib/get-currency";
 import { requireModule } from "@/lib/require-module";
+import { getSettlementSettings, salesByBrand } from "@/lib/settlement-server";
+import { chargesCommission, rateLabel, sumMoney } from "@/lib/settlement";
+import { localDateString, periodLabel } from "@/lib/dates";
 import PaymentDialog from "@/components/marcas/payment-dialog";
 import DeletePaymentButton from "@/components/marcas/delete-payment-button";
 import type { BrandPaymentType } from "@/types/database";
@@ -29,20 +32,20 @@ export default async function BrandAccountPage({ params }: Props) {
   await requireModule("brands");
   const { brandId } = await params;
   const fmt = await getMoney();
+  const { timezone, model } = await getSettlementSettings();
   const supabase = await createClient();
 
-  const [{ data: brand }, { data: items }, { data: payments }, { data: settlements }] =
+  const [{ data: brand }, sales, { data: payments, error: paymentsError }, { data: settlements, error: settlementsError }] =
     await Promise.all([
       supabase.from("brands").select("*").eq("id", brandId).maybeSingle(),
-      supabase
-        .from("sale_items")
-        .select("line_total, sales(cancelled)")
-        .eq("brand_id", brandId),
+      // Ventas acumuladas, sin anuladas (todas las páginas, no solo las primeras 1000 líneas)
+      salesByBrand(supabase, { brandId }),
       supabase
         .from("brand_payments")
         .select("*")
         .eq("brand_id", brandId)
-        .order("occurred_on", { ascending: false }),
+        .order("occurred_on", { ascending: false })
+        .order("created_at", { ascending: false }),
       supabase
         .from("settlements")
         .select("*")
@@ -51,35 +54,35 @@ export default async function BrandAccountPage({ params }: Props) {
     ]);
 
   if (!brand) notFound();
+  const loadFailed = sales.failed || !!paymentsError || !!settlementsError;
 
-  // Ventas acumuladas (excluye anuladas)
-  const ventasAcum = (items ?? [])
-    .filter((i) => !(i.sales as { cancelled: boolean } | null)?.cancelled)
-    .reduce((acc, i) => acc + i.line_total, 0);
+  const ventasAcum = sales.totals[brandId] ?? 0;
+  const sumType = (t: BrandPaymentType) => sumMoney((payments ?? []).filter((p) => p.type === t).map((p) => p.amount));
 
-  const sumType = (t: BrandPaymentType) =>
-    (payments ?? []).filter((p) => p.type === t).reduce((acc, p) => acc + p.amount, 0);
+  const totalPayout     = sumType("payout");
+  const totalFeeCharge  = sumType("fee_charge");
+  const totalFeePaid    = sumType("fee_payment");
+  const totalCommission = sumMoney((settlements ?? []).map((s) => s.commission_amount));
 
-  const totalPayout    = sumType("payout");
-  const totalFeeCharge = sumType("fee_charge");
-  const totalFeePaid   = sumType("fee_payment");
-
-  const porPagar       = ventasAcum - totalPayout;     // lo que la tienda le debe a la marca
-  const cuotaPendiente = totalFeeCharge - totalFeePaid; // lo que la marca le debe a la tienda
+  // Lo que la tienda le debe a la marca: lo vendido, menos la comisión ya liquidada, menos lo pagado
+  const porPagar       = sumMoney([ventasAcum, -totalCommission, -totalPayout]);
+  // Lo que la marca le debe a la tienda
+  const cuotaPendiente = sumMoney([totalFeeCharge, -totalFeePaid]);
+  const showCommission = chargesCommission(model) || totalCommission > 0;
 
   const fmtDate = (d: string) =>
-    new Date(`${d}T12:00:00`).toLocaleDateString("es-NI", { day: "numeric", month: "short", year: "numeric" });
+    new Date(`${d}T12:00:00Z`).toLocaleDateString("es-NI", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
   return (
     <div className="space-y-6 max-w-3xl">
       {/* Encabezado */}
       <div>
-        <Link href="/marcas" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-2">
+        <Link href="/marcas" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ChevronLeftIcon className="size-4" /> Marcas
         </Link>
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold truncate">{brand.name}</h1>
+            <h1 className="text-2xl font-bold break-words">{brand.name}</h1>
             <p className="text-sm text-muted-foreground mt-0.5">
               {brand.contact_name ?? "Sin contacto"}
               {brand.phone && ` · ${brand.phone}`}
@@ -88,14 +91,21 @@ export default async function BrandAccountPage({ params }: Props) {
           <PaymentDialog
             brandId={brand.id}
             spaceFee={brand.space_fee}
+            today={localDateString(timezone)}
             trigger={
-              <Button variant="cta" className="gap-1.5 shrink-0">
+              <Button variant="cta" className="h-11 gap-1.5 shrink-0">
                 <PlusIcon className="size-4" /> Movimiento
               </Button>
             }
           />
         </div>
       </div>
+
+      {loadFailed && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          No pudimos cargar todo el estado de cuenta. Los saldos pueden estar incompletos: recarga la página.
+        </p>
+      )}
 
       {/* Saldos principales */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -106,12 +116,18 @@ export default async function BrandAccountPage({ params }: Props) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className={`text-3xl font-bold ${porPagar > 0 ? "text-primary" : ""}`}>
+            <p className={`text-3xl font-bold tabular-nums ${porPagar > 0 ? "text-primary" : ""}`}>
               {fmt(porPagar)}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              Vendido {fmt(ventasAcum)} − pagado {fmt(totalPayout)}
+              Vendido {fmt(ventasAcum)}
+              {showCommission && ` − comisión ${fmt(totalCommission)}`} − pagado {fmt(totalPayout)}
             </p>
+            {showCommission && (
+              <p className="text-xs text-muted-foreground mt-1">
+                La comisión del periodo en curso se descuenta cuando lo liquidas.
+              </p>
+            )}
           </CardContent>
         </Card>
 
@@ -122,7 +138,7 @@ export default async function BrandAccountPage({ params }: Props) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className={`text-3xl font-bold ${cuotaPendiente > 0 ? "text-amber-600 dark:text-amber-400" : ""}`}>
+            <p className={`text-3xl font-bold tabular-nums ${cuotaPendiente > 0 ? "text-amber-600 dark:text-amber-400" : ""}`}>
               {fmt(cuotaPendiente)}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
@@ -142,7 +158,7 @@ export default async function BrandAccountPage({ params }: Props) {
         ].map((s) => (
           <div key={s.label} className="rounded-xl border bg-card px-3 py-2.5">
             <p className="text-[11px] text-muted-foreground leading-tight">{s.label}</p>
-            <p className="font-semibold mt-0.5">{fmt(s.value)}</p>
+            <p className="font-semibold mt-0.5 tabular-nums">{fmt(s.value)}</p>
           </div>
         ))}
       </div>
@@ -155,7 +171,7 @@ export default async function BrandAccountPage({ params }: Props) {
         {!payments?.length ? (
           <div className="rounded-xl border bg-card px-4 py-6 text-center">
             <p className="text-sm text-muted-foreground">
-              Aún no hay movimientos. Registra un pago a la marca o una cuota.
+              Aún no hay movimientos. Se crean al liquidar y pagar, o regístralos con «Movimiento».
             </p>
           </div>
         ) : (
@@ -179,10 +195,11 @@ export default async function BrandAccountPage({ params }: Props) {
                     </p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    <p className={`font-semibold ${meta.tone}`}>
+                    <p className={`font-semibold tabular-nums ${meta.tone}`}>
                       {meta.sign === "out" ? "−" : "+"}{fmt(p.amount)}
                     </p>
-                    <DeletePaymentButton id={p.id} brandId={brand.id} />
+                    {/* Movements made by a settlement belong to it: they aren't deleted one by one */}
+                    {!p.settlement_id && <DeletePaymentButton id={p.id} brandId={brand.id} />}
                   </div>
                 </div>
               );
@@ -191,7 +208,7 @@ export default async function BrandAccountPage({ params }: Props) {
         )}
       </div>
 
-      {/* Liquidaciones registradas (referencia) */}
+      {/* Liquidaciones: foto fija de cada periodo */}
       {(settlements?.length ?? 0) > 0 && (
         <div>
           <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-2">
@@ -199,19 +216,22 @@ export default async function BrandAccountPage({ params }: Props) {
           </p>
           <div className="rounded-xl border bg-card divide-y">
             {settlements!.map((s) => (
-              <div key={s.id} className="flex items-center justify-between px-4 py-3">
-                <div>
-                  <p className="font-medium text-sm">
-                    {fmtDate(s.period_start)} — {fmtDate(s.period_end)}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Ventas {fmt(s.gross_sales)} · cuota {fmt(s.commission_amount)}
+              <div key={s.id} className="flex items-start justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="font-medium text-sm">{periodLabel(s.period_start, s.period_end)}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
+                    Ventas {fmt(s.gross_sales)}
+                    {Number(s.commission_amount) > 0 && ` · comisión ${fmt(s.commission_amount)} (${rateLabel(Number(s.commission_rate))})`}
+                    {Number(s.space_fee_amount) > 0 && ` · cuota ${fmt(s.space_fee_amount)}`}
+                    {Number(s.net_payout) < 0
+                      ? ` · la marca debe ${fmt(-s.net_payout)}`
+                      : ` · neto ${fmt(s.net_payout)}`}
                   </p>
                 </div>
                 {s.status === "paid" ? (
-                  <Badge className="bg-green-100 text-green-800 text-xs">Pagada</Badge>
+                  <Badge className="shrink-0 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Pagada</Badge>
                 ) : (
-                  <Badge variant="outline" className="text-xs">Pendiente</Badge>
+                  <Badge variant="outline" className="shrink-0">Falta pagar</Badge>
                 )}
               </div>
             ))}

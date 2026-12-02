@@ -2,12 +2,19 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import PeriodoSelector from "@/components/liquidaciones/periodo-selector";
 import { getMoney } from "@/lib/get-currency";
-import { getOrgContext } from "@/lib/org-context";
-import { currentFortnight, localDateString, localDayRange, localPeriodRange, periodLabel } from "@/lib/dates";
+import { brandPortalSales, getSettlementSettings } from "@/lib/settlement-server";
+import { chargesCommission, chargesSpaceFee, rateLabel, sumMoney } from "@/lib/settlement";
+import { dayLabel, localDateString, localDayRange, localPeriodRange, resolvePeriod } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 
-export default async function BrandDashboard() {
+interface Props {
+  searchParams: Promise<{ from?: string; to?: string }>;
+}
+
+export default async function BrandDashboard({ searchParams }: Props) {
   const fmt = await getMoney();
   const supabase = await createClient();
   const {
@@ -16,54 +23,67 @@ export default async function BrandDashboard() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("brand_id, brands(name, space_fee)")
+    .select("brand_id, brands(name, space_fee, commission_rate)")
     .eq("id", user!.id)
     .single();
 
   const brandId = profile?.brand_id;
   if (!brandId) return <p className="text-muted-foreground">Tu usuario no tiene una marca asignada. Pídele a la dueña que la revise.</p>;
-  const brand = profile?.brands as { name: string; space_fee: number } | null;
+  const brand = profile?.brands as { name: string; space_fee: number; commission_rate: number } | null;
 
-  const { timezone } = await getOrgContext();
-  const period = currentFortnight(timezone);
+  const { from, to } = await searchParams;
+  const settings = await getSettlementSettings();
+  const { timezone, model } = settings;
+  const period = resolvePeriod(settings.period, timezone, from, to, "current");
   const range = localPeriodRange(period.start, period.end, timezone);
   const today = localDayRange(localDateString(timezone), timezone);
 
-  const [{ data: products }, { data: saleItems }] = await Promise.all([
+  const [{ data: products }, periodSales, todaySales] = await Promise.all([
     supabase
       .from("products")
       .select("id, name, stock_quantity, low_stock_threshold, active")
       .eq("brand_id", brandId)
       .eq("active", true),
-    // This period's non-cancelled sales of the brand (brands can't read sales directly)
-    supabase.rpc("brand_sales", { p_from: range.start, p_to: range.end }),
+    // Non-cancelled sales of the brand (brands can't read sales directly)
+    brandPortalSales(supabase, range),
+    brandPortalSales(supabase, today),
   ]);
 
-  const totalPeriodo = (saleItems ?? []).reduce((sum, i) => sum + Number(i.line_total), 0);
-  const totalHoy = (saleItems ?? [])
-    .filter((i) => {
-      const at = new Date(i.created_at).getTime();
-      return at >= new Date(today.start).getTime() && at < new Date(today.end).getTime();
-    })
-    .reduce((sum, i) => sum + Number(i.line_total), 0);
+  const totalPeriodo = sumMoney(periodSales.rows.map((i) => i.line_total));
+  const totalHoy = sumMoney(todaySales.rows.map((i) => i.line_total));
 
   // Real per-product threshold — PostgREST can't compare columns, do it in JS
   const lowStock = (products ?? []).filter(
     (p) => p.stock_quantity <= p.low_stock_threshold
   );
 
-  const periodoLabel = periodLabel(period.start, period.end);
+  const showFee = chargesSpaceFee(model) && Number(brand?.space_fee ?? 0) > 0;
+  const showCommission = chargesCommission(model) && Number(brand?.commission_rate ?? 0) > 0;
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold" >
-          {brand?.name ?? "Mi tienda"}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Periodo actual: {periodoLabel}
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold break-words">
+            {brand?.name ?? "Mi tienda"}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            {period.open ? `Periodo en curso: cierra el ${dayLabel(period.end)}.` : "Periodo cerrado."}
+          </p>
+        </div>
+        <PeriodoSelector
+          value={{ start: period.start, end: period.end }}
+          options={period.options}
+          prev={period.prev}
+          next={period.next}
+        />
       </div>
+
+      {(periodSales.failed || todaySales.failed) && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          No pudimos cargar todas tus ventas. Recarga la página.
+        </p>
+      )}
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <Card>
@@ -71,7 +91,7 @@ export default async function BrandDashboard() {
             <CardTitle className="text-xs text-muted-foreground">Ventas hoy</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xl font-bold">{fmt(totalHoy)}</p>
+            <p className="text-xl font-bold tabular-nums break-words">{fmt(totalHoy)}</p>
           </CardContent>
         </Card>
         <Card>
@@ -79,7 +99,7 @@ export default async function BrandDashboard() {
             <CardTitle className="text-xs text-muted-foreground">Ventas del periodo</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xl font-bold">{fmt(totalPeriodo)}</p>
+            <p className="text-xl font-bold tabular-nums break-words">{fmt(totalPeriodo)}</p>
           </CardContent>
         </Card>
         <Card>
@@ -113,9 +133,9 @@ export default async function BrandDashboard() {
           <CardContent className="p-0">
             <div className="divide-y">
               {lowStock.slice(0, 5).map((p) => (
-                <div key={p.id} className="flex items-center justify-between px-4 py-2">
+                <div key={p.id} className="flex items-center justify-between gap-3 px-4 py-2">
                   <p className="text-sm font-medium">{p.name}</p>
-                  <Badge variant="destructive">{p.stock_quantity} uds.</Badge>
+                  <Badge variant="destructive" className="shrink-0">{p.stock_quantity} uds.</Badge>
                 </div>
               ))}
             </div>
@@ -123,26 +143,37 @@ export default async function BrandDashboard() {
         </Card>
       )}
 
-      {brand?.space_fee ? (
+      {(showFee || showCommission) && (
         <Card className="bg-muted/40">
-          <CardContent className="py-3 flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
-              Cuota por espacio este periodo
-            </p>
-            <p className="font-semibold">{fmt(brand.space_fee)}</p>
+          <CardContent className="py-3 space-y-1.5 text-sm">
+            {showCommission && (
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-muted-foreground">Comisión de la tienda sobre tus ventas</p>
+                <p className="font-semibold">{rateLabel(Number(brand!.commission_rate))}</p>
+              </div>
+            )}
+            {showFee && (
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-muted-foreground">Cuota por espacio cada periodo</p>
+                <p className="font-semibold tabular-nums">{fmt(Number(brand!.space_fee))}</p>
+              </div>
+            )}
           </CardContent>
         </Card>
-      ) : null}
+      )}
 
       <div className="flex gap-3 flex-wrap">
-        <Link href="/mi-cuenta">
-          <Button variant="cta">Mi estado de cuenta</Button>
+        <Link href="/mi-cuenta" className={cn(buttonVariants({ variant: "cta" }), "h-11 px-4")}>
+          Mi estado de cuenta
         </Link>
-        <Link href="/mis-ventas">
-          <Button variant="outline">Ver reporte quincenal</Button>
+        <Link
+          href={`/mis-ventas?from=${period.start}&to=${period.end}`}
+          className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}
+        >
+          Ver ventas del periodo
         </Link>
-        <Link href="/mi-inventario">
-          <Button variant="outline">Ver inventario</Button>
+        <Link href="/mi-inventario" className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}>
+          Ver inventario
         </Link>
       </div>
     </div>
