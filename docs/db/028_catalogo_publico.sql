@@ -1,4 +1,4 @@
--- NO APLICADA TODAVÍA: requiere permiso del dueño (Gold Standard §1.4).
+-- Aplicada el 2 de diciembre de 2026 con permiso del dueño (Supabase MCP).
 -- ============================================================
 -- 028_catalogo_publico.sql — Catálogo público de tiendas y colectivos
 -- La misma página pública /m/<slug> que usa la carta del restaurante,
