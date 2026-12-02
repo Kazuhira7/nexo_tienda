@@ -71,12 +71,12 @@ export const CORE: Feature[] = [
 ];
 
 export const STEPS = [
-  { title: "Escríbenos",
-    text: `Te mostramos ${BRAND.name} funcionando, en persona o por videollamada, con ejemplos de tu tipo de negocio.` },
-  { title: "Lo dejamos listo contigo",
-    text: "Creamos tu negocio, cargamos tus productos o tu menú y te enseñamos a usarlo." },
-  { title: "Empiezas a vender",
-    text: "Desde el primer día tienes tus ventas, tu caja y tus reportes al día." },
+  { title: "Crea tu negocio",
+    text: `Te registras en un minuto, eliges si es restaurante, tienda o colectivo, y ${BRAND.name} se arma para tu tipo de negocio.` },
+  { title: "Carga lo que vendes",
+    text: "Tus productos desde Excel o tu menú plato por plato. Si te trabas, te ayudamos por WhatsApp." },
+  { title: "Empieza a vender",
+    text: `Desde el primer día tienes tus ventas, tu caja y tus reportes al día. Pagas solo si sigues después de los ${SALES.trialDays} días.` },
 ];
 
 export const INCLUDED = [

@@ -10,6 +10,7 @@ import { getOrgContext } from "@/lib/org-context";
 import { hasModule } from "@/lib/modules";
 import { localDateString, localDayRange } from "@/lib/dates";
 import PeriodReport from "@/components/dashboard/period-report";
+import FirstSteps, { type FirstStep } from "@/components/dashboard/first-steps";
 import RestaurantDashboard from "@/components/restaurante/dashboard/restaurant-dashboard";
 
 export default async function OwnerDashboard() {
@@ -26,6 +27,8 @@ export default async function OwnerDashboard() {
     { count: productsCount },
     { data: todaySales },
     { data: activeProductsStock },
+    { count: brandUsersCount },
+    { count: salesEver },
   ] = await Promise.all([
     supabase.from("brands").select("*", { count: "exact", head: true }).eq("active", true),
     supabase.from("products").select("*", { count: "exact", head: true }).eq("active", true),
@@ -39,7 +42,17 @@ export default async function OwnerDashboard() {
       .from("products")
       .select("id, name, stock_quantity, low_stock_threshold, brands(name)")
       .eq("active", true),
+    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "brand"),
+    supabase.from("sales").select("id", { count: "exact", head: true }),
   ]);
+
+  // Day-one guide for a new store or collective; disappears once every step is done
+  const steps: FirstStep[] = [
+    ...(showBrands ? [{ title: "Crea tus marcas", hint: "Cada marca con su nombre, contacto y cuota.", href: "/marcas", done: (brandsCount ?? 0) > 0 }] : []),
+    { title: "Carga tus productos", hint: "Desde Excel de una vez, o uno por uno en Inventario.", href: "/importar", done: (productsCount ?? 0) > 0 },
+    ...(showBrands ? [{ title: "Dale acceso a cada marca", hint: "Para que vea sus ventas y su estado de cuenta.", href: "/marcas", done: (brandUsersCount ?? 0) > 0 }] : []),
+    { title: "Haz tu primera venta", hint: "Busca el producto, elige cómo paga el cliente y confirma.", href: "/ventas/nueva", done: (salesEver ?? 0) > 0 },
+  ];
 
   const totalHoy = todaySales?.reduce((sum, s) => sum + s.total, 0) ?? 0;
 
@@ -63,6 +76,8 @@ export default async function OwnerDashboard() {
           <Button variant="cta">+ Nueva venta</Button>
         </Link>
       </div>
+
+      <FirstSteps steps={steps} />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>

@@ -19,15 +19,13 @@ type Style = React.CSSProperties & Record<`--${string}`, string | number>;
 
 const PRICE = formatNio(SALES.monthlyPriceNio);
 const TRIAL = `${SALES.trialDays} días gratis`;
-const DEMO_MESSAGE = `Hola, quiero conocer ${BRAND.name} para mi negocio.`;
-const START_MESSAGE = `Hola, quiero empezar mi prueba gratis de ${BRAND.name}.`;
+// No demos (owner, Dec 2026): the only offer is the free trial. WhatsApp stays only for questions.
+const HELP_MESSAGE = `Hola, tengo una pregunta sobre ${BRAND.name}.`;
 
 const CONTAINER = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 const BUTTON = "h-13 px-7 whitespace-nowrap rounded-lg text-base font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-colors duration-150";
-// Solid deep orange (white text 5.2:1) on paper and on navy; navy outline on paper; white outline on navy.
+// The one call to action: solid deep orange (white text 5.2:1), on paper and on navy.
 const CTA_ON_PAPER = `group ${BUTTON} bg-brand-accent text-white hover:bg-brand-ember`;
-const CTA_OUTLINE = `${BUTTON} border-2 border-brand-deep text-brand-deep hover:bg-brand-deep/5`;
-const CTA_GHOST_ON_DARK = `${BUTTON} border-2 border-white text-white hover:bg-white/10`;
 const ARROW = <ArrowRightIcon className="size-5 transition-transform duration-200 group-hover:translate-x-1" />;
 
 /** Section title with a small typed label above (what the section is about). */
@@ -75,8 +73,7 @@ function Vertical({ id, label, dot, title, text, preview, ticketHeader, features
 const Rule = () => <div className={CONTAINER}><div className="border-t border-dashed border-paper-line" /></div>;
 
 export default function LandingPage() {
-  const demoHref = whatsappUrl(DEMO_MESSAGE);
-  const startHref = whatsappUrl(START_MESSAGE);
+  const helpHref = whatsappUrl(HELP_MESSAGE);
 
   return (
     <main className="flex-1 bg-paper">
@@ -115,13 +112,9 @@ export default function LandingPage() {
             </div>
             <BusinessNetwork className="lg:col-start-2 lg:row-span-2 lg:row-start-1" />
             <div className="nx-fade lg:col-start-1" style={{ "--d": "0.4s" } as Style}>
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Link href="/registro" className={CTA_ON_PAPER}>Probar {TRIAL} {ARROW}</Link>
-                {demoHref && (
-                  <a href={demoHref} target="_blank" rel="noopener noreferrer" className={CTA_OUTLINE}>
-                    <MessageCircleIcon className="size-5" /> Pide una demo
-                  </a>
-                )}
+                <p className="text-sm font-medium text-slate-600 sm:max-w-[14rem]">Sin tarjeta. Creas tu negocio en un minuto.</p>
               </div>
               <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-semibold text-slate-700">
                 {["Sin instalar nada", "Soporte en Nicaragua", "Contrato claro"].map((t) => (
@@ -201,7 +194,7 @@ export default function LandingPage() {
       {/* ───────────── How to start (a real sequence) ───────────── */}
       <section id="empezar" className="scroll-mt-6 py-16 sm:py-24">
         <div className={CONTAINER}>
-          <SectionHeading center label="Cómo empezar" title="No lo haces solo" text="Te acompañamos desde el primer día." />
+          <SectionHeading center label="Cómo empezar" title="Empiezas hoy mismo" text="Sin instalar nada y sin tarjeta. Si te trabas, te ayudamos por WhatsApp." />
           <ol className="mx-auto mt-14 grid max-w-5xl gap-10 sm:grid-cols-3 sm:gap-8">
             {STEPS.map((s, i) => (
               <li key={s.title} className="border-t-2 border-brand-deep pt-5">
@@ -240,9 +233,7 @@ export default function LandingPage() {
               total={{ label: "Hoy pagas", value: "C$0.00" }}
               footer="Contrato mes a mes" />
             <div className="mx-auto mt-8 flex max-w-sm flex-col">
-              {startHref
-                ? <a href={startHref} target="_blank" rel="noopener noreferrer" className={CTA_ON_PAPER}>Empezar mi prueba gratis</a>
-                : <Link href="/registro" className={CTA_ON_PAPER}>Empezar mi prueba gratis</Link>}
+              <Link href="/registro" className={CTA_ON_PAPER}>Empezar mi prueba gratis</Link>
             </div>
           </div>
         </div>
@@ -270,20 +261,13 @@ export default function LandingPage() {
       <section className="bg-brand-deep text-white">
         <div className={`${CONTAINER} py-20 sm:py-28 text-center`}>
           <h2 className="font-display text-[2.1rem] sm:text-5xl font-extrabold tracking-[-0.035em] leading-[1.05] text-balance">
-            ¿Lo vemos con <span className="text-brand-highlight">tu negocio</span>?
+            Pruébalo con <span className="text-brand-highlight">tu negocio</span>
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-lg text-slate-200 text-pretty">
-            {demoHref
-              ? "Te lo mostramos en una llamada corta, sin compromiso. Si te convence, empiezas tu prueba gratis ese mismo día."
-              : `Crea tu negocio en un minuto y úsalo ${SALES.trialDays} días gratis, con tus datos reales.`}
+            Crea tu negocio en un minuto y úsalo {SALES.trialDays} días gratis, con tus datos reales. Sin tarjeta.
           </p>
-          <div className="mt-9 flex flex-col sm:flex-row justify-center gap-3">
+          <div className="mt-9 flex justify-center">
             <Link href="/registro" className={CTA_ON_PAPER}>Probar {TRIAL} {ARROW}</Link>
-            {demoHref && (
-              <a href={demoHref} target="_blank" rel="noopener noreferrer" className={CTA_GHOST_ON_DARK}>
-                <MessageCircleIcon className="size-5" /> Escríbenos por WhatsApp
-              </a>
-            )}
           </div>
         </div>
       </section>
@@ -306,9 +290,9 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      {/* Floating WhatsApp shortcut: navy, visible on the orange and on the paper */}
-      {demoHref && (
-        <a href={demoHref} target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp"
+      {/* Floating WhatsApp shortcut for questions (not demos): navy, visible on paper and on navy */}
+      {helpHref && (
+        <a href={helpHref} target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp si tienes una pregunta"
           className="fixed z-40 right-4 bottom-[max(env(safe-area-inset-bottom),1rem)] grid size-14 place-items-center rounded-full
                      bg-brand-deep text-white ring-2 ring-white shadow-lg hover:bg-brand-mid active:scale-95 transition-colors">
           <MessageCircleIcon className="size-6" />
