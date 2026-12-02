@@ -74,6 +74,7 @@ export interface BrandExportRow {
   space_fee:       number;
   commission_rate: number;
   fee_day:         number;
+  fee_mode?:       "discount" | "separate";
   active:          boolean;
 }
 
@@ -85,13 +86,14 @@ export const BRAND_COLUMNS: ExportColumn[] = [
   { header: "mensualidad",  width: 13, type: "money" },
   { header: "comision",     width: 10, type: "percent" },
   { header: "dia de cobro", width: 12, type: "integer" },
+  { header: "como paga la mensualidad", width: 24, type: "text" },
   { header: "activa",       width: 8,  type: "yesno" },
 ];
 
 export function brandRows(brands: readonly BrandExportRow[]): ExportValue[][] {
   return brands.map((b) => [
     b.name, b.contact_name ?? "", b.phone ?? "", b.email ?? "",
-    Number(b.space_fee), Number(b.commission_rate), b.fee_day, b.active,
+    Number(b.space_fee), Number(b.commission_rate), b.fee_day, b.fee_mode === "separate" ? "aparte" : "descuento", b.active,
   ]);
 }
 

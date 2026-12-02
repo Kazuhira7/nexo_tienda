@@ -23,16 +23,16 @@ async function roundTrip(columns: import("./sheet-export").ExportColumn[], rows:
 test("marcas: lo que se descarga se vuelve a subir igual", async () => {
   const table = await roundTrip(E.BRAND_COLUMNS, E.brandRows([
     { name: "Glam Express", contact_name: "María López", phone: "88880000", email: "maria@correo.com",
-      space_fee: 1500, commission_rate: 12.5, fee_day: 15, active: true },
-    { name: "Flor Boutique", contact_name: null, phone: null, email: null, space_fee: 0, commission_rate: 0, fee_day: 1, active: false },
+      space_fee: 1500, commission_rate: 12.5, fee_day: 15, fee_mode: "separate", active: true },
+    { name: "Flor Boutique", contact_name: null, phone: null, email: null, space_fee: 0, commission_rate: 0, fee_day: 1, fee_mode: "discount", active: false },
   ]));
   const { headerIndex, mapping } = T.detectHeader(table, B.BRAND_FIELDS);
-  assert.deepEqual(mapping, { name: 0, contact_name: 1, phone: 2, email: 3, space_fee: 4, commission_rate: 5, fee_day: 6 });
+  assert.deepEqual(mapping, { name: 0, contact_name: 1, phone: 2, email: 3, space_fee: 4, commission_rate: 5, fee_day: 6, fee_mode: 7 });
   const parsed = B.parseBrandTable(table, headerIndex, mapping, "auto");
   assert.deepEqual(parsed.issues, []);
-  assert.deepEqual(parsed.rows.map((r) => [r.name, r.phone, r.space_fee, r.commission_rate, r.fee_day]), [
-    ["Glam Express", "88880000", 1500, 12.5, 15],
-    ["Flor Boutique", null, 0, 0, 1],
+  assert.deepEqual(parsed.rows.map((r) => [r.name, r.phone, r.space_fee, r.commission_rate, r.fee_day, r.fee_mode]), [
+    ["Glam Express", "88880000", 1500, 12.5, 15, "separate"],
+    ["Flor Boutique", null, 0, 0, 1, "discount"],
   ]);
   assert.equal(B.planBrandImport(parsed, ["Glam Express", "Flor Boutique"]).toUpdate.length, 2);
 });
@@ -60,15 +60,15 @@ test("marcas: sinónimos y valores", () => {
   ];
   const { headerIndex, mapping } = T.detectHeader(table, B.BRAND_FIELDS);
   assert.equal(headerIndex, 1);
-  assert.deepEqual(mapping, { name: 0, contact_name: 1, phone: 2, email: 3, space_fee: 4, commission_rate: 5, fee_day: 6 });
+  assert.deepEqual(mapping, { name: 0, contact_name: 1, phone: 2, email: 3, space_fee: 4, commission_rate: 5, fee_day: 6, fee_mode: null });
   const parsed = B.parseBrandTable(table, headerIndex, mapping, "auto");
   assert.deepEqual(parsed.rows[0], {
     line: 3, name: "Glam Express", contact_name: "María López", phone: "88880000", email: "maria@correo.com",
-    space_fee: 1500, commission_rate: 20, fee_day: 15,
+    space_fee: 1500, commission_rate: 20, fee_day: 15, fee_mode: null,
   });
   assert.deepEqual(parsed.rows[1], {
     line: 4, name: "Flor Boutique", contact_name: null, phone: "8777-1234", email: null,
-    space_fee: null, commission_rate: null, fee_day: 1,
+    space_fee: null, commission_rate: null, fee_day: 1, fee_mode: null,
   });
   assert.equal(parsed.issues.length, 1);
   assert.match(parsed.issues[0].message, /correo/);
@@ -92,7 +92,7 @@ test("marcas: se actualiza la que ya existe sin importar mayúsculas ni tildes",
     ["Cafe Nandaime", null],
     ["Nueva Marca", 800],
     ["Nueva marca", 900],
-  ], 0, { name: 0, contact_name: null, phone: null, email: null, space_fee: 1, commission_rate: null, fee_day: null }, "auto");
+  ], 0, { name: 0, contact_name: null, phone: null, email: null, space_fee: 1, commission_rate: null, fee_day: null, fee_mode: null }, "auto");
   const plan = B.planBrandImport(parsed, ["Glam Express", "Café Ñandaime"]);
   assert.deepEqual(plan.toUpdate.map((u) => u.current), ["Glam Express", "Café Ñandaime"]);
   assert.deepEqual(plan.toCreate.map((r) => r.name), ["Nueva Marca"]);
@@ -138,4 +138,14 @@ test("clientes: dos clientes con el mismo nombre y sin teléfono no se adivinan"
   assert.equal(plan.toCreate.length, 0);
   assert.match(plan.issues[0].message, /2 clientes/);
   assert.equal(C.phoneKey("+505 8888-0000"), "88880000");
+});
+
+test("marcas: cómo paga la mensualidad", () => {
+  for (const [v, expected] of [["descuento", "discount"], ["Se descuenta de sus ventas", "discount"], ["aparte", "separate"],
+    ["Depósito", "separate"], ["transferencia", "separate"], ["", null]] as const) {
+    const r = B.parseFeeMode(v);
+    assert.ok(r.ok, v);
+    assert.equal(r.ok && r.value, expected, v);
+  }
+  assert.equal(B.parseFeeMode("quizás").ok, false);
 });

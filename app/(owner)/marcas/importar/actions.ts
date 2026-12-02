@@ -24,6 +24,7 @@ const RowSchema = z.object({
   space_fee:       z.number().finite().min(0).max(MAX_FEE).nullable(),
   commission_rate: z.number().finite().min(0).max(100).nullable(),
   fee_day:         z.union([z.literal(1), z.literal(15)]).nullable(),
+  fee_mode:        z.enum(["discount", "separate"]).nullable(),
 });
 
 /** Read-only: the names of the brands the business already has, to tell new from existing. */
@@ -74,6 +75,7 @@ export async function importBrands(rows: BrandRow[]): Promise<ImportResult> {
     space_fee:       row.space_fee ?? 0,
     commission_rate: row.commission_rate ?? 0,
     fee_day:         row.fee_day ?? 1,
+    fee_mode:        row.fee_mode ?? "discount",
   });
   for (const part of chunks(creates, INSERT_CHUNK)) {
     const { error } = await supabase.from("brands").insert(part.map(toInsert));
@@ -109,10 +111,10 @@ export async function exportBrands(): Promise<SheetExport | { error: string }> {
   const { supabase, orgId, orgName, timezone } = ctx;
   const res = await fetchAll<{
     name: string; contact_name: string | null; phone: string | null; email: string | null;
-    space_fee: number; commission_rate: number; fee_day: 1 | 15; active: boolean;
+    space_fee: number; commission_rate: number; fee_day: 1 | 15; fee_mode: "discount" | "separate"; active: boolean;
   }>(
     (from, to) => supabase.from("brands")
-      .select("name, contact_name, phone, email, space_fee, commission_rate, fee_day, active")
+      .select("name, contact_name, phone, email, space_fee, commission_rate, fee_day, fee_mode, active")
       .eq("organization_id", orgId).order("name").order("id").range(from, to),
     "descargar marcas",
   );

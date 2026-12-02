@@ -39,6 +39,7 @@ export default function BrandImporter({ hasBrands }: { hasBrands: boolean }) {
       row.space_fee !== null ? `${money(row.space_fee)} al mes` : null,
       row.commission_rate !== null ? `${row.commission_rate} % de comisión` : null,
       row.fee_day !== null ? `cobro el día ${row.fee_day}` : null,
+      row.fee_mode === "separate" ? "la paga aparte" : row.fee_mode === "discount" ? "se descuenta" : null,
     ].filter(Boolean).join(" · "),
     importBatch: importBrands,
   };

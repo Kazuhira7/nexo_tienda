@@ -13,7 +13,7 @@ import {
 } from "./sheet-table";
 import type { RowIssue } from "./sheet-table";
 
-export type BrandField = "name" | "contact_name" | "phone" | "email" | "space_fee" | "commission_rate" | "fee_day";
+export type BrandField = "name" | "contact_name" | "phone" | "email" | "space_fee" | "commission_rate" | "fee_day" | "fee_mode";
 
 export const BRAND_FIELDS: FieldDef<BrandField>[] = [
   {
@@ -33,6 +33,10 @@ export const BRAND_FIELDS: FieldDef<BrandField>[] = [
     key: "fee_day", label: "Día de cobro", hint: "1 o 15. También entiende «primero» y «quincena».",
     synonyms: ["dia cobro", "dia pago", "fecha cobro", "dia", "cobro", "dia mensualidad"],
   },
+  {
+    key: "fee_mode", label: "Cómo paga la mensualidad", hint: "«descuento» (de sus ventas) o «aparte» (deposita o transfiere).",
+    synonyms: ["como paga", "forma de pago mensualidad", "pago mensualidad", "forma pago", "modo cobro", "como paga mensualidad", "descuento"],
+  },
 ];
 
 export interface BrandRow {
@@ -44,6 +48,7 @@ export interface BrandRow {
   space_fee:       number | null;
   commission_rate: number | null;
   fee_day:         1 | 15 | null;
+  fee_mode:        "discount" | "separate" | null;
 }
 
 export interface ParsedBrands {
@@ -62,6 +67,15 @@ export function parseFeeDay(cell: Cell): { ok: true; value: 1 | 15 | null } | { 
   if (!text) return { ok: true, value: null };
   if (/^0*1(ro|ero|°|º)?$/.test(text) || ["primero", "primer", "uno", "inicio"].includes(text)) return { ok: true, value: 1 };
   if (/^15(vo|°|º)?$/.test(text) || ["quince", "quincena", "mitad"].includes(text)) return { ok: true, value: 15 };
+  return { ok: false };
+}
+
+/** "descuento", "se descuenta", "de las ventas" → discount; "aparte", "deposita", "transferencia" → separate. Empty → null. */
+export function parseFeeMode(cell: Cell): { ok: true; value: "discount" | "separate" | null } | { ok: false } {
+  const text = nameKey(cellText(cell));
+  if (!text) return { ok: true, value: null };
+  if (/(aparte|deposit|transfer|efectivo|separad|directo)/.test(text)) return { ok: true, value: "separate" };
+  if (/(descuent|descont|ventas|liquidacion|rebaj)/.test(text)) return { ok: true, value: "discount" };
   return { ok: false };
 }
 
@@ -103,6 +117,8 @@ export function parseBrandTable(
     else if (rate.value !== null && rate.value > 100) problems.push("comisión: no puede pasar de 100 %");
     const day = parseFeeDay(at("fee_day"));
     if (!day.ok) problems.push(`día de cobro: «${cellText(at("fee_day"))}» no se entiende; escribe 1 o 15`);
+    const mode = parseFeeMode(at("fee_mode"));
+    if (!mode.ok) problems.push(`cómo paga la mensualidad: «${cellText(at("fee_mode"))}» no se entiende; escribe «descuento» o «aparte»`);
 
     const key = nameKey(name);
     if (name && seen.has(key)) problems.push(`la marca ya aparece en la fila ${seen.get(key)}`);
@@ -120,6 +136,7 @@ export function parseBrandTable(
       space_fee:       fee.ok ? fee.value : null,
       commission_rate: rate.ok ? rate.value : null,
       fee_day:         day.ok ? day.value : null,
+      fee_mode:        mode.ok ? mode.value : null,
     });
   }
   return { rows, issues, skipped };
@@ -154,5 +171,6 @@ export function brandUpdate(row: BrandRow) {
     ...(row.space_fee !== null ? { space_fee: row.space_fee } : {}),
     ...(row.commission_rate !== null ? { commission_rate: row.commission_rate } : {}),
     ...(row.fee_day !== null ? { fee_day: row.fee_day } : {}),
+    ...(row.fee_mode !== null ? { fee_mode: row.fee_mode } : {}),
   };
 }
