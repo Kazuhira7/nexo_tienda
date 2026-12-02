@@ -96,7 +96,7 @@ export default async function InventarioPage() {
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
                           <StockDialog productId={product.id} productName={product.name} currentStock={product.stock_quantity}
-                            trigger={<Button variant="ghost" size="sm" className="text-muted-foreground">Stock</Button>} />
+                            trigger={<Button variant="ghost" size="sm" className="text-muted-foreground">Ajustar stock</Button>} />
                           <ProductDialog product={product} brands={brands ?? []} useBrands={useBrands}
                             trigger={<Button variant="ghost" size="sm">Editar</Button>} />
                         </div>

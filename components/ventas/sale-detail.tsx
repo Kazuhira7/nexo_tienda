@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import CancelSaleButton from "@/components/ventas/cancel-sale-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChevronDownIcon, ChevronUpIcon, ReceiptIcon } from "lucide-react";
@@ -95,12 +96,14 @@ export default function SaleDetail({
               </div>
             </div>
           ))}
-          <div className="pt-2">
-            <Link href={`/ventas/${saleId}`}>
-              <Button variant="outline" size="sm" className="w-full gap-1.5">
+          <div className="flex gap-2 pt-2">
+            <Link href={`/ventas/${saleId}`} className="flex-1">
+              <Button variant="outline" className="h-11 w-full gap-1.5">
                 <ReceiptIcon className="size-4" /> Ver recibo
               </Button>
             </Link>
+            {/* Phones had no way to cancel a sale (the table with "Anular" is desktop only) */}
+            {!isCancelled && <CancelSaleButton saleId={saleId} saleNumber={saleNumber} className="h-11 px-4" />}
           </div>
         </div>
       )}

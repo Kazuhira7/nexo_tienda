@@ -13,7 +13,6 @@ import {
   SettingsIcon,
   CalculatorIcon,
   UtensilsCrossedIcon,
-  ChefHatIcon,
   IdCardIcon,
   BookOpenIcon,
   LayoutGridIcon,
@@ -39,7 +38,8 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/ventas/nueva",  label: "Vender",         icon: ShoppingCartIcon,    section: "sales",      mobile: "primary", module: "pos" },
   // Restaurante
   { href: "/salon",         label: "Salón",          icon: UtensilsCrossedIcon, section: "restaurant", mobile: "primary", module: "restaurant", roles: ["owner", "terminal"] },
-  { href: "/cocina",        label: "Cocina",         icon: ChefHatIcon,         section: "restaurant", mobile: "primary", module: "kitchen",    roles: ["owner", "terminal"] },
+  // "/cocina" (pantalla de cocina, KDS) vuelve al menú cuando exista; hoy las comandas salen en «Impresión».
+  // { href: "/cocina",        label: "Cocina",         icon: ChefHatIcon,         section: "restaurant", mobile: "primary", module: "kitchen",    roles: ["owner", "terminal"] },
   { href: "/menu",          label: "Menú",           icon: BookOpenIcon,        section: "restaurant", mobile: "more",    module: "restaurant" },
   { href: "/mesas",         label: "Mesas",          icon: LayoutGridIcon,      section: "restaurant", mobile: "more",    module: "restaurant" },
   { href: "/impresion",     label: "Impresión",      icon: PrinterIcon,         section: "restaurant", mobile: "more",    module: "restaurant", roles: ["owner", "terminal"] },

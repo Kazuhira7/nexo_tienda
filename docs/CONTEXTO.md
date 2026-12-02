@@ -32,7 +32,7 @@ Reglas de arquitectura:
 
 ## 2. Estado actual (jun 2026)
 
-**Construido y en producción** (https://nexo-tienda.vercel.app):
+**Construido y en producción** (https://ventti.vercel.app; el dominio anterior nexo-tienda.vercel.app sigue funcionando):
 - Multi-tenant completo: `organizations`, RLS por org, roles `superadmin | owner | brand`, panel superadmin (`app/(admin)`) con creación de negocios y usuarios.
 - Colectivo completo: POS con venta atómica (`register_sale`), inventario, clientes, reportes por marca, liquidaciones con PDF, **cierre de caja diario** (A1), **estado de cuenta por marca** con `brand_payments` (A2).
 - Moneda configurable con conversión real NIO↔USD (`lib/money.ts`, `getMoney()`/`useMoney()`).

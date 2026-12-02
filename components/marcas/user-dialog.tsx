@@ -10,7 +10,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { BRAND } from "@/lib/brand";
 import { createBrandUser } from "@/app/(owner)/marcas/user-actions";
 
-const LOGIN_URL = "https://nexo-tienda.vercel.app/login";
+// The login link is the address the owner is using right now (ventti.vercel.app, a custom domain later…),
+// so the message never points to an old domain.
+const loginUrl = () => (typeof window === "undefined" ? "/login" : `${window.location.origin}/login`);
 
 interface Props {
   brandId: string;
@@ -22,7 +24,7 @@ interface Props {
 function accessMessage(name: string, brandName: string, email: string, password: string) {
   return [
     `Hola, ${name}. Ya tienes acceso a ${BRAND.displayName} para ver las ventas e inventario de ${brandName}.`,
-    `Entra aquí: ${LOGIN_URL}`,
+    `Entra aquí: ${loginUrl()}`,
     `Correo: ${email}`,
     `Contraseña: ${password}`,
     "Cuando entres, cámbiala en Mi perfil.",

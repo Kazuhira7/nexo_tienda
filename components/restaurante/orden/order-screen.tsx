@@ -5,12 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
-  ArrowLeftIcon, ShoppingBagIcon, UsersIcon, MinusIcon, PlusIcon, MoreVerticalIcon, ChevronUpIcon,
+  ArrowLeftIcon, ShoppingBagIcon, UsersIcon, MinusIcon, PlusIcon, BanIcon, ChevronUpIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useMoney } from "@/components/org-provider";
 import { useStaffAction } from "@/components/staff/use-staff-action";
@@ -91,6 +95,7 @@ export default function OrderScreen({ order, items, menu }: { order: OrderView; 
   const [sheetItem, setSheetItem] = useState<MenuItemView | null>(null);
   const [ticketOpen, setTicketOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [voidTarget, setVoidTarget] = useState<OrderItemRow | null>(null); // item already sent: ask before voiding
   const [cancelReason, setCancelReason] = useState("");
 
   const open = order.status === "open";
@@ -144,8 +149,8 @@ export default function OrderScreen({ order, items, menu }: { order: OrderView; 
     run(() => updateItem(item.id, quantity, item.notes));
   }
 
-  function remove(item: OrderItemRow) {
-    if (item.status !== "pending" && !confirm(`¿Anular "${item.item_name}"? Ya se envió a cocina.`)) return;
+  function remove(item: OrderItemRow, confirmed = false) {
+    if (item.status !== "pending" && !confirmed) { setVoidTarget(item); return; }
     run((pin) => voidItem(item.id, pin), {
       onSuccess: () => toast.success(item.status === "pending" ? "Quitado" : "Platillo anulado"),
     });
@@ -228,8 +233,9 @@ export default function OrderScreen({ order, items, menu }: { order: OrderView; 
           </div>
         )}
         {open && (
-          <Button variant="ghost" size="icon-lg" aria-label="Más opciones" onClick={() => setCancelOpen(true)}>
-            <MoreVerticalIcon className="size-5" />
+          <Button variant="ghost" size="icon-lg" aria-label="Cancelar orden" title="Cancelar orden" onClick={() => setCancelOpen(true)}
+            className="text-muted-foreground hover:text-destructive">
+            <BanIcon className="size-5" />
           </Button>
         )}
       </div>
@@ -353,6 +359,20 @@ export default function OrderScreen({ order, items, menu }: { order: OrderView; 
         </DialogContent>
       </Dialog>
 
+      <AlertDialog open={voidTarget !== null} onOpenChange={(o) => { if (!o) setVoidTarget(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Anular «{voidTarget?.item_name}»?</AlertDialogTitle>
+            <AlertDialogDescription>Ya se envió a cocina. Avísale a la cocina para que no lo prepare.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>No anular</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={() => { const t = voidTarget; setVoidTarget(null); if (t) remove(t, true); }}>
+              Anular platillo
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       {authDialog}
     </div>
   );

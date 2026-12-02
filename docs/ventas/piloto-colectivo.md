@@ -13,7 +13,7 @@ Una tienda colectiva amiga del dueño usa ventti con su negocio real para probar
 
 ## Mensaje para enviarle (sin emojis)
 
-> Hola. Te paso ventti para que lo pruebes en tu tienda. Entra aquí y crea tu negocio eligiendo «Tienda colectiva»: https://nexo-tienda.vercel.app/registro
+> Hola. Te paso ventti para que lo pruebes en tu tienda. Entra aquí y crea tu negocio eligiendo «Tienda colectiva»: https://ventti.vercel.app/registro
 >
 > Al entrar vas a ver «Primeros pasos» en el Inicio. Ese es el orden:
 > 1. Crea tus marcas, cada una con su mensualidad y el día en que la cobras (1 o 15).
