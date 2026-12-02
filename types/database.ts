@@ -1131,6 +1131,11 @@ export type Database = {
         Args: { p_slug: string; p_table?: string | null };
         Returns: PublicMenu | null;
       };
+      // ── Catálogo público (028): tiendas y colectivos; null si no está publicado o la cuenta está cerrada ──
+      public_catalog: {
+        Args: { p_slug: string };
+        Returns: PublicCatalog | null;
+      };
       // ── Portal de marca (023): solo las líneas de la propia marca, ventas no anuladas ──
       brand_sales: {
         Args: { p_from?: string | null; p_to?: string | null };
@@ -1284,4 +1289,31 @@ export interface PublicMenu {
   social:      string | null;
   table:       string | null;
   categories:  PublicMenuCategory[];
+}
+
+// Catálogo público (028). Solo campos públicos: nunca costo, existencias, cuotas ni comisiones.
+export interface PublicCatalogBrand { id: string; name: string }
+export interface PublicCatalogProduct {
+  id:          string;
+  code:        string;
+  name:        string;
+  description: string | null;
+  price:       number;
+  image_url:   string | null;
+  brand_id:    string | null;
+  available:   boolean;
+}
+export interface PublicCatalog {
+  name:          string;
+  slogan:        string | null;
+  logo_url:      string | null;
+  brand_color:   string | null;
+  currency:      CurrencyCode;
+  exchange_rate: number;
+  address:       string | null;
+  phone:         string | null;
+  social:        string | null;
+  vertical:      Exclude<VerticalType, "restaurante">;
+  brands:        PublicCatalogBrand[];
+  products:      PublicCatalogProduct[];
 }
