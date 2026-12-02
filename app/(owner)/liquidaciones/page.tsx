@@ -212,6 +212,7 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
                         periodLabel={label}
                         pay={settlementPayments(saved)}
                         fee={saved.fee}
+                        commission={saved.commission}
                         money={money}
                         today={today}
                       />
