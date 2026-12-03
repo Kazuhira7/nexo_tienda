@@ -66,7 +66,7 @@ export const IMPORT_BATCH_SIZE = 300;
 export const MAX_PRICE = 9_999_999_999;   // numeric(12,2)
 export const MAX_STOCK = 1_000_000_000;
 
-export type InventoryField = "brand" | "code" | "name" | "price" | "cost" | "stock" | "description";
+export type InventoryField = "brand" | "code" | "name" | "variant" | "price" | "cost" | "stock" | "description";
 
 const FIELDS: FieldDef<InventoryField>[] = [
   {
@@ -84,6 +84,12 @@ const FIELDS: FieldDef<InventoryField>[] = [
     key: "name", label: "Nombre", required: true, fallbackFrom: "description",
     synonyms: ["nombre", "producto", "nombre producto", "articulo", "nombre articulo", "name", "descripcion corta",
       "producto nombre"],
+  },
+  {
+    key: "variant", label: "Variante",
+    hint: "Tono, talla, color o sabor: se agrega al nombre, por ejemplo «Labial · Rojo 05».",
+    synonyms: ["variante", "tono", "tonos", "talla", "tallas", "color", "colores", "sabor", "modelo", "presentacion",
+      "tamano", "medida"],
   },
   {
     key: "price", label: "Precio",
@@ -157,15 +163,27 @@ export interface ParseOptions {
   convention:    NumberConvention;
   /** Rows without code get one generated (see assignGeneratedCodes) instead of being rejected. */
   generateCodes: boolean;
+  /** Every row belongs to this brand (a file per brand); the brand column, if any, is ignored. */
+  fixedBrand?:   string | null;
+}
+
+/** Max length of a product name (products.name and the import schema). */
+export const MAX_NAME = 200;
+
+/** "Labial" + "Rojo 05" → "Labial · Rojo 05"; the variant is skipped when the name already says it. */
+export function nameWithVariant(name: string, variant: string): string {
+  if (!variant || !name) return name;
+  return nameKey(name).includes(nameKey(variant)) ? name : `${name} · ${variant}`;
 }
 
 export function parseInventoryTable(
   table: Table, headerIndex: number, mapping: Mapping<InventoryField>, opts: ParseOptions,
 ): ParsedFile {
   const { useBrands, convention, generateCodes } = opts;
-  const map: Mapping<InventoryField> = { ...mapping, ...(useBrands ? {} : { brand: null }) };
+  const fixedBrand = useBrands ? cleanBrandName(opts.fixedBrand ?? "") : "";
+  const map: Mapping<InventoryField> = { ...mapping, ...(useBrands && !fixedBrand ? {} : { brand: null }) };
   const columns: ImportColumns = {
-    brand: map.brand !== null, code: map.code !== null, price: map.price !== null, cost: map.cost !== null,
+    brand: map.brand !== null || !!fixedBrand, code: map.code !== null, price: map.price !== null, cost: map.cost !== null,
     stock: map.stock !== null, description: map.description !== null,
   };
   const { rows: lines, skipped } = dataRows(table, headerIndex, map);
@@ -177,8 +195,8 @@ export function parseInventoryTable(
   for (const { line, cells } of lines) {
     const at = (k: InventoryField) => (map[k] !== null ? cells[map[k]] : null);
     const code = cellText(at("code"));
-    const name = cellText(at("name"));
-    const brand = useBrands ? cleanBrandName(cellText(at("brand"))) : "";
+    const name = nameWithVariant(cellText(at("name")), cellText(at("variant")));
+    const brand = useBrands ? fixedBrand || cleanBrandName(cellText(at("brand"))) : "";
     const problems: string[] = [];
 
     if (!code && !generateCodes) problems.push("falta el código");
@@ -186,6 +204,7 @@ export function parseInventoryTable(
       problems.push("Excel cambió el código a notación científica; pon esa columna como Texto, escribe el código de nuevo y guarda");
     } else if (code.length > 80) problems.push("el código es demasiado largo");
     if (!name) problems.push("falta el nombre");
+    else if (name.length > MAX_NAME) problems.push("el nombre (con la variante) es demasiado largo");
     if (useBrands && !brand) problems.push("falta la marca");
 
     const number = (k: InventoryField, label: string, maxDecimals: number, max: number) => {
