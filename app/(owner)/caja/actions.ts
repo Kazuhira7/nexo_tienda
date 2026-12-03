@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { methodTotals } from "@/lib/payments-server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgId } from "@/lib/supabase/get-org";
@@ -64,15 +65,15 @@ export async function saveCashClosure(input: z.input<typeof ClosureSchema>) {
 
   const today = localDateString(timezone);
   const range = localDayRange(today, timezone);
-  const [{ data: sales, error: salesError }, { data: opening }] = await Promise.all([
-    supabase.from("sales").select("total, payment_method")
-      .eq("cancelled", false).gte("created_at", range.start).lt("created_at", range.end),
+  const [{ totals, failed }, { data: opening }] = await Promise.all([
+    // Cada parte de un pago dividido cuenta en su método
+    methodTotals(supabase, range),
     supabase.from("cash_openings").select("opening_cash").eq("opening_date", today).maybeSingle(),
   ]);
-  if (salesError) return { error: salesError.message };
+  if (failed) return { error: "No pudimos leer las ventas de hoy. Revisa tu conexión e intenta de nuevo." };
 
   const round = (n: number) => Math.round(n * 100) / 100;
-  const sum = (m: string) => round((sales ?? []).filter((s) => s.payment_method === m).reduce((a, s) => a + s.total, 0));
+  const sum = (m: keyof typeof totals) => round(totals[m]);
   const openingCash = round(Number(opening?.opening_cash ?? 0));
   const expectedCash = round(openingCash + sum("cash")); // float + cash sales
   const countedCash = round(parsed.data.countedCash);

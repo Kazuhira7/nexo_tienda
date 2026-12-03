@@ -8,7 +8,7 @@ import { getOrgContext } from "@/lib/org-context";
 import { localDateString, localDayRange } from "@/lib/dates";
 import CashClosureForm from "@/components/caja/cash-closure-form";
 import CashOpeningForm from "@/components/caja/cash-opening-form";
-import type { PaymentMethod } from "@/types/database";
+import { methodTotals } from "@/lib/payments-server";
 
 export default async function CajaPage() {
   await requireModule("cash");
@@ -19,12 +19,9 @@ export default async function CajaPage() {
   const today = localDateString(timezone);
   const todayRange = localDayRange(today, timezone);
 
-  const [{ data: todaySales }, { data: existing }, { data: history }, { data: opening }] = await Promise.all([
-    supabase
-      .from("sales")
-      .select("total, payment_method, cancelled")
-      .gte("created_at", todayRange.start)
-      .lt("created_at", todayRange.end),
+  const [{ totals: byMethod }, { data: existing }, { data: history }, { data: opening }] = await Promise.all([
+    // Esperado por método; una venta con pago dividido suma cada parte en su método
+    methodTotals(supabase, todayRange),
     supabase.from("cash_closures").select("*").eq("closure_date", today).maybeSingle(),
     supabase
       .from("cash_closures")
@@ -53,14 +50,10 @@ export default async function CajaPage() {
     : null;
 
   // Esperado por método (excluye ventas anuladas)
-  const valid = (todaySales ?? []).filter((s) => !s.cancelled);
-  const sumBy = (m: PaymentMethod) =>
-    valid.filter((s) => s.payment_method === m).reduce((acc, s) => acc + s.total, 0);
-
-  const expectedCash     = sumBy("cash");
-  const expectedPos      = sumBy("pos");
-  const expectedTransfer = sumBy("transfer");
-  const expectedMixed    = sumBy("mixed");
+  const expectedCash     = byMethod.cash;
+  const expectedPos      = byMethod.pos;
+  const expectedTransfer = byMethod.transfer;
+  const expectedMixed    = byMethod.mixed;
   const totalHoy = expectedCash + expectedPos + expectedTransfer + expectedMixed;
 
   const todayLabel = new Date(`${today}T12:00:00Z`).toLocaleDateString("es-NI", {

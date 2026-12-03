@@ -11,7 +11,7 @@ import PeriodoSelector from "@/components/liquidaciones/periodo-selector";
 import { getMoney } from "@/lib/get-currency";
 import { requireModule } from "@/lib/require-module";
 import { getOrgContext } from "@/lib/org-context";
-import { getSettlementSettings, salesByBrand } from "@/lib/settlement-server";
+import { cardCentsByBrand, getSettlementSettings, periodPaidLines, salesByBrand } from "@/lib/settlement-server";
 import {
   chargesCommission, chargesSpaceFee, computeSettlement, feeDayLabel, feeDueInPeriod, feeTakenFromSales, settlementPayments, sumMoney, type SettlementBreakdown,
 } from "@/lib/settlement";
@@ -23,7 +23,7 @@ interface Props {
 }
 
 const sameAmounts = (a: SettlementBreakdown, b: SettlementBreakdown) =>
-  a.gross === b.gross && a.commission === b.commission && a.fee === b.fee;
+  a.gross === b.gross && a.commission === b.commission && a.fee === b.fee && a.cardFee === b.cardFee;
 
 export default async function LiquidacionesPage({ searchParams }: Props) {
   await requireModule("settlements");
@@ -41,7 +41,7 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
   const today = localDateString(timezone);
 
   const supabase = await createClient();
-  const [brandsRes, settlementsRes, sales] = await Promise.all([
+  const [brandsRes, settlementsRes, sales, paid] = await Promise.all([
     supabase.from("brands").select("id, name, space_fee, commission_rate, fee_day, fee_mode, active").order("name"),
     supabase
       .from("settlements")
@@ -49,8 +49,10 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
       .eq("period_start", period.start)
       .eq("period_end", period.end),
     salesByBrand(supabase, { range }),
+    periodPaidLines(supabase, range),
   ]);
-  const loadFailed = !!brandsRes.error || !!settlementsRes.error || sales.failed || !settings.loaded;
+  const loadFailed = !!brandsRes.error || !!settlementsRes.error || sales.failed || paid.failed || !settings.loaded;
+  const cardCents = cardCentsByBrand(paid.lines);
 
   const settlementByBrand = new Map((settlementsRes.data ?? []).map((s) => [s.brand_id, s]));
 
@@ -64,6 +66,8 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
         commissionRate: Number(brand.commission_rate),
         spaceFee:       Number(brand.space_fee),
         feeDue:         feeTakenFromSales(period.start, period.end, brand.fee_day, brand.fee_mode),
+        cardSales:      (cardCents[brand.id] ?? 0) / 100,
+        cardFeeRate:    settings.cardFeeRate,
       });
       const s = settlementByBrand.get(brand.id);
       const saved: SettlementBreakdown | null = s
@@ -72,6 +76,9 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
             rate:       Number(s.commission_rate),
             commission: Number(s.commission_amount),
             fee:        Number(s.space_fee_amount),
+            cardFee:    Number(s.card_fee_amount ?? 0),
+            cardSales:  Number(s.card_sales ?? 0),
+            cardFeeRate: Number(s.card_fee_rate ?? 0),
             net:        Number(s.net_payout),
           }
         : null;
@@ -222,6 +229,7 @@ export default async function LiquidacionesPage({ searchParams }: Props) {
                         pay={settlementPayments(saved)}
                         fee={saved.fee}
                         commission={saved.commission}
+                        cardFee={saved.cardFee}
                         money={money}
                         today={today}
                       />

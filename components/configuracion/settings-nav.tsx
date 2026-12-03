@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  SlidersHorizontalIcon, PaletteIcon, QrCodeIcon, CreditCardIcon, MonitorCogIcon,
+  SlidersHorizontalIcon, PaletteIcon, QrCodeIcon, CreditCardIcon, MonitorCogIcon, WalletCardsIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface SettingsSection { href: string; label: string; desc: string; icon: keyof typeof ICONS }
 
 const ICONS = {
-  general: SlidersHorizontalIcon, marca: PaletteIcon, carta: QrCodeIcon, suscripcion: CreditCardIcon, sistema: MonitorCogIcon,
+  general: SlidersHorizontalIcon, cobros: WalletCardsIcon, marca: PaletteIcon, carta: QrCodeIcon, suscripcion: CreditCardIcon, sistema: MonitorCogIcon,
 };
 
 /** Settings sections: a list on the left (desktop), scrollable tabs on top (phones). */

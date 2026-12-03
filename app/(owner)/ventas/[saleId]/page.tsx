@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getOrgContext } from "@/lib/org-context";
 import SaleTicket, { type SaleTicketItem } from "@/components/ventas/sale-ticket";
 import { SALE_METHOD_LABEL } from "@/lib/sale-labels";
+import { paymentSummary, type PayMethod } from "@/lib/pos-payment";
+import { getMoney } from "@/lib/get-currency";
 import ReceiptActions from "@/components/ventas/receipt-actions";
 
 interface Props {
@@ -16,12 +18,14 @@ interface Props {
 export default async function ReciboPage({ params }: Props) {
   const { saleId } = await params;
   const { timezone, ticket, modules } = await getOrgContext();
+  const fmt = await getMoney();
   const supabase = await createClient();
 
   const { data: sale } = await supabase
     .from("sales")
     .select(`id, sale_number, created_at, subtotal, discount_total, total, payment_method, cancelled, customers(name),
-      sale_items(quantity, unit_price, discount, line_total, products(name, code), brands(name))`)
+      sale_items(quantity, unit_price, discount, line_total, products(name, code), brands(name)),
+      sale_payments(method, amount, account)`)
     .eq("id", saleId)
     .maybeSingle();
 
@@ -42,7 +46,11 @@ export default async function ReciboPage({ params }: Props) {
   }));
   const customerName = (sale.customers as { name: string } | null)?.name ?? null;
   const when = new Date(sale.created_at).toLocaleString("es-NI", { dateStyle: "short", timeStyle: "short", timeZone: timezone });
-  const paymentLabel = SALE_METHOD_LABEL[sale.payment_method] ?? sale.payment_method;
+  // Split payments read "Efectivo C$300.00 + Transferencia · Maikel C$200.00"; older sales, their method
+  const pays = (sale.sale_payments as { method: PayMethod; amount: number; account: string | null }[] | null) ?? [];
+  const paymentLabel = pays.length
+    ? paymentSummary(pays.map((p) => ({ method: p.method, amount: Number(p.amount), account: p.account })), fmt)
+    : SALE_METHOD_LABEL[sale.payment_method] ?? sale.payment_method;
 
   return (
     <div className="mx-auto max-w-md space-y-4">
@@ -64,7 +72,7 @@ export default async function ReciboPage({ params }: Props) {
         subtotal={Number(sale.subtotal)}
         discount={Number(sale.discount_total)}
         total={Number(sale.total)}
-        paymentMethod={sale.payment_method}
+        paymentLabel={paymentLabel}
         customerName={customerName}
         cancelled={sale.cancelled}
         business={ticket}

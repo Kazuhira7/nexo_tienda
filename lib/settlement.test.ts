@@ -9,25 +9,25 @@ const D = await load<typeof import("./dates")>("./dates.ts");
 
 test("modelo comisión: solo comisión", () => {
   assert.deepEqual(S.computeSettlement({ gross: 10_000, model: "commission", commissionRate: 20, spaceFee: 1_500 }), {
-    gross: 10_000, rate: 20, commission: 2_000, fee: 0, net: 8_000,
+    gross: 10_000, rate: 20, commission: 2_000, fee: 0, cardFee: 0, cardSales: 0, cardFeeRate: 0, net: 8_000,
   });
 });
 
 test("modelo cuota: solo cuota", () => {
   assert.deepEqual(S.computeSettlement({ gross: 10_000, model: "space_fee", commissionRate: 20, spaceFee: 1_500 }), {
-    gross: 10_000, rate: 0, commission: 0, fee: 1_500, net: 8_500,
+    gross: 10_000, rate: 0, commission: 0, fee: 1_500, cardFee: 0, cardSales: 0, cardFeeRate: 0, net: 8_500,
   });
 });
 
 test("modelo ambos: comisión y cuota", () => {
   assert.deepEqual(S.computeSettlement({ gross: 10_000, model: "both", commissionRate: 15, spaceFee: 1_000 }), {
-    gross: 10_000, rate: 15, commission: 1_500, fee: 1_000, net: 7_500,
+    gross: 10_000, rate: 15, commission: 1_500, fee: 1_000, cardFee: 0, cardSales: 0, cardFeeRate: 0, net: 7_500,
   });
 });
 
 test("modelo sin cobro: neto = ventas", () => {
   assert.deepEqual(S.computeSettlement({ gross: 4_321.5, model: "none", commissionRate: 20, spaceFee: 800 }), {
-    gross: 4_321.5, rate: 0, commission: 0, fee: 0, net: 4_321.5,
+    gross: 4_321.5, rate: 0, commission: 0, fee: 0, cardFee: 0, cardSales: 0, cardFeeRate: 0, net: 4_321.5,
   });
 });
 
@@ -49,7 +49,7 @@ test("redondeo a centavos", () => {
 
 test("entradas inválidas no inventan dinero", () => {
   const r = S.computeSettlement({ gross: -50, model: "both", commissionRate: 150, spaceFee: -10 });
-  assert.deepEqual(r, { gross: 0, rate: 100, commission: 0, fee: 0, net: 0 });
+  assert.deepEqual(r, { gross: 0, rate: 100, commission: 0, fee: 0, cardFee: 0, cardSales: 0, cardFeeRate: 0, net: 0 });
   assert.equal(S.computeSettlement({ gross: Number.NaN, model: "both", commissionRate: 10, spaceFee: 0 }).gross, 0);
 });
 
@@ -179,4 +179,25 @@ test("mensualidad aparte: no se descuenta aunque toque en la quincena", () => {
   const b = S.computeSettlement({ gross: 3000, model: "space_fee", commissionRate: 0, spaceFee: 45,
     feeDue: S.feeTakenFromSales("2026-12-01", "2026-12-15", 15, "separate") });
   assert.deepEqual([b.fee, b.net], [0, 3000]);
+});
+
+test("comisión del POS: se descuenta solo sobre lo vendido con tarjeta", () => {
+  // Marca de la hoja real: vendió 5,428.50; 1,050 con tarjeta; POS 7 %; mensualidad 1,850
+  const r = S.computeSettlement({ gross: 5_502, model: "space_fee", commissionRate: 0, spaceFee: 1_850, cardSales: 1_050, cardFeeRate: 7 });
+  assert.equal(r.cardFee, 73.5);
+  assert.equal(r.net, 5_502 - 73.5 - 1_850);
+  assert.equal(r.cardFeeRate, 7);
+  const pay = S.settlementPayments(r);
+  assert.equal(pay.payout, 5_428.5);
+  assert.equal(pay.cash, 3_578.5);
+});
+
+test("comisión del POS en 0 o sin ventas con tarjeta no cambia nada", () => {
+  const a = S.computeSettlement({ gross: 1_000, model: "space_fee", commissionRate: 0, spaceFee: 0, cardSales: 500, cardFeeRate: 0 });
+  assert.equal(a.cardFee, 0); assert.equal(a.cardFeeRate, 0); assert.equal(a.net, 1_000);
+  const b = S.computeSettlement({ gross: 1_000, model: "space_fee", commissionRate: 0, spaceFee: 0, cardSales: 0, cardFeeRate: 7 });
+  assert.equal(b.cardFee, 0); assert.equal(b.cardFeeRate, 0);
+  // Nunca más tarjeta que lo vendido
+  const c = S.computeSettlement({ gross: 100, model: "none", commissionRate: 0, spaceFee: 0, cardSales: 900, cardFeeRate: 10 });
+  assert.equal(c.cardSales, 100); assert.equal(c.cardFee, 10);
 });

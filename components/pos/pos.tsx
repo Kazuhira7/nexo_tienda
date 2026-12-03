@@ -10,8 +10,9 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import PaymentPicker from "@/components/pos/payment-picker";
+import { EMPTY_CHOICE, paymentSummary, resolvePayment, type PaymentChoice } from "@/lib/pos-payment";
 import {
   Select,
   SelectContent,
@@ -47,6 +48,8 @@ type Customer = { id: string; name: string; phone: string | null };
 interface Props {
   soldBy: string;
   customers: Customer[];
+  /** Accounts that receive transfers (Configuración → Cobros); empty = no need to choose. */
+  transferAccounts?: string[];
 }
 
 /** Quoted PostgREST filter value: commas, parentheses or quotes in the text can't break the filter. */
@@ -67,14 +70,7 @@ function spreadDiscount(nets: number[], discount: number): number[] {
   return shares.map((c) => c / 100);
 }
 
-const PAYMENT_LABELS: Record<string, string> = {
-  cash: "Efectivo",
-  pos: "POS / Tarjeta",
-  transfer: "Transferencia",
-  mixed: "Mixto",
-};
-
-export default function POS({ soldBy, customers }: Props) {
+export default function POS({ soldBy, customers, transferAccounts = [] }: Props) {
   const router = useRouter();
   const money = useMoney();
   const { currency } = useOrg();
@@ -83,7 +79,7 @@ export default function POS({ soldBy, customers }: Props) {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   // Starts empty on purpose: the cashier picks how the customer pays (Gold Standard §4.1)
-  const [paymentMethod, setPaymentMethod] = useState("");
+  const [payment, setPayment] = useState<PaymentChoice>(EMPTY_CHOICE);
   const [customerId, setCustomerId] = useState<string>("");
   const [globalDiscount, setGlobalDiscount] = useState(0);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -91,7 +87,7 @@ export default function POS({ soldBy, customers }: Props) {
   const [confirmed, setConfirmed] = useState<{
     total: number;
     items: CartItem[];
-    paymentMethod: string;
+    paymentLabel: string;
     saleId: string;
   } | null>(null);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -131,6 +127,7 @@ export default function POS({ soldBy, customers }: Props) {
   // The sale-wide discount can't exceed what's left after line discounts
   const appliedGlobal = Math.min(globalDiscount, Math.max(0, subtotal - itemDiscounts));
   const total = Math.max(0, subtotal - itemDiscounts - appliedGlobal);
+  const resolved = resolvePayment(payment, total, transferAccounts, money);
 
   const addProductToCart = useCallback((data: ProductResult) => {
     setSearchError(null);
@@ -201,7 +198,7 @@ export default function POS({ soldBy, customers }: Props) {
 
   async function handleConfirm() {
     if (!cart.length) return;
-    if (!paymentMethod) { toast.error("Elige cómo paga el cliente"); return; }
+    if (!resolved.ok) { toast.error(resolved.message ?? "Elige cómo paga el cliente"); return; }
     setSubmitting(true);
 
     const supabase = createClient();
@@ -218,20 +215,28 @@ export default function POS({ soldBy, customers }: Props) {
 
     const { data: saleId, error } = await supabase.rpc("register_sale", {
       p_customer_id: customerId || null,
-      p_payment_method: paymentMethod as "cash" | "pos" | "transfer" | "mixed",
+      p_payment_method: resolved.method,
       p_sold_by: soldBy,
       p_items: items,
+      p_payments: resolved.payments,
     });
 
     if (error) {
       console.error("register_sale", error.message);
-      toast.error("No se pudo registrar la venta. Revisa tu conexión e inténtalo de nuevo.");
+      // Payment and stock checks get a sentence the cashier can act on; anything else, a generic one
+      const msg = error.message;
+      toast.error(
+        /^(Elige a qué cuenta|Revisa los montos|Divide el pago)/.test(msg) ? msg
+        : msg.startsWith("Los pagos suman") ? "Los pagos no suman el total de la venta. Revisa los montos."
+        : msg.startsWith("Stock insuficiente") ? "Uno de los productos ya no tiene suficientes existencias. Revisa el carrito."
+        : "No se pudo registrar la venta. Revisa tu conexión e inténtalo de nuevo.",
+      );
       setSubmitting(false);
       return;
     }
 
     // Mostrar confirmación con los items y dejar que la usuaria decida
-    setConfirmed({ total, items: cart, paymentMethod, saleId: saleId as string });
+    setConfirmed({ total, items: cart, paymentLabel: paymentSummary(resolved.payments, money), saleId: saleId as string });
   }
 
   // Pantalla de confirmación mejorada
@@ -260,7 +265,7 @@ export default function POS({ soldBy, customers }: Props) {
           <p className="text-4xl font-bold text-primary mt-2">
             {money(confirmed.total)}
           </p>
-          <p className="text-muted-foreground mt-1">{PAYMENT_LABELS[confirmed.paymentMethod]}</p>
+          <p className="text-muted-foreground mt-1">{confirmed.paymentLabel}</p>
         </div>
 
         {/* Resumen de productos */}
@@ -291,7 +296,7 @@ export default function POS({ soldBy, customers }: Props) {
               setCode("");
               setGlobalDiscount(0);
               setCustomerId("");
-              setPaymentMethod("");
+              setPayment(EMPTY_CHOICE);
             }}
           >
             Nueva venta
@@ -450,39 +455,25 @@ export default function POS({ soldBy, customers }: Props) {
       {/* Panel de pago — fijo en el celular, justo encima de la barra de navegación (h-16), normal en desktop.
           Antes iba en bottom-0 y la barra tapaba "Confirmar venta". */}
       {cart.length > 0 && (
-        <div className="fixed bottom-16 left-0 right-0 sm:static bg-card sm:bg-transparent border-t sm:border sm:rounded-lg shadow-2xl sm:shadow-none p-4 space-y-3 z-40">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label className="text-xs">Cliente (opcional)</Label>
-              <Select value={customerId} onValueChange={(val) => setCustomerId(val ?? "")}>
-                <SelectTrigger className="h-9">
-                  <SelectValue placeholder="Sin cliente" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="">Sin cliente</SelectItem>
-                  {customers.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <Label className="text-xs">Método de pago</Label>
-              <Select value={paymentMethod} onValueChange={(val) => setPaymentMethod(val ?? "")}>
-                <SelectTrigger className="h-9">
-                  <SelectValue placeholder="Elige cómo paga" />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(PAYMENT_LABELS).map(([val, label]) => (
-                    <SelectItem key={val} value={val}>{label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+        <div className="fixed bottom-16 left-0 right-0 sm:static max-h-[calc(100dvh-8rem)] overflow-y-auto sm:max-h-none sm:overflow-visible bg-card sm:bg-transparent border-t sm:border sm:rounded-lg shadow-2xl sm:shadow-none p-4 space-y-3 z-40">
+          <div className="flex items-center gap-2">
+            <Label className="text-xs shrink-0">Cliente</Label>
+            <Select value={customerId} onValueChange={(val) => setCustomerId(val ?? "")}>
+              <SelectTrigger className="h-9 min-w-0 flex-1">
+                <SelectValue placeholder="Sin cliente (opcional)" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Sin cliente</SelectItem>
+                {customers.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    {c.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+
+          <PaymentPicker value={payment} onChange={setPayment} accounts={transferAccounts} total={total} fmt={money} />
 
           {/* Descuento global */}
           <div className="flex items-center gap-2">
@@ -509,16 +500,16 @@ export default function POS({ soldBy, customers }: Props) {
                 </p>
               )}
               <p className="text-2xl font-bold">{money(total)}</p>
-              {paymentMethod && <Badge variant="outline" className="text-xs">{PAYMENT_LABELS[paymentMethod]}</Badge>}
+              {payment.mode && !resolved.ok && <p className="text-xs text-amber-700 dark:text-amber-400">{resolved.message}</p>}
             </div>
 
             <Button
               className="h-14 px-6 text-base font-bold flex-1 max-w-xs"
               variant="cta"
               onClick={handleConfirm}
-              disabled={submitting || !paymentMethod}
+              disabled={submitting || !resolved.ok}
             >
-              {submitting ? "Registrando…" : paymentMethod ? "Confirmar venta" : "Elige cómo paga"}
+              {submitting ? "Registrando…" : resolved.ok ? "Confirmar venta" : payment.mode ? "Completa el pago" : "Elige cómo paga"}
             </Button>
           </div>
         </div>

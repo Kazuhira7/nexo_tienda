@@ -7,6 +7,9 @@ export default async function ConfiguracionLayout({ children }: { children: Reac
 
   const sections: SettingsSection[] = [
     { href: "/configuracion",             label: "General",            desc: "Nombre, moneda y cobros",    icon: "general" },
+    ...(modules.includes("pos")
+      ? [{ href: "/configuracion/cobros", label: "Cobros", desc: "Cuentas y comisión del POS", icon: "cobros" as const }]
+      : []),
     { href: "/configuracion/marca",       label: "Marca y ticket",     desc: "Logo, color y recibos",      icon: "marca" },
     { href: "/configuracion/carta",       label: restaurant ? "Carta digital y QR" : "Página pública y QR",
       desc: restaurant ? "Menú público y tarjetas" : "Tus productos en internet", icon: "carta" },
