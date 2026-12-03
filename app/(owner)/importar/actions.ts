@@ -164,6 +164,9 @@ export async function importProducts(rows: ImportRow[], confirmedNewBrands: stri
     stock_quantity:  row.stock_quantity ?? 0,
     description:     row.description?.trim() || null,
     active:          true,
+    // Kardex: the opening stock is recorded as an import
+    move_kind:       "importacion" as const,
+    move_note:       "Importado desde Excel",
   });
   for (const part of chunks(insertable, INSERT_CHUNK)) {
     const { error } = await supabase.from("products").insert(part.map(toInsert));
@@ -182,7 +185,9 @@ export async function importProducts(rows: ImportRow[], confirmedNewBrands: stri
     ...(useBrands ? { brand_id: brandOf(row) } : {}),
     ...(row.price !== null ? { price: row.price } : {}),
     ...(row.cost !== null ? { cost: row.cost } : {}),
-    ...(row.stock_quantity !== null ? { stock_quantity: row.stock_quantity } : {}),
+    ...(row.stock_quantity !== null
+      ? { stock_quantity: row.stock_quantity, move_kind: "importacion" as const, move_note: "Existencias corregidas desde Excel" }
+      : {}),
     ...(row.description?.trim() ? { description: row.description.trim() } : {}),
   });
   for (const part of chunks(updates, UPDATE_PARALLEL)) {

@@ -29,7 +29,7 @@ create table if not exists inventory_movements (
   note            text,
   sale_id         uuid references sales(id) on delete set null,
   created_by      uuid,
-  created_at      timestamptz not null default now(),
+  created_at      timestamptz not null default clock_timestamp(),  -- distinct times inside one sale keep the order
   constraint inventory_movements_kind_check
     check (kind in ('inicial', 'entrada', 'venta', 'anulacion', 'ajuste', 'retiro', 'importacion')),
   constraint inventory_movements_quantity_check check (quantity <> 0),

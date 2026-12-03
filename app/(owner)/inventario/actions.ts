@@ -16,7 +16,8 @@ const ProductSchema = z.object({
   description:         z.string().optional(),
   price:               z.coerce.number().min(0),
   cost:                z.coerce.number().min(0).optional(),
-  stock_quantity:      z.coerce.number().int().min(0),
+  // Only when creating: afterwards stock changes are kardex movements (entrada, ajuste, retiro)
+  stock_quantity:      z.coerce.number().int().min(0, "Las existencias no pueden ser negativas").max(1_000_000).optional(),
   low_stock_threshold: z.coerce.number().int().min(0),
   image_url:           z.string().max(500).optional().transform((v) => v || null),
 });
@@ -43,8 +44,11 @@ export async function createProduct(formData: FormData) {
   const { error } = await supabase.from("products").insert({
     ...parsed.data,
     organization_id: orgId,
-    description: parsed.data.description || null,
-    cost:        parsed.data.cost ?? null,
+    description:    parsed.data.description || null,
+    cost:           parsed.data.cost ?? null,
+    stock_quantity: parsed.data.stock_quantity ?? 0,
+    move_kind:      "inicial",
+    move_note:      "Existencias al crear el producto",
   });
 
   if (error) return { error: friendlyDbError(error, "crear producto") };
@@ -56,18 +60,22 @@ export async function updateProduct(id: string, formData: FormData) {
   const parsed = await parseProduct(formData);
   if ("error" in parsed) return { error: parsed.error };
 
+  // Existencias no se editan aquí: cada cambio queda en el kardex con su motivo
+  const { stock_quantity: _ignored, ...fields } = parsed.data;
+  void _ignored;
   const supabase = await createClient();
   const { error } = await supabase
     .from("products")
     .update({
-      ...parsed.data,
-      description: parsed.data.description || null,
-      cost:        parsed.data.cost ?? null,
+      ...fields,
+      description: fields.description || null,
+      cost:        fields.cost ?? null,
     })
     .eq("id", id);
 
   if (error) return { error: friendlyDbError(error, "editar producto") };
   revalidatePath("/inventario");
+  revalidatePath(`/inventario/${id}`);
   return { success: true };
 }
 

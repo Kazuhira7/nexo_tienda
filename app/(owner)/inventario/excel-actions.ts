@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { localDateString } from "@/lib/dates";
 import { fetchAll, ownerContext } from "@/lib/owner-import";
+import { KARDEX_COLUMNS, kardexRows, type KardexMove } from "@/lib/kardex";
 import { exportFileName, inventoryColumns, inventoryRows, type SheetExport } from "@/lib/sheet-export";
 
 const BrandId = z.string().uuid().nullable();
@@ -53,5 +54,40 @@ export async function exportInventory(brandId: string | null): Promise<SheetExpo
     sheet:    "Inventario",
     columns:  inventoryColumns(useBrands),
     rows:     inventoryRows(products, useBrands),
+  };
+}
+
+const ProductId = z.string().uuid();
+
+/** The whole kardex of one product (oldest first), for «Descargar kardex». */
+export async function exportKardex(productId: string): Promise<SheetExport | { error: string }> {
+  if (!ProductId.safeParse(productId).success) return { error: "Ese producto no existe. Recarga la página." };
+  const ctx = await ownerContext("inventory");
+  if ("error" in ctx) return { error: ctx.error };
+  const { supabase, orgId, orgName, timezone } = ctx;
+  const useBrands = ctx.modules.includes("brands");
+
+  const { data: product } = await supabase
+    .from("products").select("code, name").eq("id", productId).eq("organization_id", orgId).maybeSingle();
+  if (!product) return { error: "Ese producto no existe. Recarga la página." };
+
+  type Row = Omit<KardexMove, "sale_number"> & { sales: { sale_number: number } | null };
+  const result = await fetchAll<Row>((from, to) =>
+    supabase
+      .from("inventory_movements")
+      .select("kind, quantity, balance, unit_cost, note, created_at, sales(sale_number)")
+      .eq("product_id", productId).eq("organization_id", orgId)
+      .order("created_at").order("id").range(from, to),
+  "descargar kardex");
+  if ("error" in result) return { error: result.error };
+
+  const when = (iso: string) =>
+    new Date(iso).toLocaleString("es-NI", { dateStyle: "short", timeStyle: "short", timeZone: timezone });
+  const moves = result.rows.map((m) => ({ ...m, sale_number: m.sales?.sale_number ?? null }));
+  return {
+    fileName: exportFileName("kardex", orgName, localDateString(timezone), product.code),
+    sheet:    "Kardex",
+    columns:  KARDEX_COLUMNS,
+    rows:     kardexRows(moves, useBrands, when),
   };
 }
