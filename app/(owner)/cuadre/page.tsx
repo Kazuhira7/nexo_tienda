@@ -52,13 +52,19 @@ export default async function CuadrePage({ searchParams }: Props) {
   const range = localPeriodRange(period.start, period.end, timezone);
 
   const supabase = await createClient();
-  const [paid, brandsRes] = await Promise.all([
+  const [paid, brandsRes, settledRes] = await Promise.all([
     periodPaidLines(supabase, range),
     byBrand
       ? supabase.from("brands").select("id, name, active, space_fee, commission_rate, fee_day, fee_mode").order("name")
       : Promise.resolve({ data: [] as never[], error: null }),
+    settles
+      ? supabase.from("settlements").select("brand_id, commission_amount, card_fee_amount, space_fee_amount")
+          .eq("period_start", period.start).eq("period_end", period.end)
+      : Promise.resolve({ data: [] as never[], error: null }),
   ]);
-  const loadFailed = paid.failed || !!brandsRes.error || !settings.loaded;
+  const loadFailed = paid.failed || !!brandsRes.error || !!settledRes.error || !settings.loaded;
+  // A settled brand keeps the deductions it was settled with, like in Liquidaciones
+  const settledBy = new Map((settledRes.data ?? []).map((s) => [s.brand_id, s]));
 
   // Channels that appear, plus every configured account (so a zero column still shows)
   const seen = new Set<Channel>(["cash", "pos"]);
@@ -100,10 +106,12 @@ export default async function CuadrePage({ searchParams }: Props) {
             cardFeeRate,
           })
         : null;
-      return {
-        key, label: g.label, channels: g.channels, gross: g.gross,
-        cardFee: s?.cardFee ?? 0, commission: s?.commission ?? 0, fee: s?.fee ?? 0, net: s?.net ?? g.gross / 100,
-      };
+      const saved = settledBy.get(key);
+      const cardFee = saved ? Number(saved.card_fee_amount ?? 0) : s?.cardFee ?? 0;
+      const commission = saved ? Number(saved.commission_amount) : s?.commission ?? 0;
+      const fee = saved ? Number(saved.space_fee_amount) : s?.fee ?? 0;
+      const net = saved ? Math.round((g.gross / 100 - cardFee - commission - fee) * 100) / 100 : s?.net ?? g.gross / 100;
+      return { key, label: g.label, channels: g.channels, gross: g.gross, cardFee, commission, fee, net };
     })
     .sort((a, b) => (byBrand ? a.label.localeCompare(b.label, "es") : a.key.localeCompare(b.key)));
 
@@ -205,7 +213,7 @@ export default async function CuadrePage({ searchParams }: Props) {
                       {showCard && <th scope="col" className="px-3 py-2.5 text-right font-semibold">Comisión POS</th>}
                       {showCommission && <th scope="col" className="px-3 py-2.5 text-right font-semibold">Comisión</th>}
                       {showFee && <th scope="col" className="px-3 py-2.5 text-right font-semibold">Mensualidad</th>}
-                      {settles && <th scope="col" className="px-3 py-2.5 text-right font-semibold text-foreground">Le entregas</th>}
+                      {settles && <th scope="col" className="sticky right-0 z-10 border-l bg-muted px-3 py-2.5 text-right font-semibold text-foreground">Le entregas</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y">
@@ -222,7 +230,7 @@ export default async function CuadrePage({ searchParams }: Props) {
                         {showCommission && <td className="px-3 py-2 text-right">{r.commission ? `−${fmt(r.commission)}` : "—"}</td>}
                         {showFee && <td className="px-3 py-2 text-right">{r.fee ? `−${fmt(r.fee)}` : "—"}</td>}
                         {settles && (
-                          <td className={cn("px-3 py-2 text-right font-semibold", r.net < 0 ? "text-amber-700 dark:text-amber-400" : "text-foreground")}>
+                          <td className={cn("sticky right-0 z-10 border-l bg-card px-3 py-2 text-right font-semibold", r.net < 0 ? "text-amber-700 dark:text-amber-400" : "text-foreground")}>
                             {r.net < 0 ? `Debe ${fmt(-r.net)}` : fmt(r.net)}
                           </td>
                         )}
@@ -237,7 +245,7 @@ export default async function CuadrePage({ searchParams }: Props) {
                       {showCard && <td className="px-3 py-2.5 text-right">−{fmt(sum((r) => r.cardFee))}</td>}
                       {showCommission && <td className="px-3 py-2.5 text-right">−{fmt(sum((r) => r.commission))}</td>}
                       {showFee && <td className="px-3 py-2.5 text-right">−{fmt(sum((r) => r.fee))}</td>}
-                      {settles && <td className="px-3 py-2.5 text-right">{fmt(sum((r) => Math.max(r.net, 0)))}</td>}
+                      {settles && <td className="sticky right-0 z-10 border-l bg-muted px-3 py-2.5 text-right">{fmt(sum((r) => Math.max(r.net, 0)))}</td>}
                     </tr>
                   </tfoot>
                 </table>

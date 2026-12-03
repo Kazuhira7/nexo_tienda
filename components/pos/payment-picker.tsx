@@ -6,13 +6,13 @@
 import { PlusIcon, XIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { METHOD_LABEL, type PayMethod, type PayMode, type PaymentChoice, type ResolvedPayment } from "@/lib/pos-payment";
+import { METHOD_LABEL, type PayMethod, type PayMode, type PaymentChoice } from "@/lib/pos-payment";
 
 interface Props {
   value:    PaymentChoice;
   onChange: (next: PaymentChoice) => void;
   accounts: readonly string[];
-  resolved: ResolvedPayment;
+  total:    number;
   fmt:      (n: number) => string;
 }
 
@@ -30,8 +30,15 @@ const chip = (on: boolean) => cn(
   on ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card hover:border-primary/50",
 );
 
-export default function PaymentPicker({ value, onChange, accounts, resolved, fmt }: Props) {
+export default function PaymentPicker({ value, onChange, accounts, total, fmt }: Props) {
   const hasAccounts = accounts.length > 0;
+  // The one blank amount shows what it will take (the rest); with two blanks neither can know
+  const blanks = value.parts.filter((p) => !p.amount.trim()).length;
+  const typedCents = value.parts.reduce((s, p) => {
+    const n = Number(p.amount.trim().replace(",", "."));
+    return s + (p.amount.trim() && Number.isFinite(n) ? Math.round(n * 100) : 0);
+  }, 0);
+  const restCents = Math.round(total * 100) - typedCents;
 
   function setMode(mode: PayMode) {
     if (mode === "split" && value.parts.length < 2) {
@@ -46,7 +53,7 @@ export default function PaymentPicker({ value, onChange, accounts, resolved, fmt
   return (
     <div className="space-y-2">
       <p id="pay-label" className="text-xs font-medium">¿Cómo paga?</p>
-      <div role="radiogroup" aria-labelledby="pay-label" className="grid grid-cols-4 gap-1.5">
+      <div role="radiogroup" aria-labelledby="pay-label" className="grid grid-cols-2 gap-1.5 min-[440px]:grid-cols-4">
         {MODES.map((m) => (
           <button key={m.id} type="button" role="radio" aria-checked={value.mode === m.id}
             className={chip(value.mode === m.id)} onClick={() => setMode(m.id)}>
@@ -71,9 +78,9 @@ export default function PaymentPicker({ value, onChange, accounts, resolved, fmt
                   {METHODS.map((m) => <option key={m} value={m}>{METHOD_LABEL[m]}</option>)}
                 </select>
                 <Input aria-label={`Monto ${i + 1}`} inputMode="decimal" value={p.amount}
-                  placeholder={resolved.leftCents > 0 && !p.amount ? fmt(resolved.leftCents / 100) : "Monto"}
+                  placeholder={blanks === 1 && !p.amount.trim() && restCents > 0 ? fmt(restCents / 100) : "Monto"}
                   onChange={(e) => setPart(i, { amount: e.target.value })}
-                  className="h-10 w-28 text-right tabular-nums" />
+                  className="h-10 w-32 text-right tabular-nums" />
                 <button type="button" aria-label={`Quitar forma de pago ${i + 1}`} disabled={value.parts.length <= 2}
                   onClick={() => onChange({ ...value, parts: value.parts.filter((_, k) => k !== i) })}
                   className="grid size-10 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30">

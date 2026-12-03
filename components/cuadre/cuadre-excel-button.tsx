@@ -31,7 +31,8 @@ type Cell = { value?: string | number; type?: typeof String | typeof Number | "F
 
 const head = (v: string): Cell => ({ value: v, fontWeight: "bold", backgroundColor: "#F3E3D3", wrap: true });
 const num = (v: number, bold = false): Cell => ({ value: v, type: Number, format: MONEY, ...(bold ? { fontWeight: "bold" as const } : {}) });
-const formula = (f: string, bold = false): Cell => ({ value: f, type: "Formula", format: MONEY, ...(bold ? { fontWeight: "bold" as const } : {}) });
+// The file stores formulas without the leading "=" (the library writes the text as given)
+const formula = (f: string, bold = false): Cell => ({ value: f.replace(/^=/, ""), type: "Formula", format: MONEY, ...(bold ? { fontWeight: "bold" as const } : {}) });
 
 export function buildCuadreSheets(d: CuadreExport) {
   // ── Resumen ──

@@ -473,7 +473,7 @@ export default function POS({ soldBy, customers, transferAccounts = [] }: Props)
             </Select>
           </div>
 
-          <PaymentPicker value={payment} onChange={setPayment} accounts={transferAccounts} resolved={resolved} fmt={money} />
+          <PaymentPicker value={payment} onChange={setPayment} accounts={transferAccounts} total={total} fmt={money} />
 
           {/* Descuento global */}
           <div className="flex items-center gap-2">

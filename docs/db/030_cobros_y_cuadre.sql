@@ -1,5 +1,5 @@
 -- 030_cobros_y_cuadre.sql — cobros por cuenta, pagos divididos y comisión del POS.
--- NO APLICADA TODAVÍA: requiere permiso del dueño (Gold Standard §1.4).
+-- Aplicada el 3 de diciembre de 2026 con permiso del dueño (Supabase MCP).
 --
 -- Para que cualquier tienda o colectivo cuadre su quincena sin hojas aparte:
 -- 1) organizations.transfer_accounts: las cuentas a donde le transfieren (p. ej. una por persona).
