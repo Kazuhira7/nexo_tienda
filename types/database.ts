@@ -143,6 +143,8 @@ export type Database = {
           contract_accepted_at: string | null;
           contract_version:     string | null;
           contract_accepted_by: string | null;
+          transfer_accounts:  string[];
+          card_fee_rate:      number;
           created_at:         string;
         };
         Insert: {
@@ -181,9 +183,13 @@ export type Database = {
           contract_accepted_at?: string | null;
           contract_version?:     string | null;
           contract_accepted_by?: string | null;
+          transfer_accounts?:  string[];
+          card_fee_rate?:      number;
           created_at?:        string;
         };
         Update: {
+          transfer_accounts?:  string[];
+          card_fee_rate?:      number;
           id?:                string;
           name?:              string;
           slug?:              string;
@@ -491,9 +497,29 @@ export type Database = {
           { foreignKeyName: "sale_items_organization_id_fkey"; columns: ["organization_id"]; isOneToOne: false; referencedRelation: "organizations"; referencedColumns: ["id"] },
         ];
       };
+      // ── sale_payments (030) ─────────────────────────────────
+      sale_payments: {
+        Row: {
+          id:              string;
+          organization_id: string;
+          sale_id:         string;
+          method:          Exclude<PaymentMethod, "mixed">;
+          amount:          number;
+          account:         string | null;
+          created_at:      string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [
+          { foreignKeyName: "sale_payments_sale_id_fkey"; columns: ["sale_id"]; isOneToOne: false; referencedRelation: "sales"; referencedColumns: ["id"] },
+        ];
+      };
       // ── settlements ─────────────────────────────────────────
       settlements: {
         Row: {
+          card_sales:        number;
+          card_fee_rate:     number;
+          card_fee_amount:   number;
           id:                string;
           organization_id:   string;
           brand_id:          string;
@@ -509,6 +535,9 @@ export type Database = {
           paid_at:           string | null;
         };
         Insert: {
+          card_sales?:        number;
+          card_fee_rate?:     number;
+          card_fee_amount?:   number;
           id?:                string;
           organization_id:    string;
           brand_id:           string;
@@ -524,6 +553,9 @@ export type Database = {
           paid_at?:           string | null;
         };
         Update: {
+          card_sales?:        number;
+          card_fee_rate?:     number;
+          card_fee_amount?:   number;
           id?:                string;
           organization_id?:   string;
           brand_id?:          string;
@@ -1178,6 +1210,7 @@ export type Database = {
           p_sold_by:         string;
           p_items:           Json;
           p_organization_id?: string | null;
+          p_payments?:       Json | null;
         };
         Returns: string;
       };

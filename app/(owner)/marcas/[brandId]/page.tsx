@@ -62,7 +62,8 @@ export default async function BrandAccountPage({ params }: Props) {
   const totalPayout     = sumType("payout");
   const totalFeeCharge  = sumType("fee_charge");
   const totalFeePaid    = sumType("fee_payment");
-  const totalCommission = sumMoney((settlements ?? []).map((s) => s.commission_amount));
+  // Comisiones ya liquidadas: la de la tienda y la del POS por ventas con tarjeta
+  const totalCommission = sumMoney((settlements ?? []).flatMap((s) => [s.commission_amount, s.card_fee_amount ?? 0]));
 
   // Lo que la tienda le debe a la marca: lo vendido, menos la comisión ya liquidada, menos lo pagado
   const porPagar       = sumMoney([ventasAcum, -totalCommission, -totalPayout]);
@@ -121,7 +122,7 @@ export default async function BrandAccountPage({ params }: Props) {
             </p>
             <p className="text-xs text-muted-foreground mt-1">
               Vendido {fmt(ventasAcum)}
-              {showCommission && ` − comisión ${fmt(totalCommission)}`} − pagado {fmt(totalPayout)}
+              {showCommission && ` − comisiones ${fmt(totalCommission)}`} − pagado {fmt(totalPayout)}
             </p>
             {showCommission && (
               <p className="text-xs text-muted-foreground mt-1">
@@ -222,6 +223,7 @@ export default async function BrandAccountPage({ params }: Props) {
                   <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
                     Ventas {fmt(s.gross_sales)}
                     {Number(s.commission_amount) > 0 && ` · comisión ${fmt(s.commission_amount)} (${rateLabel(Number(s.commission_rate))})`}
+                    {Number(s.card_fee_amount ?? 0) > 0 && ` · comisión POS ${fmt(s.card_fee_amount)} (${rateLabel(Number(s.card_fee_rate))})`}
                     {Number(s.space_fee_amount) > 0 && ` · mensualidad ${fmt(s.space_fee_amount)}`}
                     {Number(s.net_payout) < 0
                       ? ` · la marca debe ${fmt(-s.net_payout)}`

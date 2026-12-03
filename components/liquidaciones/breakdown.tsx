@@ -1,4 +1,4 @@
-// Settlement breakdown (ventas · comisión · mensualidad · neto). No hooks: renders on server and client.
+// Settlement breakdown (ventas · comisión · comisión POS · mensualidad · neto). No hooks: renders on server and client.
 import { formatMoney } from "@/lib/money";
 import { rateLabel, type SettlementBreakdown } from "@/lib/settlement";
 import { cn } from "@/lib/utils";
@@ -31,6 +31,10 @@ export default function Breakdown({ b, money, showCommission, showFee, layout = 
   const lines = [
     { key: "gross", label: "Ventas", value: fmt(b.gross) },
     ...(showCommission ? [{ key: "commission", label: `Comisión (${rateLabel(b.rate)})`, value: `−${fmt(b.commission)}` }] : []),
+    // Card terminal fee passed on to the brand: only on what it sold by card
+    ...(b.cardFee > 0
+      ? [{ key: "card", label: `Comisión POS (${rateLabel(b.cardFeeRate)} de ${fmt(b.cardSales)})`, value: `−${fmt(b.cardFee)}` }]
+      : []),
     ...(showFee ? [{ key: "fee", label: "Mensualidad", value: `−${fmt(b.fee)}` }] : []),
   ];
   const netTone = net.owes ? "text-amber-700 dark:text-amber-400" : "text-foreground";

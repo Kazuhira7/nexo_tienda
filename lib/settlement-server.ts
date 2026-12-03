@@ -3,6 +3,7 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgContext } from "@/lib/org-context";
+import { allocateSale, salePaymentCents, toCents, type Channel, type PaymentRow } from "@/lib/payment-split";
 import type { SettlementModel, SettlementPeriod } from "@/types/database";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
@@ -13,6 +14,10 @@ export interface SettlementSettings {
   timezone: string;
   model:    SettlementModel;
   period:   SettlementPeriod;
+  /** % of card sales passed on to each brand (0 = the store absorbs the terminal's fee). */
+  cardFeeRate: number;
+  /** Accounts that receive transfers (empty = one account, no need to choose). */
+  transferAccounts: string[];
   /** False when the org's settings couldn't be read (defaults shown; never settle with them). */
   loaded:   boolean;
 }
@@ -21,16 +26,24 @@ export interface SettlementSettings {
 export const getSettlementSettings = cache(async (): Promise<SettlementSettings> => {
   const ctx = await getOrgContext();
   const base = { orgId: ctx.orgId, orgName: ctx.orgName, timezone: ctx.timezone };
-  if (!ctx.orgId) return { ...base, model: "space_fee", period: "quincenal", loaded: false };
+  const fallback = { ...base, model: "space_fee" as const, period: "quincenal" as const, cardFeeRate: 0, transferAccounts: [], loaded: false };
+  if (!ctx.orgId) return fallback;
 
   const supabase = await createClient();
   const { data } = await supabase
     .from("organizations")
-    .select("settlement_model, settlement_period")
+    .select("settlement_model, settlement_period, card_fee_rate, transfer_accounts")
     .eq("id", ctx.orgId)
     .maybeSingle();
-  if (!data) return { ...base, model: "space_fee", period: "quincenal", loaded: false };
-  return { ...base, model: data.settlement_model, period: data.settlement_period, loaded: true };
+  if (!data) return fallback;
+  return {
+    ...base,
+    model:            data.settlement_model,
+    period:           data.settlement_period,
+    cardFeeRate:      Number(data.card_fee_rate ?? 0),
+    transferAccounts: data.transfer_accounts ?? [],
+    loaded:           true,
+  };
 });
 
 /**
@@ -88,4 +101,109 @@ export async function brandPortalSales(supabase: Client, range?: { start: string
       .order("sale_item_id")
       .range(from, to),
   );
+}
+
+export interface PaidLine {
+  saleId:     string;
+  saleNumber: number;
+  createdAt:  string;
+  brandId:    string | null;
+  product:    string;
+  quantity:   number;
+  cents:      number;
+  /** Where the money of this line went: channel → cents (sums to `cents` when the sale is fully paid). */
+  channels:   Map<Channel, number>;
+}
+
+/**
+ * Every non-cancelled sale of the period, line by line, with its payments split among the lines
+ * (proportional, exact to the cent). Sales without lines (restaurant payments) become one line.
+ * `legacyMixed` counts sales marked "Mixto" before payments were itemized (no breakdown).
+ */
+export async function periodPaidLines(
+  supabase: Client,
+  range: { start: string; end: string },
+): Promise<{ lines: PaidLine[]; saleCount: number; legacyMixed: number; failed: boolean }> {
+  const [salesRes, itemsRes, paysRes] = await Promise.all([
+    fetchAllPages((from, to) =>
+      supabase
+        .from("sales")
+        .select("id, sale_number, created_at, payment_method, total")
+        .eq("cancelled", false)
+        .gte("created_at", range.start)
+        .lt("created_at", range.end)
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllPages((from, to) =>
+      supabase
+        .from("sale_items")
+        .select("id, sale_id, brand_id, quantity, line_total, products(name, code), sales!inner(created_at, cancelled)")
+        .eq("sales.cancelled", false)
+        .gte("sales.created_at", range.start)
+        .lt("sales.created_at", range.end)
+        .order("id")
+        .range(from, to),
+    ),
+    fetchAllPages((from, to) =>
+      supabase
+        .from("sale_payments")
+        .select("id, sale_id, method, amount, account, sales!inner(created_at, cancelled)")
+        .eq("sales.cancelled", false)
+        .gte("sales.created_at", range.start)
+        .lt("sales.created_at", range.end)
+        .order("id")
+        .range(from, to),
+    ),
+  ]);
+  const failed = salesRes.failed || itemsRes.failed || paysRes.failed;
+
+  const itemsBySale = new Map<string, typeof itemsRes.rows>();
+  for (const it of itemsRes.rows) {
+    const list = itemsBySale.get(it.sale_id) ?? [];
+    list.push(it);
+    itemsBySale.set(it.sale_id, list);
+  }
+  const paysBySale = new Map<string, PaymentRow[]>();
+  for (const p of paysRes.rows) {
+    const list = paysBySale.get(p.sale_id) ?? [];
+    list.push({ method: p.method, amount: p.amount, account: p.account });
+    paysBySale.set(p.sale_id, list);
+  }
+
+  const lines: PaidLine[] = [];
+  let legacyMixed = 0;
+  const sales = [...salesRes.rows].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.sale_number - b.sale_number);
+  for (const sale of sales) {
+    const pays = paysBySale.get(sale.id);
+    if (!pays?.length && sale.payment_method === "mixed" && toCents(sale.total) > 0) legacyMixed++;
+    const items = [...(itemsBySale.get(sale.id) ?? [])].sort((a, b) => a.id.localeCompare(b.id));
+    const base = { saleId: sale.id, saleNumber: sale.sale_number, createdAt: sale.created_at };
+    const shaped = items.length
+      ? items.map((it) => {
+          const p = it.products as { name: string | null; code: string | null } | null;
+          return {
+            ...base,
+            brandId:  it.brand_id,
+            product:  [p?.code, p?.name].filter(Boolean).join(" ") || "Producto",
+            quantity: it.quantity,
+            cents:    toCents(it.line_total),
+          };
+        })
+      : [{ ...base, brandId: null, product: "Cobro", quantity: 1, cents: toCents(sale.total) }];
+    const split = allocateSale(shaped.map((l) => l.cents), salePaymentCents(sale, pays));
+    shaped.forEach((l, i) => lines.push({ ...l, channels: split[i] }));
+  }
+  return { lines, saleCount: sales.length, legacyMixed, failed };
+}
+
+/** Card (POS) sales per brand in cents, from periodPaidLines. */
+export function cardCentsByBrand(lines: readonly PaidLine[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const l of lines) {
+    if (!l.brandId) continue;
+    const c = l.channels.get("pos") ?? 0;
+    if (c) out[l.brandId] = (out[l.brandId] ?? 0) + c;
+  }
+  return out;
 }

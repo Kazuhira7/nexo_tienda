@@ -170,8 +170,25 @@ export const GUIDES: Guide[] = [
     ],
     tips: [
       "Debe haber en caja: fondo inicial más ventas en efectivo. Las anuladas no cuentan.",
-      "Las ventas mixtas no entran en el cuadre de efectivo; concílialas a mano.",
+      "Si un cliente pagó de dos formas, cada parte cuenta en la suya.",
       "Si te equivocaste, toca «Corregir» en el fondo o «Actualizar cierre».",
+    ],
+  },
+  {
+    id: "cuadre", routes: ["/cuadre"], audience: OWNER, verticals: STORES,
+    title: "Cuadre",
+    summary: "Dónde debe estar el dinero del periodo: en caja, en la terminal y en cada cuenta.",
+    steps: [
+      "Elige la quincena con las flechas o la lista de arriba.",
+      "Revisa «Dónde debe estar el dinero»: efectivo, tarjeta y cada cuenta de transferencia.",
+      "Escribe lo que contaste o lo que te llegó al banco; verás si cuadra, faltan o sobran.",
+      "Revisa la tabla: cuánto vendió cada marca por cada forma de pago y cuánto le entregas.",
+      "Toca «Descargar Excel» para guardarlo o enviarlo; las sumas son fórmulas.",
+    ],
+    tips: [
+      "Las cuentas de transferencia y la comisión del POS se ponen en Configuración → Cobros.",
+      "«Le entregas» usa las mismas reglas que Liquidaciones.",
+      "Lo que escribes al cuadrar se queda en este equipo; no se guarda.",
     ],
   },
   {
@@ -481,6 +498,21 @@ export const GUIDES: Guide[] = [
       "Repítela en «Confirmar contraseña» y toca «Cambiar contraseña».",
     ],
     tips: ["El correo no se cambia desde aquí; pídelo a soporte."],
+  },
+  {
+    id: "configuracion-cobros", routes: ["/configuracion/cobros"], audience: OWNER, verticals: STORES,
+    title: "Configuración: Cobros",
+    summary: "A qué cuentas te transfieren y cuánto de la comisión del POS pagan las marcas.",
+    steps: [
+      "Si te transfieren a cuentas de varias personas, toca «Agregar cuenta» y ponle un nombre.",
+      "Al cobrar con transferencia se elige a cuál entró el dinero.",
+      "En un colectivo, escribe la «Comisión (%)» del POS si se la pasas a las marcas.",
+      "Toca «Guardar cobros».",
+    ],
+    tips: [
+      "Con una sola cuenta, deja la lista vacía.",
+      "La comisión del POS se descuenta solo sobre lo vendido con tarjeta.",
+    ],
   },
   {
     id: "configuracion-general", routes: ["/configuracion"], audience: OWNER, verticals: ["retail", "restaurante"],

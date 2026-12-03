@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { getSettlementSettings, salesByBrand } from "@/lib/settlement-server";
+import { cardCentsByBrand, getSettlementSettings, periodPaidLines, salesByBrand } from "@/lib/settlement-server";
 import { computeSettlement, feeDueInPeriod, feeTakenFromSales, round2, settlementPayments } from "@/lib/settlement";
 import {
   dayLabel, hasPeriodEnded, isDayString, localDateString, localPeriodRange, periodKindOf, periodLabel, shiftDay,
@@ -72,7 +72,7 @@ export async function createSettlement(brandId: string, periodStart: string, per
   const supabase = await createClient();
   const range = localPeriodRange(periodStart, periodEnd, timezone);
 
-  const [brandRes, overlapRes, sales] = await Promise.all([
+  const [brandRes, overlapRes, sales, paid] = await Promise.all([
     supabase.from("brands").select("id, space_fee, commission_rate, fee_day, fee_mode").eq("id", brandId).maybeSingle(),
     // Any settlement of this brand that touches these days (same period or one that overlaps it)
     supabase
@@ -82,9 +82,11 @@ export async function createSettlement(brandId: string, periodStart: string, per
       .lte("period_start", periodEnd)
       .gte("period_end", periodStart),
     salesByBrand(supabase, { range, brandId }),
+    // Payments of the period, to know how much of this brand's sales was paid by card
+    periodPaidLines(supabase, range),
   ]);
 
-  if (brandRes.error || overlapRes.error || sales.failed) {
+  if (brandRes.error || overlapRes.error || sales.failed || paid.failed) {
     return { error: "No pudimos leer las ventas de la marca. Revisa tu conexión e intenta de nuevo." };
   }
   const brand = brandRes.data;
@@ -107,6 +109,8 @@ export async function createSettlement(brandId: string, periodStart: string, per
     commissionRate: Number(brand.commission_rate),
     spaceFee:       Number(brand.space_fee),
     feeDue:         feeTakenFromSales(periodStart, periodEnd, brand.fee_day, brand.fee_mode),
+    cardSales:      (cardCentsByBrand(paid.lines)[brandId] ?? 0) / 100,
+    cardFeeRate:    settings.cardFeeRate,
   });
   // The fee charged this period, whether it's discounted (b.fee) or paid apart by deposit/transfer
   const feeDue = feeDueInPeriod(periodStart, periodEnd, brand.fee_day);
@@ -117,6 +121,9 @@ export async function createSettlement(brandId: string, periodStart: string, per
     commission_rate:   b.rate,
     commission_amount: b.commission,
     space_fee_amount:  b.fee,
+    card_sales:        b.cardSales,
+    card_fee_rate:     b.cardFeeRate,
+    card_fee_amount:   b.cardFee,
     net_payout:        b.net,
   };
 
@@ -222,7 +229,7 @@ export async function markSettlementPaid(
   const supabase = await createClient();
   const { data: s, error: readError } = await supabase
     .from("settlements")
-    .select("id, brand_id, status, period_start, period_end, gross_sales, commission_amount, space_fee_amount")
+    .select("id, brand_id, status, period_start, period_end, gross_sales, commission_amount, space_fee_amount, card_fee_amount")
     .eq("id", id)
     .maybeSingle();
   if (readError) return { error: "No pudimos leer la liquidación. Revisa tu conexión e intenta de nuevo." };
@@ -233,6 +240,7 @@ export async function markSettlementPaid(
     gross:      Number(s.gross_sales),
     commission: Number(s.commission_amount),
     fee:        Number(s.space_fee_amount),
+    cardFee:    Number(s.card_fee_amount ?? 0),
   });
   if (pay.payout > 0 && !parsed.data.method) {
     return { error: "Elige cómo le pagas a la marca: efectivo, POS o transferencia." };

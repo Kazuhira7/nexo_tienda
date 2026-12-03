@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import PrintButton from "@/components/reporte/print-button";
 import { getMoney } from "@/lib/get-currency";
 import { requireModule } from "@/lib/require-module";
-import { fetchAllPages, getSettlementSettings } from "@/lib/settlement-server";
+import { cardCentsByBrand, fetchAllPages, getSettlementSettings, periodPaidLines } from "@/lib/settlement-server";
 import { chargesCommission, chargesSpaceFee, computeSettlement, feeTakenFromSales, rateLabel, sumMoney } from "@/lib/settlement";
 import { localPeriodRange, periodLabel, resolvePeriod } from "@/lib/dates";
 
@@ -43,7 +43,7 @@ export default async function ReportePage({ params, searchParams }: Props) {
   const period = resolvePeriod(settings.period, timezone, from, to, "last-ended");
   const range = localPeriodRange(period.start, period.end, timezone);
 
-  const [items, { data: settlement }] = await Promise.all([
+  const [items, { data: settlement }, paid] = await Promise.all([
     fetchAllPages((a, b) =>
       supabase
         .from("sale_items")
@@ -61,11 +61,12 @@ export default async function ReportePage({ params, searchParams }: Props) {
     ),
     supabase
       .from("settlements")
-      .select("status, gross_sales, commission_rate, commission_amount, space_fee_amount, net_payout")
+      .select("status, gross_sales, commission_rate, commission_amount, space_fee_amount, card_sales, card_fee_rate, card_fee_amount, net_payout")
       .eq("brand_id", brandId)
       .eq("period_start", period.start)
       .eq("period_end", period.end)
       .maybeSingle(),
+    periodPaidLines(supabase, range),
   ]);
 
   const rows = items.rows.sort((a, b) =>
@@ -82,11 +83,16 @@ export default async function ReportePage({ params, searchParams }: Props) {
         rate:       Number(settlement.commission_rate),
         commission: Number(settlement.commission_amount),
         fee:        Number(settlement.space_fee_amount),
+        cardFee:    Number(settlement.card_fee_amount ?? 0),
+        cardSales:  Number(settlement.card_sales ?? 0),
+        cardFeeRate: Number(settlement.card_fee_rate ?? 0),
         net:        Number(settlement.net_payout),
       }
     : computeSettlement({
         gross: totalVentas, model, commissionRate: Number(brand.commission_rate), spaceFee: Number(brand.space_fee),
         feeDue: feeTakenFromSales(period.start, period.end, brand.fee_day, brand.fee_mode),
+        cardSales: (cardCentsByBrand(paid.lines)[brandId] ?? 0) / 100,
+        cardFeeRate: settings.cardFeeRate,
       });
   const showCommission = settlement ? b.commission > 0 || b.rate > 0 : chargesCommission(model);
   const showFee = settlement ? b.fee > 0 : chargesSpaceFee(model) && b.fee > 0;
@@ -236,6 +242,12 @@ export default async function ReportePage({ params, searchParams }: Props) {
               <div className="flex justify-between gap-3">
                 <dt className="text-gray-600">Comisión ({rateLabel(b.rate)})</dt>
                 <dd>−{fmt(b.commission)}</dd>
+              </div>
+            )}
+            {b.cardFee > 0 && (
+              <div className="flex justify-between gap-3">
+                <dt className="text-gray-600">Comisión POS ({rateLabel(b.cardFeeRate)} de {fmt(b.cardSales)} con tarjeta)</dt>
+                <dd>−{fmt(b.cardFee)}</dd>
               </div>
             )}
             {showFee && (

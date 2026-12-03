@@ -7,7 +7,6 @@ import { useSyncExternalStore } from "react";
 import { useMoney, useOrg } from "@/components/org-provider";
 import { QrCode } from "@/components/qr-code";
 import type { TicketInfo } from "@/lib/org-context";
-import { SALE_METHOD_LABEL } from "@/lib/sale-labels";
 
 export interface SaleTicketItem {
   name:       string;
@@ -29,7 +28,8 @@ interface Props {
   subtotal:      number;
   discount:      number;
   total:         number;
-  paymentMethod: string;
+  /** "Efectivo", or each part of a split payment ("Efectivo C$300.00 + Tarjeta C$200.00"). */
+  paymentLabel:  string;
   customerName?: string | null;
   cancelled?:    boolean;
   business:      TicketInfo;
@@ -38,7 +38,7 @@ interface Props {
 }
 
 export default function SaleTicket({
-  number, createdAt, timezone, items, subtotal, discount, total, paymentMethod, customerName, cancelled, business, showBrands,
+  number, createdAt, timezone, items, subtotal, discount, total, paymentLabel, customerName, cancelled, business, showBrands,
 }: Props) {
   const fmt = useMoney();
   const { orgName } = useOrg();
@@ -96,7 +96,7 @@ export default function SaleTicket({
         <Row label="Subtotal" value={fmt(subtotal)} />
         {discount > 0 && <Row label="Descuento" value={`-${fmt(discount)}`} />}
         <Row label="TOTAL" value={fmt(total)} bold />
-        <Row label="Pago" value={SALE_METHOD_LABEL[paymentMethod] ?? paymentMethod} />
+        <Row label="Pago" value={paymentLabel} />
         {customerName && <Row label="Cliente" value={customerName} />}
       </div>
 

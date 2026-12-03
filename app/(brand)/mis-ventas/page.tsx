@@ -42,7 +42,7 @@ export default async function MisVentasPage({ searchParams }: Props) {
     brandPortalSales(supabase, range),
     supabase
       .from("settlements")
-      .select("status, gross_sales, commission_rate, commission_amount, space_fee_amount, net_payout")
+      .select("status, gross_sales, commission_rate, commission_amount, space_fee_amount, card_fee_rate, card_fee_amount, net_payout")
       .eq("brand_id", brandId)
       .eq("period_start", period.start)
       .eq("period_end", period.end)
@@ -99,6 +99,8 @@ export default async function MisVentasPage({ searchParams }: Props) {
             Ventas {fmt(settlement.gross_sales)}
             {Number(settlement.commission_amount) > 0 &&
               ` · comisión ${fmt(settlement.commission_amount)} (${rateLabel(Number(settlement.commission_rate))})`}
+            {Number(settlement.card_fee_amount ?? 0) > 0 &&
+              ` · comisión POS ${fmt(settlement.card_fee_amount)} (${rateLabel(Number(settlement.card_fee_rate))})`}
             {Number(settlement.space_fee_amount) > 0 && ` · mensualidad ${fmt(settlement.space_fee_amount)}`}
             {Number(settlement.net_payout) < 0
               ? ` · le debes a la tienda ${fmt(-settlement.net_payout)}`

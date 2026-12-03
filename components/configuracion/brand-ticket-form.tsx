@@ -204,7 +204,7 @@ export default function BrandTicketForm({ orgId, org, hasRestaurant }: {
               business={ticket} />
           ) : (
             <SaleTicket number={128} createdAt={PREVIEW_DATE} timezone="America/Managua" items={SAMPLE_SALE}
-              subtotal={1120} discount={0} total={1120} paymentMethod="cash" business={ticket} />
+              subtotal={1120} discount={0} total={1120} paymentLabel="Efectivo" business={ticket} />
           )}
         </div>
       </aside>

@@ -5,10 +5,12 @@
 //   fee        = brand's monthly fee  (models "space_fee" and "both"), only in the period where it's due:
 //                monthly settlements → every period; fortnightly → once a month, in the fortnight of the
 //                brand's fee day (day 15 → 1–15; day 1 → 16–end of month). See feeDueInPeriod().
-//   net        = gross − commission − fee   (negative: the brand owes the store)
+//   cardFee    = cardSales × cardFeeRate / 100  (the card terminal's fee, when the store passes it on;
+//                cardSales is the part of the brand's sales paid by card — lib/payment-split.ts)
+//   net        = gross − commission − cardFee − fee   (negative: the brand owes the store)
 //
 // When a settlement is paid:
-//   payout        = gross − commission          (what the brand earned from its sales)
+//   payout        = gross − commission − cardFee   (what the brand earned from its sales)
 //   feeDiscounted = min(fee, payout)            (fee taken out of that payout)
 //   cash          = payout − feeDiscounted      (= net when net ≥ 0, else 0)
 //   brandOwes     = fee − feeDiscounted         (= −net when net < 0; stays as pending fee)
@@ -47,6 +49,9 @@ export interface SettlementInput {
   spaceFee:       number;
   /** false when this period isn't the one where the brand's monthly fee is due (default true). */
   feeDue?:        boolean;
+  /** Part of `gross` paid by card, and the % of it the store passes on to the brand (default 0). */
+  cardSales?:     number;
+  cardFeeRate?:   number;
 }
 
 export type FeeDay = 1 | 15;
@@ -86,17 +91,30 @@ export interface SettlementBreakdown {
   rate:       number;
   commission: number;
   fee:        number;
+  /** Card terminal fee passed on to the brand (0 when the store absorbs it). */
+  cardFee:    number;
+  cardSales:  number;
+  cardFeeRate: number;
   net:        number;
 }
 
 const nonNegative = (n: number) => (Number.isFinite(n) && n > 0 ? n : 0);
 
-export function computeSettlement({ gross, model, commissionRate, spaceFee, feeDue = true }: SettlementInput): SettlementBreakdown {
+export function computeSettlement({
+  gross, model, commissionRate, spaceFee, feeDue = true, cardSales = 0, cardFeeRate = 0,
+}: SettlementInput): SettlementBreakdown {
   const g = round2(nonNegative(gross));
   const rate = chargesCommission(model) ? Math.min(nonNegative(commissionRate), 100) : 0;
   const commission = round2((g * rate) / 100);
   const fee = chargesSpaceFee(model) && feeDue ? round2(nonNegative(spaceFee)) : 0;
-  return { gross: g, rate, commission, fee, net: round2(g - commission - fee) };
+  const card = round2(Math.min(nonNegative(cardSales), g));
+  const cardRate = Math.min(nonNegative(cardFeeRate), 100);
+  const cardFee = cardRate > 0 ? round2((card * cardRate) / 100) : 0;
+  return {
+    gross: g, rate, commission, fee,
+    cardFee, cardSales: card, cardFeeRate: cardFee > 0 ? cardRate : 0,
+    net: round2(g - commission - cardFee - fee),
+  };
 }
 
 export interface SettlementPayments {
@@ -107,8 +125,8 @@ export interface SettlementPayments {
 }
 
 /** What gets registered when a settlement is paid (see the header of this file). */
-export function settlementPayments({ gross, commission, fee }: { gross: number; commission: number; fee: number }): SettlementPayments {
-  const payout = round2(Math.max(gross - commission, 0));
+export function settlementPayments({ gross, commission, fee, cardFee = 0 }: { gross: number; commission: number; fee: number; cardFee?: number }): SettlementPayments {
+  const payout = round2(Math.max(gross - commission - Math.max(cardFee, 0), 0));
   const feeDiscounted = round2(Math.min(Math.max(fee, 0), payout));
   return {
     payout,
