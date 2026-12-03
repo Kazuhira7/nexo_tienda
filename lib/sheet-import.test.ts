@@ -33,25 +33,25 @@ test("encuentra la fila de títulos debajo del título, el logo y filas vacías"
   const { headerIndex, mapping } = T.detectHeader(table, STORE);
   assert.equal(headerIndex, 3);
   // "Descripción" alone is the product name in many store files
-  assert.deepEqual(mapping, { code: 0, name: 1, price: 2, cost: null, stock: 3, description: null });
+  assert.deepEqual(mapping, { code: 0, name: 1, variant: null, price: 2, cost: null, stock: 3, description: null });
 });
 
 test("sinónimos con y sin tildes, mayúsculas y unidades entre paréntesis", () => {
   const map = (titles: string[], fields = STORE) => T.autoMapping(titles, fields);
   assert.deepEqual(
     map(["SKU", "Artículo", "Precio de venta (C$)", "Precio de compra", "Cantidad", "Notas"]),
-    { code: 0, name: 1, price: 2, cost: 3, stock: 4, description: 5 },
+    { code: 0, name: 1, variant: null, price: 2, cost: 3, stock: 4, description: 5 },
   );
   assert.deepEqual(
     map(["Código de barras", "Producto", "PVP", "Costo unitario", "Unidades", "Detalle"]),
-    { code: 0, name: 1, price: 2, cost: 3, stock: 4, description: 5 },
+    { code: 0, name: 1, variant: null, price: 2, cost: 3, stock: 4, description: 5 },
   );
   // "Costo al público" is the price, not the cost
   assert.equal(map(["Referencia", "Nombre", "Costo al público", "Costo"]).price, 2);
   assert.equal(map(["Referencia", "Nombre", "Costo al público", "Costo"]).cost, 3);
   assert.deepEqual(
     map(["Emprendedora", "codigo", "nombre", "valor", "existencias"], COLLECTIVE),
-    { brand: 0, code: 1, name: 2, price: 3, cost: null, stock: 4, description: null },
+    { brand: 0, code: 1, name: 2, variant: null, price: 3, cost: null, stock: 4, description: null },
   );
   assert.equal(map(["Proveedor", "Producto"], COLLECTIVE).brand, 0);
   // A store has no brands: "marca" is not used
@@ -61,12 +61,12 @@ test("sinónimos con y sin tildes, mayúsculas y unidades entre paréntesis", ()
 test("las columnas sin nombre conocido quedan en «No usar» y se pueden elegir a mano", () => {
   const table: Table = [["Item", "Cosa", "Plata"], ["A1", "Blusa", 250]];
   const { mapping } = T.detectHeader(table, STORE);
-  assert.deepEqual(mapping, { code: null, name: null, price: null, cost: null, stock: null, description: null });
+  assert.deepEqual(mapping, { code: null, name: null, variant: null, price: null, cost: null, stock: null, description: null });
   assert.deepEqual(T.missingRequired(STORE, mapping), ["Nombre"]);
   const options = T.columnOptions(table, 0);
   assert.deepEqual(options.map((o) => o.label), ["A · Item", "B · Cosa", "C · Plata"]);
   assert.deepEqual(T.columnExamples(table, 0, 2), ["250"]);
-  const parsed = I.parseInventoryTable(table, 0, { brand: null, code: 0, name: 1, price: 2, cost: null, stock: null, description: null },
+  const parsed = I.parseInventoryTable(table, 0, { brand: null, code: 0, name: 1, variant: null, price: 2, cost: null, stock: null, description: null },
     { useBrands: false, convention: "auto", generateCodes: false });
   assert.equal(parsed.rows[0].price, 250);
 });
@@ -209,4 +209,29 @@ test("nombre del archivo descargado", () => {
   assert.equal(E.exportFileName("inventario", "Glam Express Boutique", "2026-12-02"), "inventario-glam-express-boutique-2026-12-02.xlsx");
   assert.equal(E.exportFileName("inventario", "Ñandú & Cía.", "2026-12-02", "Flor Boutique"), "inventario-nandu-cia-flor-boutique-2026-12-02.xlsx");
   assert.equal(E.exportFileName("clientes", "", "2026-12-02"), "clientes-negocio-2026-12-02.xlsx");
+});
+
+test("un archivo por marca: todas las filas toman la marca elegida y el tono se suma al nombre", () => {
+  const table: Table = [
+    ["CÓDIGO", "PRODUCTO", "TONO", "PRECIO", "CANTIDAD"],
+    ["EF003", "DIOR LIP OIL", "031 STRAWBERRY", 2035, 3],
+    ["EF012", "FIJADOR DE DIOR", "", 1998, 1],
+    ["EF014", "RHODE GLAZING MILK", "rhode glazing milk", 1961, 2],
+  ];
+  const { headerIndex, mapping } = T.detectHeader(table, COLLECTIVE);
+  // No brand column: the importer asks for the brand instead of forcing a column
+  assert.equal(mapping.brand, null);
+  assert.equal(mapping.variant, 2);
+  const parsed = I.parseInventoryTable(table, headerIndex, mapping,
+    { useBrands: true, convention: "auto", generateCodes: false, fixedBrand: "  Esencia   Femenina " });
+  assert.equal(parsed.issues.length, 0);
+  assert.deepEqual(parsed.rows.map((r) => [r.brand_name, r.name]), [
+    ["Esencia Femenina", "DIOR LIP OIL · 031 STRAWBERRY"],
+    ["Esencia Femenina", "FIJADOR DE DIOR"],
+    ["Esencia Femenina", "RHODE GLAZING MILK"],
+  ]);
+  assert.equal(parsed.columns.brand, true);
+  // Without a chosen brand and without a column, each row says what is missing
+  const none = I.parseInventoryTable(table, headerIndex, mapping, { useBrands: true, convention: "auto", generateCodes: false });
+  assert.match(none.issues[0].message, /falta la marca/i);
 });

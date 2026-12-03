@@ -8,9 +8,9 @@ import {
   assignGeneratedCodes, IMPORT_BATCH_SIZE, inventoryFields, parseInventoryTable, planImport, prefixesNeeded,
   type ImportColumns, type ImportPlan, type ImportResult, type InventoryField,
 } from "@/lib/inventory-import";
-import type { Mapping } from "@/lib/sheet-table";
+import { detectHeader, firstSheetWithData, type Mapping } from "@/lib/sheet-table";
 import { ImportOutcome, ImportPreview } from "@/components/importar/import-preview";
-import { ColumnMapper, type MappedSheet } from "@/components/importar/column-mapper";
+import { ColumnMapper, SELECT_CLASS, type MappedSheet } from "@/components/importar/column-mapper";
 import { FileDrop, chooseFile } from "@/components/importar/file-drop";
 import { InventoryExport } from "@/components/importar/inventory-export";
 import { readSpreadsheet, type Spreadsheet } from "@/components/importar/read-spreadsheet";
@@ -36,7 +36,11 @@ export default function InventoryImporter({ useBrands, brands }: InventoryImport
   const [mapError, setMapError] = useState<string | null>(null);
   const [generateCodes, setGenerateCodes] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const fields = inventoryFields(useBrands);
+  // Collective: a file per brand (pick it here) or a column that says each row's brand
+  const [brandMode, setBrandMode] = useState<BrandMode>("column");
+  const [fixedBrand, setFixedBrand] = useState("");
+  const oneBrand = useBrands && brandMode === "file";
+  const fields = inventoryFields(useBrands && !oneBrand);
 
   async function handleFile(file: File) {
     const fileName = file.name;
@@ -46,6 +50,13 @@ export default function InventoryImporter({ useBrands, brands }: InventoryImport
     try {
       const book = await readSpreadsheet(file);
       if ("error" in book) { setStage({ kind: "invalid", fileName, message: book.error }); return; }
+      if (useBrands) {
+        // No column that looks like a brand: most likely the file is a single brand's list
+        const sheet = book.sheets[firstSheetWithData(book.sheets)]?.table ?? [];
+        const hasBrandColumn = detectHeader(sheet, inventoryFields(true)).mapping.brand !== null;
+        setBrandMode(hasBrandColumn || brands.length === 0 ? "column" : "file");
+        setFixedBrand("");
+      }
       setStage({ kind: "mapping", fileName, book, id: Date.now() });
     } catch {
       setStage({ kind: "invalid", fileName, message: "No pudimos abrir ese archivo. Vuelve a elegirlo." });
@@ -57,7 +68,7 @@ export default function InventoryImporter({ useBrands, brands }: InventoryImport
     setMapError(null);
     try {
       const parsed = parseInventoryTable(sheet.table, sheet.headerIndex, sheet.mapping, {
-        useBrands, convention: book.convention, generateCodes,
+        useBrands, convention: book.convention, generateCodes, fixedBrand: oneBrand ? fixedBrand : null,
       });
       if (parsed.rows.length === 0 && parsed.issues.length === 0) {
         setMapError("No hay productos debajo de la fila de títulos. Revisa la hoja y la fila elegidas.");
@@ -120,10 +131,16 @@ export default function InventoryImporter({ useBrands, brands }: InventoryImport
         busy={checking}
         continueLabel="Revisar productos"
         error={mapError}
+        intro={useBrands ? (
+          <BrandScope brands={brands} mode={brandMode} brand={fixedBrand} disabled={checking}
+            onMode={setBrandMode} onBrand={setFixedBrand} />
+        ) : undefined}
         extra={(mapping) => <CodeOption mapping={mapping} useBrands={useBrands} checked={generateCodes} onChange={setGenerateCodes} />}
-        validate={(mapping) => (mapping.code === null && !generateCodes
-          ? "Elige la columna del código o marca «Generar códigos automáticamente»."
-          : null)}
+        validate={(mapping) => (oneBrand && !fixedBrand
+          ? "Elige de qué marca son los productos de este archivo."
+          : mapping.code === null && !generateCodes
+            ? "Elige la columna del código o marca «Generar códigos automáticamente»."
+            : null)}
         onContinue={(sheet) => handleMapped(stage.fileName, stage.book, sheet)}
         onChooseOther={() => chooseFile(handleFile)}
       />
@@ -160,7 +177,7 @@ export default function InventoryImporter({ useBrands, brands }: InventoryImport
         </p>
         <p className="text-sm text-muted-foreground">
           {useBrands
-            ? "Necesita la marca, el nombre y el precio de cada producto; el código, el costo, el stock y la descripción son opcionales."
+            ? "Necesita el nombre y el precio de cada producto, y de qué marca es: puedes subir un archivo por marca o uno con una columna de marca. El código, la variante, el costo, el stock y la descripción son opcionales."
             : "Necesita el nombre y el precio de cada producto; el código, el costo, el stock y la descripción son opcionales."}
           {" "}Si el código ya existe, se actualiza ese producto; las celdas vacías no borran nada.
         </p>
@@ -213,5 +230,47 @@ function CodeOption({ mapping, useBrands, checked, onChange }: {
         </span>
       </span>
     </label>
+  );
+}
+
+type BrandMode = "file" | "column";
+
+/** Whose products these are: all of one brand (a file per brand) or a column with each row's brand. */
+function BrandScope({ brands, mode, brand, disabled, onMode, onBrand }: {
+  brands:   { id: string; name: string }[];
+  mode:     BrandMode;
+  brand:    string;
+  disabled: boolean;
+  onMode:   (m: BrandMode) => void;
+  onBrand:  (name: string) => void;
+}) {
+  const option = (value: BrandMode, title: string, text: string, off = false) => (
+    <label className={`flex min-h-11 items-start gap-3 rounded-lg border p-3 text-sm ${off ? "opacity-50" : "cursor-pointer"} ${mode === value ? "border-primary bg-primary/5" : "bg-card"}`}>
+      <input type="radio" name="brand-scope" className="mt-0.5 size-5 shrink-0 accent-primary"
+        checked={mode === value} disabled={disabled || off} onChange={() => onMode(value)} />
+      <span className="space-y-0.5">
+        <span className="block font-medium">{title}</span>
+        <span className="block text-muted-foreground">{text}</span>
+      </span>
+    </label>
+  );
+  return (
+    <fieldset className="space-y-2 rounded-xl border bg-card p-4">
+      <legend className="px-1 font-semibold">¿De qué marca son estos productos?</legend>
+      {option("file", "Todos son de una marca", brands.length
+        ? "El archivo es la lista de una sola marca."
+        : "Primero crea la marca en Marcas; después podrás subir su lista aquí.", brands.length === 0)}
+      {mode === "file" && brands.length > 0 && (
+        <div className="space-y-1.5 pl-1">
+          <label htmlFor="import-brand" className="text-sm font-medium">Marca</label>
+          <select id="import-brand" className={SELECT_CLASS} value={brand} disabled={disabled}
+            onChange={(e) => onBrand(e.target.value)}>
+            <option value="">Elige la marca</option>
+            {brands.map((b) => <option key={b.id} value={b.name}>{b.name}</option>)}
+          </select>
+        </div>
+      )}
+      {option("column", "Cada fila dice su marca", "El archivo tiene una columna con la marca de cada producto. Las marcas nuevas se confirman antes de importar.")}
+    </fieldset>
   );
 }

@@ -29,6 +29,8 @@ interface ColumnMapperProps<K extends string> {
   continueLabel: string;
   /** Problem the parent found after continuing (no rows, connection). */
   error:         string | null;
+  /** A question that comes before the columns (for example, whose products these are). */
+  intro?:        ReactNode;
   /** Extra options that depend on the mapping (for example, generating codes). */
   extra?:        (mapping: Mapping<K>) => ReactNode;
   /** Extra check before continuing; returns the message to show, or null. */
@@ -44,7 +46,7 @@ function rowLabel(table: Table, index: number): string {
 
 /** Second step of every import: which sheet, which row has the titles and which column is each field. */
 export function ColumnMapper<K extends string>(props: ColumnMapperProps<K>) {
-  const { fileName, sheets, fields, busy, continueLabel, error, extra, validate, onContinue, onChooseOther } = props;
+  const { fileName, sheets, fields, busy, continueLabel, error, intro, extra, validate, onContinue, onChooseOther } = props;
   const id = useId();
   const [initial] = useState(() => {
     const sheet = firstSheetWithData(sheets);
@@ -102,6 +104,8 @@ export function ColumnMapper<K extends string>(props: ColumnMapperProps<K>) {
         <FileIcon className="size-4 shrink-0 text-primary" aria-hidden />
         <span className="font-medium break-all">{fileName}</span>
       </p>
+
+      {intro}
 
       <div className="space-y-1">
         <h2 className="font-semibold">Elige qué columna es cada dato</h2>
