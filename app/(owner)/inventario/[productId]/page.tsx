@@ -89,8 +89,9 @@ export default async function KardexPage({ params }: Props) {
       </div>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="rounded-xl border bg-card p-4">
+        {stats.map((s, i) => (
+          <div key={s.label} className={`rounded-xl border bg-card p-4 ${
+            i === stats.length - 1 && stats.length % 2 === 1 ? "col-span-2 sm:col-span-1" : ""}`}>
             <dt className="text-xs text-muted-foreground">{s.label}</dt>
             <dd className={`mt-1 text-xl font-semibold tabular-nums ${s.tone ?? ""}`}>{s.value}</dd>
           </div>

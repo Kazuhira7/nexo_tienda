@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { localDateString } from "@/lib/dates";
 import { fetchAll, ownerContext } from "@/lib/owner-import";
-import { KARDEX_COLUMNS, kardexRows, type KardexMove } from "@/lib/kardex";
+import { kardexColumns, kardexRows, type KardexMove } from "@/lib/kardex";
 import { exportFileName, inventoryColumns, inventoryRows, type SheetExport } from "@/lib/sheet-export";
 
 const BrandId = z.string().uuid().nullable();
@@ -87,7 +87,7 @@ export async function exportKardex(productId: string): Promise<SheetExport | { e
   return {
     fileName: exportFileName("kardex", orgName, localDateString(timezone), product.code),
     sheet:    "Kardex",
-    columns:  KARDEX_COLUMNS,
+    columns:  kardexColumns(useBrands),
     rows:     kardexRows(moves, useBrands, when),
   };
 }

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 // @ts-expect-error -- Node's type stripping needs the extension; the Next build resolves it without one
-import { kardexRows, moveDetail, moveLabel, type KardexMove } from "./kardex.ts";
+import { kardexColumns, kardexRows, moveDetail, moveLabel, type KardexMove } from "./kardex.ts";
 
 const mv = (p: Partial<KardexMove>): KardexMove => ({
   kind: "ajuste", quantity: 0, balance: 0, unit_cost: null, note: null, created_at: "2026-12-01T10:00:00Z", sale_number: null, ...p,
@@ -30,4 +30,11 @@ test("kardex en Excel: del más viejo al más nuevo, entra y sale en columnas se
     ["2026-12-01", "Saldo inicial", "Saldo al activar el kardex", 10, null, 10, 50],
     ["2026-12-02", "Venta", "Venta #3", null, 2, 8, null],
   ]);
+});
+
+test("kardex en Excel de un colectivo: sin columna de costo", () => {
+  assert.equal(kardexColumns(true).length, 6);
+  assert.equal(kardexColumns(false).at(-1)?.header, "Costo unitario");
+  const [row] = kardexRows([mv({ kind: "entrada", quantity: 3, balance: 3, unit_cost: 40 })], true, () => "hoy");
+  assert.deepEqual(row, ["hoy", "Entrada de la marca", null, 3, null, 3]);
 });

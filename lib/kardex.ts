@@ -34,7 +34,7 @@ export function moveDetail(m: Pick<KardexMove, "kind" | "note" | "sale_number">)
   return m.note ?? "";
 }
 
-export const KARDEX_COLUMNS: ExportColumn[] = [
+const COLUMNS: ExportColumn[] = [
   { header: "Fecha",          width: 18, type: "text" },
   { header: "Movimiento",     width: 20, type: "text" },
   { header: "Detalle",        width: 36, type: "text" },
@@ -43,6 +43,11 @@ export const KARDEX_COLUMNS: ExportColumn[] = [
   { header: "Saldo",          width: 9,  type: "integer" },
   { header: "Costo unitario", width: 14, type: "money" },
 ];
+
+/** Collectives don't track purchase cost (the stock is the brands'), so their file has no cost column. */
+export function kardexColumns(useBrands: boolean): ExportColumn[] {
+  return useBrands ? COLUMNS.slice(0, 6) : COLUMNS;
+}
 
 /** Oldest first, as a kardex reads on paper: each balance follows from the one above. */
 export function kardexRows(
@@ -57,6 +62,6 @@ export function kardexRows(
       m.quantity > 0 ? m.quantity : null,
       m.quantity < 0 ? -m.quantity : null,
       m.balance,
-      m.unit_cost,
+      ...(useBrands ? [] : [m.unit_cost]),
     ]);
 }
