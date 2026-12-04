@@ -7,7 +7,11 @@ export type Json =
   | Json[];
 
 export type UserRole         = "superadmin" | "owner" | "brand" | "terminal";
-export type PaymentMethod    = "cash" | "pos" | "transfer" | "mixed";
+export type PaymentMethod    = "cash" | "pos" | "transfer" | "mixed" | "credit";
+/** How a customer pays an abono (customer_payments, 032). */
+export type AbonoMethod      = "cash" | "pos" | "transfer";
+/** Expense categories (expenses.category, 032). */
+export type ExpenseCategory  = "alquiler" | "servicios" | "internet" | "sueldos" | "publicidad" | "transporte" | "mantenimiento" | "impuestos" | "insumos" | "otros";
 /** Kardex (031): tipos de movimiento de existencias. */
 export type MoveKind = "inicial" | "entrada" | "venta" | "anulacion" | "ajuste" | "retiro" | "importacion";
 /** Los que la app puede marcar al guardar un producto (venta y anulación los pone el servidor). */
@@ -149,6 +153,8 @@ export type Database = {
           contract_accepted_by: string | null;
           transfer_accounts:  string[];
           card_fee_rate:      number;
+          credit_enabled:     boolean;
+          credit_days:        number;
           created_at:         string;
         };
         Insert: {
@@ -189,11 +195,15 @@ export type Database = {
           contract_accepted_by?: string | null;
           transfer_accounts?:  string[];
           card_fee_rate?:      number;
+          credit_enabled?:     boolean;
+          credit_days?:        number;
           created_at?:        string;
         };
         Update: {
           transfer_accounts?:  string[];
           card_fee_rate?:      number;
+          credit_enabled?:     boolean;
+          credit_days?:        number;
           id?:                string;
           name?:              string;
           slug?:              string;
@@ -429,6 +439,7 @@ export type Database = {
           tip_amount:      number;
           source:          SaleSource;
           order_id:        string | null;
+          credit_due:      string | null;
         };
         Insert: {
           id?:              string;
@@ -446,6 +457,7 @@ export type Database = {
           tip_amount?:      number;
           source?:          SaleSource;
           order_id?:        string | null;
+          credit_due?:      string | null;
         };
         Update: {
           id?:              string;
@@ -552,6 +564,60 @@ export type Database = {
           { foreignKeyName: "inventory_movements_sale_id_fkey"; columns: ["sale_id"]; isOneToOne: false; referencedRelation: "sales"; referencedColumns: ["id"] },
         ];
       };
+      // ── customer_payments (032, abonos de fiado) ────────────
+      customer_payments: {
+        Row: {
+          id:              string;
+          organization_id: string;
+          customer_id:     string;
+          amount:          number;
+          method:          AbonoMethod;
+          account:         string | null;
+          note:            string | null;
+          created_by:      string | null;
+          created_at:      string;
+          cancelled:       boolean;
+          cancelled_at:    string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [
+          { foreignKeyName: "customer_payments_customer_id_fkey"; columns: ["customer_id"]; isOneToOne: false; referencedRelation: "customers"; referencedColumns: ["id"] },
+        ];
+      };
+      // ── expenses (032, gastos) ──────────────────────────────
+      expenses: {
+        Row: {
+          id:              string;
+          organization_id: string;
+          spent_on:        string;
+          category:        ExpenseCategory;
+          description:     string | null;
+          amount:          number;
+          paid_from_cash:  boolean;
+          created_by:      string | null;
+          created_at:      string;
+        };
+        Insert: {
+          id?:              string;
+          organization_id?: string;
+          spent_on:         string;
+          category:         ExpenseCategory;
+          description?:     string | null;
+          amount:           number;
+          paid_from_cash?:  boolean;
+          created_by?:      string | null;
+          created_at?:      string;
+        };
+        Update: {
+          spent_on?:        string;
+          category?:        ExpenseCategory;
+          description?:     string | null;
+          amount?:          number;
+          paid_from_cash?:  boolean;
+        };
+        Relationships: [];
+      };
       // ── settlements ─────────────────────────────────────────
       settlements: {
         Row: {
@@ -625,6 +691,12 @@ export type Database = {
           expected_transfer: number;
           expected_mixed:    number;
           opening_cash:      number;
+          counted_nio:       number | null;
+          counted_usd:       number;
+          exchange_rate:     number | null;
+          cash_abonos:       number;
+          cash_expenses:     number;
+          expected_credit:   number;
           difference:        number;
           notes:             string | null;
           closed_by:         string | null;
@@ -640,6 +712,12 @@ export type Database = {
           expected_transfer?: number;
           expected_mixed?:    number;
           opening_cash?:      number;
+          counted_nio?:       number | null;
+          counted_usd?:       number;
+          exchange_rate?:     number | null;
+          cash_abonos?:       number;
+          cash_expenses?:     number;
+          expected_credit?:   number;
           difference?:        number;
           notes?:             string | null;
           closed_by?:         string | null;
@@ -655,6 +733,12 @@ export type Database = {
           expected_transfer?: number;
           expected_mixed?:    number;
           opening_cash?:      number;
+          counted_nio?:       number | null;
+          counted_usd?:       number;
+          exchange_rate?:     number | null;
+          cash_abonos?:       number;
+          cash_expenses?:     number;
+          expected_credit?:   number;
           difference?:        number;
           notes?:             string | null;
           closed_by?:         string | null;
@@ -1237,6 +1321,12 @@ export type Database = {
       admin_update_billing: { Args: { p_org: string; p_patch: Json }; Returns: void };
       admin_log:            { Args: { p_action: string; p_org?: string | null; p_details?: Json }; Returns: void };
       cancel_sale:             { Args: { p_sale_id: string }; Returns: void };
+      customer_balance:        { Args: { p_customer_id: string }; Returns: number };
+      register_customer_payment: {
+        Args: { p_customer_id: string; p_amount: number; p_method: AbonoMethod; p_account?: string | null; p_note?: string | null };
+        Returns: number;
+      };
+      cancel_customer_payment: { Args: { p_payment_id: string }; Returns: void };
       stock_move: {
         Args: {
           p_product_id: string;

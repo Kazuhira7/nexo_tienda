@@ -10,7 +10,7 @@ import { requireModule } from "@/lib/require-module";
 import { getOrgContext } from "@/lib/org-context";
 import { pageTitle } from "@/lib/brand";
 import { getSettlementSettings, periodPaidLines } from "@/lib/settlement-server";
-import { channelLabel, channelShortLabel, sortChannels, type Channel } from "@/lib/payment-split";
+import { channelLabel, channelOf, channelShortLabel, sortChannels, toCents, type Channel } from "@/lib/payment-split";
 import { chargesCommission, chargesSpaceFee, computeSettlement, feeTakenFromSales } from "@/lib/settlement";
 import { localDateString, localPeriodRange, periodLabel, resolvePeriod } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -52,7 +52,7 @@ export default async function CuadrePage({ searchParams }: Props) {
   const range = localPeriodRange(period.start, period.end, timezone);
 
   const supabase = await createClient();
-  const [paid, brandsRes, settledRes] = await Promise.all([
+  const [paid, brandsRes, settledRes, abonosRes] = await Promise.all([
     periodPaidLines(supabase, range),
     byBrand
       ? supabase.from("brands").select("id, name, active, space_fee, commission_rate, fee_day, fee_mode").order("name")
@@ -61,8 +61,12 @@ export default async function CuadrePage({ searchParams }: Props) {
       ? supabase.from("settlements").select("brand_id, commission_amount, card_fee_amount, space_fee_amount")
           .eq("period_start", period.start).eq("period_end", period.end)
       : Promise.resolve({ data: [] as never[], error: null }),
+    modules.includes("customers")
+      ? supabase.from("customer_payments").select("amount, method, account")
+          .eq("cancelled", false).gte("created_at", range.start).lt("created_at", range.end).limit(5000)
+      : Promise.resolve({ data: [] as { amount: number; method: string; account: string | null }[], error: null }),
   ]);
-  const loadFailed = paid.failed || !!brandsRes.error || !!settledRes.error || !settings.loaded;
+  const loadFailed = paid.failed || !!brandsRes.error || !!settledRes.error || !!abonosRes.error || !settings.loaded;
   // A settled brand keeps the deductions it was settled with, like in Liquidaciones
   const settledBy = new Map((settledRes.data ?? []).map((s) => [s.brand_id, s]));
 
@@ -116,6 +120,12 @@ export default async function CuadrePage({ searchParams }: Props) {
     .sort((a, b) => (byBrand ? a.label.localeCompare(b.label, "es") : a.key.localeCompare(b.key)));
 
   const colTotals = channels.map((_, i) => rows.reduce((s, r) => s + r.channels[i], 0));
+  // Fiado collected in the period lands in the drawer or an account like a sale does
+  const abonoCents = new Map<Channel, number>();
+  for (const a of abonosRes.data ?? []) {
+    const ch = channelOf(a.method, a.account);
+    abonoCents.set(ch, (abonoCents.get(ch) ?? 0) + toCents(a.amount));
+  }
   const grossTotal = rows.reduce((s, r) => s + r.gross, 0);
   const showCard = settles && rows.some((r) => r.cardFee > 0);
   const showCommission = settles && chargesCommission(model) && rows.some((r) => r.commission > 0);
@@ -173,7 +183,11 @@ export default async function CuadrePage({ searchParams }: Props) {
           {/* Where the money should be, and what was counted */}
           <Arqueo
             periodKey={`${period.start}_${period.end}`}
-            items={channels.map((c, i) => ({ channel: c, label: channelLabel(c), expected: colTotals[i] / 100 }))}
+            items={sortChannels([...channels, ...abonoCents.keys()], transferAccounts).map((c) => {
+              const i = channels.indexOf(c);
+              const abonos = (abonoCents.get(c) ?? 0) / 100;
+              return { channel: c, label: channelLabel(c), expected: (i >= 0 ? colTotals[i] : 0) / 100 + abonos, abonos };
+            })}
           />
 
           {paid.legacyMixed > 0 && (

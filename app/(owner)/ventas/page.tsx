@@ -18,7 +18,7 @@ import { isDayString, localDateString, localPeriodRange, shiftDay } from "@/lib/
 const PAGE_SIZE = 200;
 
 const PAYMENT_LABELS: Record<string, string> = {
-  cash: "Efectivo", pos: "POS", transfer: "Transferencia", mixed: "Mixto",
+  cash: "Efectivo", pos: "POS", transfer: "Transferencia", mixed: "Mixto", credit: "Fiado",
 };
 
 interface Props {

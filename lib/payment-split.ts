@@ -2,13 +2,14 @@
 // Pure helpers (no imports): safe on client, server and node tests.
 //
 // A "channel" is where the money ended up: cash in the drawer, the card terminal (POS),
-// a transfer (to one of the business's accounts, when it has several), or — for sales
+// a transfer (to one of the business's accounts, when it has several), fiado ("credit": the
+// customer still owes it; see /creditos), or — for sales
 // recorded before payments were itemized — "mixed" with no breakdown.
 //
 // Splitting is proportional to each line's total and exact to the cent both ways:
 // every payment is fully assigned and every line receives exactly its total.
 
-export type PayMethod = "cash" | "pos" | "transfer";
+export type PayMethod = "cash" | "pos" | "transfer" | "credit";
 
 /** "cash" · "pos" · "transfer" · "transfer:<account>" · "mixed" */
 export type Channel = string;
@@ -26,6 +27,7 @@ export function channelLabel(channel: Channel): string {
   if (channel === "transfer") return "Transferencia";
   if (channel.startsWith("transfer:")) return `Transferencia · ${channel.slice(9)}`;
   if (channel === MIXED) return "Mixto (sin desglose)";
+  if (channel === "credit") return "Fiado (por cobrar)";
   return channel;
 }
 
@@ -35,6 +37,7 @@ export function channelShortLabel(channel: Channel): string {
   if (channel === "transfer") return "Transferencia";
   if (channel.startsWith("transfer:")) return `Transf. ${channel.slice(9)}`;
   if (channel === MIXED) return "Mixto";
+  if (channel === "credit") return "Fiado";
   return channelLabel(channel);
 }
 
@@ -52,7 +55,8 @@ export function sortChannels(channels: Iterable<Channel>, accounts: readonly str
       return i >= 0 ? [3, i, c] : [4, 0, c];
     }
     if (c === MIXED) return [6, 0, c];
-    return [5, 0, c];
+    if (c === "credit") return [5, 0, c];
+    return [5, 1, c];
   };
   return [...new Set(channels)].sort((a, b) => {
     const ra = rank(a), rb = rank(b);

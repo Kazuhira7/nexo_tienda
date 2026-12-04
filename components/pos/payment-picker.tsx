@@ -2,7 +2,7 @@
 
 // How the customer pays: one method, or split in up to 4 parts. A transfer asks which account it
 // went to when the business has several (Configuración → Cobros). Controlled; the math lives in
-// lib/pos-payment.ts.
+// lib/pos-payment.ts. «Fiado» appears only when the business allows it (Configuración → Cobros).
 import { PlusIcon, XIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -14,15 +14,17 @@ interface Props {
   accounts: readonly string[];
   total:    number;
   fmt:      (n: number) => string;
+  /** The business allows fiado: adds «Fiado» as a way to pay (whole or part). */
+  credit?:  boolean;
 }
 
-const MODES: { id: PayMode; label: string }[] = [
+const BASE_MODES: { id: PayMode; label: string }[] = [
   { id: "cash", label: "Efectivo" },
   { id: "pos", label: "Tarjeta" },
   { id: "transfer", label: "Transferencia" },
-  { id: "split", label: "Dividir" },
 ];
-const METHODS: PayMethod[] = ["cash", "pos", "transfer"];
+const SPLIT_MODE: { id: PayMode; label: string } = { id: "split", label: "Dividir" };
+const CREDIT_MODE: { id: PayMode; label: string } = { id: "credit", label: "Fiado" };
 const MAX_PARTS = 4;
 
 const chip = (on: boolean) => cn(
@@ -30,8 +32,10 @@ const chip = (on: boolean) => cn(
   on ? "border-primary bg-primary/10 text-foreground" : "border-border bg-card hover:border-primary/50",
 );
 
-export default function PaymentPicker({ value, onChange, accounts, total, fmt }: Props) {
+export default function PaymentPicker({ value, onChange, accounts, total, fmt, credit = false }: Props) {
   const hasAccounts = accounts.length > 0;
+  const modes = credit ? [...BASE_MODES, CREDIT_MODE, SPLIT_MODE] : [...BASE_MODES, SPLIT_MODE];
+  const methods: PayMethod[] = credit ? ["cash", "pos", "transfer", "credit"] : ["cash", "pos", "transfer"];
   // The one blank amount shows what it will take (the rest); with two blanks neither can know
   const blanks = value.parts.filter((p) => !p.amount.trim()).length;
   const typedCents = value.parts.reduce((s, p) => {
@@ -53,8 +57,9 @@ export default function PaymentPicker({ value, onChange, accounts, total, fmt }:
   return (
     <div className="space-y-2">
       <p id="pay-label" className="text-xs font-medium">¿Cómo paga?</p>
-      <div role="radiogroup" aria-labelledby="pay-label" className="grid grid-cols-2 gap-1.5 min-[440px]:grid-cols-4">
-        {MODES.map((m) => (
+      <div role="radiogroup" aria-labelledby="pay-label"
+        className={cn("grid gap-1.5", credit ? "grid-cols-3 min-[440px]:grid-cols-5" : "grid-cols-2 min-[440px]:grid-cols-4")}>
+        {modes.map((m) => (
           <button key={m.id} type="button" role="radio" aria-checked={value.mode === m.id}
             className={chip(value.mode === m.id)} onClick={() => setMode(m.id)}>
             {m.label}
@@ -75,7 +80,7 @@ export default function PaymentPicker({ value, onChange, accounts, total, fmt }:
                 <select aria-label={`Forma de pago ${i + 1}`} value={p.method}
                   onChange={(e) => setPart(i, { method: e.target.value as PayMethod, account: "" })}
                   className="h-10 min-w-0 flex-1 rounded-md border bg-card px-2 text-sm">
-                  {METHODS.map((m) => <option key={m} value={m}>{METHOD_LABEL[m]}</option>)}
+                  {methods.map((m) => <option key={m} value={m}>{METHOD_LABEL[m]}</option>)}
                 </select>
                 <Input aria-label={`Monto ${i + 1}`} inputMode="decimal" value={p.amount}
                   placeholder={blanks === 1 && !p.amount.trim() && restCents > 0 ? fmt(restCents / 100) : "Monto"}

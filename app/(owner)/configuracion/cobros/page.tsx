@@ -14,7 +14,7 @@ export default async function CobrosPage() {
   const supabase = await createClient();
   const { data: org } = await supabase
     .from("organizations")
-    .select("transfer_accounts, card_fee_rate")
+    .select("transfer_accounts, card_fee_rate, credit_enabled, credit_days")
     .eq("id", orgId)
     .maybeSingle();
 
@@ -24,6 +24,9 @@ export default async function CobrosPage() {
         accounts={org?.transfer_accounts ?? []}
         cardFeeRate={Number(org?.card_fee_rate ?? 0)}
         hasBrands={modules.includes("settlements")}
+        hasCustomers={modules.includes("customers")}
+        creditEnabled={!!org?.credit_enabled}
+        creditDays={org?.credit_days ?? 30}
         loaded={!!org}
       />
     </div>

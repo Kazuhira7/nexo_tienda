@@ -1,7 +1,8 @@
 // What the cashier picked as payment, checked against the sale total, ready for register_sale.
 // Pure (no imports): safe on client and in node tests.
 
-export type PayMethod = "cash" | "pos" | "transfer";
+/** "credit" is fiado: the customer takes it now and pays later (needs a customer; see /creditos). */
+export type PayMethod = "cash" | "pos" | "transfer" | "credit";
 export type PayMode = "" | PayMethod | "split";
 
 export interface PayPart { method: PayMethod; amount: string; account: string }
@@ -16,7 +17,11 @@ export interface PaymentChoice {
 
 export const EMPTY_CHOICE: PaymentChoice = { mode: "", account: "", parts: [] };
 
-export const METHOD_LABEL: Record<PayMethod, string> = { cash: "Efectivo", pos: "Tarjeta", transfer: "Transferencia" };
+export const METHOD_LABEL: Record<PayMethod, string> = { cash: "Efectivo", pos: "Tarjeta", transfer: "Transferencia", credit: "Fiado" };
+
+/** Fiado needs the business to allow it and a customer chosen for the sale. */
+export interface CreditRules { enabled: boolean; hasCustomer: boolean }
+const NO_CREDIT: CreditRules = { enabled: false, hasCustomer: false };
 
 export interface ResolvedPayment {
   ok:       boolean;
@@ -36,13 +41,19 @@ const cents = (s: string): number | null => {
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : NaN;
 };
 
-export function resolvePayment(choice: PaymentChoice, total: number, accounts: readonly string[], fmt: (n: number) => string): ResolvedPayment {
+export function resolvePayment(
+  choice: PaymentChoice, total: number, accounts: readonly string[], fmt: (n: number) => string,
+  credit: CreditRules = NO_CREDIT,
+): ResolvedPayment {
   const totalCents = Math.round(total * 100);
   const needsAccount = accounts.length > 0;
   const fail = (message: string, leftCents = 0): ResolvedPayment =>
     ({ ok: false, message, method: "mixed", payments: [], leftCents });
 
   if (!choice.mode) return fail("Elige cómo paga");
+  const usesCredit = choice.mode === "credit" || (choice.mode === "split" && choice.parts.some((p) => p.method === "credit"));
+  if (usesCredit && !credit.enabled) return fail("El fiado no está activado en Configuración → Cobros");
+  if (usesCredit && !credit.hasCustomer) return fail("Elige el cliente para fiar");
 
   if (choice.mode !== "split") {
     if (choice.mode === "transfer" && needsAccount && !accounts.includes(choice.account)) {

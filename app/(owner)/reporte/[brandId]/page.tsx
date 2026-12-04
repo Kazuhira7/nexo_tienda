@@ -12,6 +12,7 @@ const PAYMENT_LABELS: Record<string, string> = {
   pos: "POS / Tarjeta",
   transfer: "Transferencia",
   mixed: "Mixto",
+  credit: "Fiado",
 };
 
 interface Props {

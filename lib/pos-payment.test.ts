@@ -62,3 +62,25 @@ test("dos transferencias a cuentas distintas son un solo método", () => {
   ] }, 150, ACC, fmt);
   assert.equal(missing.message, "Elige a qué cuenta fue cada transferencia");
 });
+
+test("fiado: needs the business to allow it and a customer", () => {
+  const credit: import("./pos-payment").PaymentChoice = { mode: "credit", account: "", parts: [] };
+  assert.equal(P.resolvePayment(credit, 250, [], fmt).message, "El fiado no está activado en Configuración → Cobros");
+  assert.equal(P.resolvePayment(credit, 250, [], fmt, { enabled: true, hasCustomer: false }).message, "Elige el cliente para fiar");
+  const ok = P.resolvePayment(credit, 250, [], fmt, { enabled: true, hasCustomer: true });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.method, "credit");
+  assert.deepEqual(ok.payments, [{ method: "credit", amount: 250, account: null }]);
+});
+
+test("fiado: a split can leave part on credit", () => {
+  const split: import("./pos-payment").PaymentChoice = { mode: "split", account: "", parts: [
+    { method: "cash", amount: "100", account: "" },
+    { method: "credit", amount: "", account: "" },
+  ] };
+  assert.equal(P.resolvePayment(split, 500, [], fmt, { enabled: true, hasCustomer: false }).message, "Elige el cliente para fiar");
+  const ok = P.resolvePayment(split, 500, [], fmt, { enabled: true, hasCustomer: true });
+  assert.equal(ok.method, "mixed");
+  assert.deepEqual(ok.payments.map((p) => [p.method, p.amount]), [["cash", 100], ["credit", 400]]);
+  assert.equal(P.paymentSummary(ok.payments, fmt), "Efectivo C$100.00 + Fiado C$400.00");
+});
