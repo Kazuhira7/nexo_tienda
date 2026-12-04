@@ -82,13 +82,13 @@ export const GUIDES: Guide[] = [
       "Ajusta la cantidad con − y +; la equis quita el producto de la venta.",
       "Si hay rebaja, escríbela en «Dto:» de cada producto o en «Descuento total».",
       "Si el cliente está registrado, elígelo en «Cliente (opcional)».",
-      "Elige el «Método de pago»: sin eso no se puede confirmar.",
+      "Elige en «¿Cómo paga?» la forma de pago: sin eso no se puede confirmar.",
       "Toca «Confirmar venta» y luego «Ver recibo» o «Nueva venta».",
     ],
     tips: [
       "«Dto:» es por unidad: si vendes 3, el descuento se aplica 3 veces.",
       "No deja vender más de lo que hay en existencia; si no cuadra, ajusta el stock en Inventario.",
-      "Las ventas «Mixto» no entran en el cuadre de efectivo de Caja; concílialas a mano.",
+      "Para fiar, activa el fiado en Configuración → Cobros; luego elige el cliente y «Fiado».",
     ],
   },
   {
@@ -100,7 +100,7 @@ export const GUIDES: Guide[] = [
       "Ajusta la cantidad con − y +; la equis quita el producto de la venta.",
       "Si hay rebaja, escríbela en «Dto:» de cada producto o en «Descuento total».",
       "Si el cliente está registrado, elígelo en «Cliente (opcional)».",
-      "Elige el «Método de pago»: sin eso no se puede confirmar.",
+      "Elige en «¿Cómo paga?» la forma de pago: sin eso no se puede confirmar.",
       "Toca «Confirmar venta» y luego «Ver recibo» o «Nueva venta».",
     ],
     tips: [
@@ -160,18 +160,19 @@ export const GUIDES: Guide[] = [
   {
     id: "caja-tienda", routes: ["/caja"], audience: OWNER, verticals: STORES,
     title: "Caja",
-    summary: "Abre la caja con el fondo inicial y ciérrala comparando el efectivo esperado con el contado.",
+    summary: "Abre la caja con el fondo inicial y ciérrala contando córdobas y dólares contra lo que debe haber.",
     steps: [
       "Al empezar el día, escribe el «Fondo inicial (C$)» y toca «Abrir caja».",
-      "Revisa «Esperado hoy según ventas»: efectivo, POS / tarjeta y transferencia.",
-      "Al cerrar, cuenta el efectivo y escríbelo en «Efectivo contado en caja».",
-      "Fíjate si dice «Caja cuadrada», «Sobrante en caja» o «Faltante en caja».",
-      "Si hay diferencia, explica en «Nota (opcional)» y toca «Guardar cierre».",
+      "Revisa «Hoy según ventas»: efectivo, tarjeta y transferencia, con los abonos de fiado.",
+      "Al cerrar, cuenta y escribe «Córdobas contados» y, si hay, «Dólares contados».",
+      "Fíjate si dice «Caja cuadrada», «Sobra dinero» o «Falta dinero» en la caja.",
+      "Si no cuadra, explica por qué en la nota y toca «Guardar cierre».",
+      "Toca «Imprimir cierre» para sacarlo en la impresora de tickets y firmarlo.",
     ],
     tips: [
-      "Debe haber en caja: fondo inicial más ventas en efectivo. Las anuladas no cuentan.",
-      "Si un cliente pagó de dos formas, cada parte cuenta en la suya.",
-      "Si te equivocaste, toca «Corregir» en el fondo o «Actualizar cierre».",
+      "Debe haber: fondo más ventas y abonos en efectivo, menos gastos pagados de la caja.",
+      "Los dólares se suman a la tasa de Configuración → General.",
+      "Lo fiado no entra en la caja: se cobra en Créditos.",
     ],
   },
   {
@@ -197,14 +198,15 @@ export const GUIDES: Guide[] = [
     summary: "Abre la caja con el fondo inicial y ciérrala comparando el efectivo esperado con el contado.",
     steps: [
       "Al empezar el día, escribe el «Fondo inicial (C$)» y toca «Abrir caja».",
-      "Revisa «Esperado hoy según ventas»: efectivo, POS / tarjeta y transferencia.",
-      "Al cerrar, cuenta el efectivo y escríbelo en «Efectivo contado en caja».",
-      "Fíjate si dice «Caja cuadrada», «Sobrante en caja» o «Faltante en caja».",
-      "Si hay diferencia, explica en «Nota (opcional)» y toca «Guardar cierre».",
+      "Revisa «Hoy según ventas»: efectivo, tarjeta y transferencia.",
+      "Al cerrar, cuenta y escribe «Córdobas contados» y, si hay, «Dólares contados».",
+      "Fíjate si dice «Caja cuadrada», «Sobra dinero» o «Falta dinero» en la caja.",
+      "Si no cuadra, explica por qué en la nota y toca «Guardar cierre».",
+      "Toca «Imprimir cierre» para sacarlo en la impresora de tickets y firmarlo.",
     ],
     tips: [
       "Sin caja abierta no se puede cobrar. También se abre desde el Salón con PIN.",
-      "Debe haber en caja: fondo inicial más los cobros en efectivo del día.",
+      "Debe haber: fondo más cobros en efectivo, menos gastos pagados de la caja.",
       "Si te equivocaste, toca «Corregir» en el fondo o «Actualizar cierre».",
     ],
   },
@@ -252,6 +254,55 @@ export const GUIDES: Guide[] = [
   },
 
   // ── Inventario ──
+  // ── Créditos (fiado) ──
+  {
+    id: "creditos", routes: ["/creditos"], audience: OWNER,
+    title: "Créditos",
+    summary: "Quién te debe por fiado, cuánto está vencido y a quién cobrarle primero.",
+    steps: [
+      "Arriba ves lo que te deben en total, lo vencido y lo que aún no vence.",
+      "Toca «Vencidos» para ver solo a quienes ya se pasaron del plazo.",
+      "Toca un cliente para ver sus compras fiadas y registrar su abono.",
+    ],
+    tips: [
+      "Los primeros de la lista son los que llevan más días vencidos.",
+      "El fiado se activa y se le pone plazo en Configuración → Cobros.",
+    ],
+  },
+  {
+    id: "credito-cliente", routes: ["/creditos/[customerId]"], audience: OWNER,
+    title: "Cuenta del cliente",
+    summary: "Las compras fiadas de un cliente, lo que falta de cada una y sus abonos.",
+    steps: [
+      "Revisa cuánto debe y qué compras están vencidas.",
+      "Cuando pague, toca «Registrar abono», escribe cuánto y elige cómo pagó.",
+      "Toca «Enviar estado de cuenta» para mandarle por WhatsApp lo que debe.",
+      "Si registraste un abono por error, toca «Anular» en ese abono.",
+    ],
+    tips: [
+      "Cada abono paga primero la compra más vieja.",
+      "Los abonos en efectivo entran en la caja del día.",
+      "No se puede abonar más de lo que debe.",
+    ],
+  },
+
+  // ── Gastos ──
+  {
+    id: "gastos", routes: ["/gastos"], audience: OWNER,
+    title: "Gastos",
+    summary: "Anota lo que pagas para que el negocio funcione y mira cuánto te queda en el mes.",
+    steps: [
+      "Toca «Registrar gasto», elige de qué fue y escribe el monto.",
+      "Si lo pagaste con dinero de la caja de hoy, marca esa casilla.",
+      "Revisa «Utilidad del mes»: lo que entró menos lo que costó.",
+      "Usa las flechas para ver meses anteriores.",
+    ],
+    tips: [
+      "La mercadería para vender va como Entrada en Inventario, no como gasto.",
+      "Si borras un gasto, deja de contar en la utilidad.",
+    ],
+  },
+
   {
     id: "inventario-tienda", routes: ["/inventario"], audience: OWNER, verticals: ["retail"],
     title: "Inventario",
@@ -534,16 +585,18 @@ export const GUIDES: Guide[] = [
   {
     id: "configuracion-cobros", routes: ["/configuracion/cobros"], audience: OWNER, verticals: STORES,
     title: "Configuración: Cobros",
-    summary: "A qué cuentas te transfieren y cuánto de la comisión del POS pagan las marcas.",
+    summary: "A qué cuentas te transfieren, la comisión del POS para las marcas y si vendes fiado.",
     steps: [
       "Si te transfieren a cuentas de varias personas, toca «Agregar cuenta» y ponle un nombre.",
       "Al cobrar con transferencia se elige a cuál entró el dinero.",
       "En un colectivo, escribe la «Comisión (%)» del POS si se la pasas a las marcas.",
+      "Para vender a crédito, activa «Fiado» y elige el plazo para pagar.",
       "Toca «Guardar cobros».",
     ],
     tips: [
       "Con una sola cuenta, deja la lista vacía.",
       "La comisión del POS se descuenta solo sobre lo vendido con tarjeta.",
+      "Si apagas el fiado, lo que ya te deben sigue en Créditos.",
     ],
   },
   {

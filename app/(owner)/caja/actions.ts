@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { methodTotals } from "@/lib/payments-server";
+import { dayMoney, methodTotals } from "@/lib/payments-server";
+import { countedTotal, expectedCash } from "@/lib/cash-count";
+import { friendlyDbError } from "@/lib/db-errors";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgId } from "@/lib/supabase/get-org";
@@ -44,15 +46,18 @@ export async function openCashDrawer(input: z.input<typeof OpeningSchema>) {
 }
 
 // ── Cierre ────────────────────────────────────────────────────
+const money = (msg: string) => z.number().finite().min(0, msg).max(10_000_000);
 const ClosureSchema = z.object({
-  countedCash: z.number().finite().min(0, "El efectivo contado no puede ser negativo").max(10_000_000),
-  notes:       z.string().trim().max(500).nullable(),
+  countedNio: money("Los córdobas contados no pueden ser negativos"),
+  countedUsd: money("Los dólares contados no pueden ser negativos").default(0),
+  notes:      z.string().trim().max(500).nullable(),
 });
 
 /**
  * Closes today's drawer. Only what the person counted comes from the client: the day, the
- * starting float and the expected amounts are recomputed here from the database, so a stale
- * screen (or a tampered request) can't save wrong figures.
+ * starting float, the expected amounts (sales, abonos, expenses paid from the drawer) and the
+ * dollar rate are recomputed here from the database, so a stale screen (or a tampered request)
+ * can't save wrong figures.
  */
 export async function saveCashClosure(input: z.input<typeof ClosureSchema>) {
   const parsed = ClosureSchema.safeParse(input);
@@ -60,42 +65,53 @@ export async function saveCashClosure(input: z.input<typeof ClosureSchema>) {
 
   const supabase = await createClient();
   const orgId = await getOrgId();
-  const { timezone } = await getOrgContext();
+  const { timezone, exchangeRate } = await getOrgContext();
   const { data: { user } } = await supabase.auth.getUser();
 
   const today = localDateString(timezone);
   const range = localDayRange(today, timezone);
-  const [{ totals, failed }, { data: opening }] = await Promise.all([
+  const [{ totals, failed }, extra, { data: opening }] = await Promise.all([
     // Cada parte de un pago dividido cuenta en su método
     methodTotals(supabase, range),
+    dayMoney(supabase, today, range),
     supabase.from("cash_openings").select("opening_cash").eq("opening_date", today).maybeSingle(),
   ]);
-  if (failed) return { error: "No pudimos leer las ventas de hoy. Revisa tu conexión e intenta de nuevo." };
+  if (failed || extra.failed) return { error: "No pudimos leer los movimientos de hoy. Revisa tu conexión e intenta de nuevo." };
 
   const round = (n: number) => Math.round(n * 100) / 100;
   const sum = (m: keyof typeof totals) => round(totals[m]);
   const openingCash = round(Number(opening?.opening_cash ?? 0));
-  const expectedCash = round(openingCash + sum("cash")); // float + cash sales
-  const countedCash = round(parsed.data.countedCash);
+  const expected = expectedCash({
+    opening: openingCash, cashSales: sum("cash"), cashAbonos: extra.abonos.cash, cashExpenses: extra.cashExpenses,
+  });
+  const nio = round(parsed.data.countedNio);
+  const usd = round(parsed.data.countedUsd);
+  const counted = countedTotal(nio, usd, exchangeRate);
 
   const { error } = await supabase.from("cash_closures").upsert(
     {
       organization_id:   orgId,
       closure_date:      today,
       opening_cash:      openingCash,
-      expected_cash:     expectedCash,
-      counted_cash:      countedCash,
-      expected_pos:      sum("pos"),
-      expected_transfer: sum("transfer"),
+      expected_cash:     expected,
+      counted_cash:      counted,
+      counted_nio:       nio,
+      counted_usd:       usd,
+      exchange_rate:     usd > 0 ? exchangeRate : null,
+      cash_abonos:       extra.abonos.cash,
+      cash_expenses:     extra.cashExpenses,
+      expected_pos:      round(sum("pos") + extra.abonos.pos),
+      expected_transfer: round(sum("transfer") + extra.abonos.transfer),
       expected_mixed:    sum("mixed"),
-      difference:        round(countedCash - expectedCash),
+      expected_credit:   sum("credit"),
+      difference:        round(counted - expected),
       notes:             parsed.data.notes || null,
       closed_by:         user?.id ?? null,
     },
     { onConflict: "organization_id,closure_date" }
   );
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyDbError(error, "cierre de caja") };
   revalidatePath("/caja");
   return { success: true };
 }

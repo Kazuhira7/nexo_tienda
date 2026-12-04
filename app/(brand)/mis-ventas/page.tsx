@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/table";
 
 const PAYMENT_LABELS: Record<string, string> = {
-  cash: "Efectivo", pos: "POS", transfer: "Transferencia", mixed: "Mixto",
+  cash: "Efectivo", pos: "POS", transfer: "Transferencia", mixed: "Mixto", credit: "Fiado",
 };
 
 interface Props {

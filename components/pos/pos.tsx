@@ -50,6 +50,8 @@ interface Props {
   customers: Customer[];
   /** Accounts that receive transfers (Configuración → Cobros); empty = no need to choose. */
   transferAccounts?: string[];
+  /** Fiado allowed (Configuración → Cobros) and the day a fiado made today falls due («18 de diciembre»). */
+  credit?: { enabled: boolean; dueLabel: string };
 }
 
 /** Quoted PostgREST filter value: commas, parentheses or quotes in the text can't break the filter. */
@@ -70,7 +72,7 @@ function spreadDiscount(nets: number[], discount: number): number[] {
   return shares.map((c) => c / 100);
 }
 
-export default function POS({ soldBy, customers, transferAccounts = [] }: Props) {
+export default function POS({ soldBy, customers, transferAccounts = [], credit = { enabled: false, dueLabel: "" } }: Props) {
   const router = useRouter();
   const money = useMoney();
   const { currency } = useOrg();
@@ -127,7 +129,9 @@ export default function POS({ soldBy, customers, transferAccounts = [] }: Props)
   // The sale-wide discount can't exceed what's left after line discounts
   const appliedGlobal = Math.min(globalDiscount, Math.max(0, subtotal - itemDiscounts));
   const total = Math.max(0, subtotal - itemDiscounts - appliedGlobal);
-  const resolved = resolvePayment(payment, total, transferAccounts, money);
+  const resolved = resolvePayment(payment, total, transferAccounts, money, { enabled: credit.enabled, hasCustomer: !!customerId });
+  const onCredit = resolved.payments.find((p) => p.method === "credit")?.amount
+    ?? (payment.mode === "credit" ? total : 0);
 
   const addProductToCart = useCallback((data: ProductResult) => {
     setSearchError(null);
@@ -226,7 +230,7 @@ export default function POS({ soldBy, customers, transferAccounts = [] }: Props)
       // Payment and stock checks get a sentence the cashier can act on; anything else, a generic one
       const msg = error.message;
       toast.error(
-        /^(Elige a qué cuenta|Revisa los montos|Divide el pago)/.test(msg) ? msg
+        /^(Elige a qué cuenta|Revisa los montos|Divide el pago|Elige el cliente|El fiado)/.test(msg) ? msg
         : msg.startsWith("Los pagos suman") ? "Los pagos no suman el total de la venta. Revisa los montos."
         : msg.startsWith("Stock insuficiente") ? "Uno de los productos ya no tiene suficientes existencias. Revisa el carrito."
         : "No se pudo registrar la venta. Revisa tu conexión e inténtalo de nuevo.",
@@ -473,7 +477,17 @@ export default function POS({ soldBy, customers, transferAccounts = [] }: Props)
             </Select>
           </div>
 
-          <PaymentPicker value={payment} onChange={setPayment} accounts={transferAccounts} total={total} fmt={money} />
+          <PaymentPicker value={payment} onChange={setPayment} accounts={transferAccounts} total={total} fmt={money} credit={credit.enabled} />
+
+          {onCredit > 0 && (
+            <p className="rounded-lg bg-muted px-3 py-2 text-xs" aria-live="polite">
+              {customers.length === 0
+                ? <>Para fiar, primero agrega al cliente en <a href="/clientes" className="font-medium underline">Clientes</a>.</>
+                : customerId
+                  ? <>Queda debiendo <strong className="tabular-nums">{money(onCredit)}</strong> · vence el {credit.dueLabel}</>
+                  : "Elige arriba a qué cliente le fías."}
+            </p>
+          )}
 
           {/* Descuento global */}
           <div className="flex items-center gap-2">

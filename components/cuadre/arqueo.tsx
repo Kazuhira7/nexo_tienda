@@ -4,20 +4,22 @@
 // what the system expects and what the person counted or sees in the bank, with the difference.
 // The counted amounts stay on this device only (a convenience while squaring; nothing is saved).
 import { useEffect, useState } from "react";
-import { BanknoteIcon, CreditCardIcon, ArrowLeftRightIcon, ShuffleIcon } from "lucide-react";
+import { BanknoteIcon, CreditCardIcon, ArrowLeftRightIcon, ShuffleIcon, HandCoinsIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useMoney } from "@/components/org-provider";
 import { cn } from "@/lib/utils";
 
-interface Item { channel: string; label: string; expected: number }
+/** expected includes `abonos`: fiado collected in the period, which lands in the same drawer or account. */
+interface Item { channel: string; label: string; expected: number; abonos?: number }
 
 const iconFor = (ch: string) =>
-  ch === "cash" ? BanknoteIcon : ch === "pos" ? CreditCardIcon : ch === "mixed" ? ShuffleIcon : ArrowLeftRightIcon;
+  ch === "cash" ? BanknoteIcon : ch === "pos" ? CreditCardIcon : ch === "mixed" ? ShuffleIcon : ch === "credit" ? HandCoinsIcon : ArrowLeftRightIcon;
 
 const hintFor = (ch: string) =>
   ch === "cash" ? "Lo que debe haber en caja por ventas (sin el fondo)"
   : ch === "pos" ? "Lo cobrado en la terminal, antes de la comisión del banco"
   : ch === "mixed" ? "Ventas viejas sin desglose: cuádralas a mano"
+  : ch === "credit" ? "Se vendió fiado: no hay dinero que contar. Se cobra en Créditos"
   : "Lo que debe haber entrado a esta cuenta";
 
 export default function Arqueo({ items, periodKey }: { items: Item[]; periodKey: string }) {
@@ -40,7 +42,8 @@ export default function Arqueo({ items, periodKey }: { items: Item[]; periodKey:
     try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* private mode: still works on screen */ }
   }
 
-  const total = items.reduce((s, i) => s + i.expected, 0);
+  // Fiado is sold but not collected: it is not money anywhere yet
+  const total = items.reduce((s, i) => s + (i.channel === "credit" ? 0 : i.expected), 0);
 
   return (
     <section aria-labelledby="arqueo-title" className="space-y-2">
@@ -62,8 +65,10 @@ export default function Arqueo({ items, periodKey }: { items: Item[]; periodKey:
                 <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden /> {it.label}
               </div>
               <p className="text-2xl font-bold tabular-nums">{fmt(it.expected)}</p>
-              <p className="text-xs text-muted-foreground">{hintFor(it.channel)}</p>
-              {it.channel !== "mixed" && (
+              <p className="text-xs text-muted-foreground">
+                {hintFor(it.channel)}{it.abonos ? ` · incluye ${fmt(it.abonos)} de abonos de fiado` : ""}
+              </p>
+              {it.channel !== "mixed" && it.channel !== "credit" && (
                 <div className="space-y-1">
                   <label htmlFor={id} className="text-xs font-medium">
                     {it.channel === "cash" ? "Contaste" : "Te llegó"}

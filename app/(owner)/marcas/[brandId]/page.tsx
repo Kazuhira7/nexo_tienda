@@ -21,7 +21,7 @@ const TYPE_META: Record<BrandPaymentType, { label: string; sign: "out" | "in"; t
 };
 
 const METHOD_LABEL: Record<string, string> = {
-  cash: "Efectivo", pos: "POS", transfer: "Transferencia", mixed: "Mixto",
+  cash: "Efectivo", pos: "POS", transfer: "Transferencia", mixed: "Mixto", credit: "Fiado",
 };
 
 interface Props {

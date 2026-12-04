@@ -6,4 +6,5 @@ export const METHOD_LABEL: Record<PaymentMethod, string> = {
   pos:      "Tarjeta (POS)",
   transfer: "Transferencia",
   mixed:    "Mixto",
+  credit:   "Fiado",
 };

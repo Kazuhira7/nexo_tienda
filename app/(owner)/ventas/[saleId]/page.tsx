@@ -23,7 +23,7 @@ export default async function ReciboPage({ params }: Props) {
 
   const { data: sale } = await supabase
     .from("sales")
-    .select(`id, sale_number, created_at, subtotal, discount_total, total, payment_method, cancelled, customers(name),
+    .select(`id, sale_number, created_at, subtotal, discount_total, total, payment_method, cancelled, credit_due, customers(name),
       sale_items(quantity, unit_price, discount, line_total, products(name, code), brands(name)),
       sale_payments(method, amount, account)`)
     .eq("id", saleId)
@@ -51,6 +51,11 @@ export default async function ReciboPage({ params }: Props) {
   const paymentLabel = pays.length
     ? paymentSummary(pays.map((p) => ({ method: p.method, amount: Number(p.amount), account: p.account })), fmt)
     : SALE_METHOD_LABEL[sale.payment_method] ?? sale.payment_method;
+  // Fiado: the receipt says until when the customer has to pay
+  const dueLabel = sale.credit_due
+    ? new Date(`${sale.credit_due}T12:00:00Z`).toLocaleDateString("es-NI", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
+    : null;
+  const paymentText = dueLabel ? `${paymentLabel} · vence el ${dueLabel}` : paymentLabel;
 
   return (
     <div className="mx-auto max-w-md space-y-4">
@@ -60,7 +65,7 @@ export default async function ReciboPage({ params }: Props) {
         </Link>
         {!sale.cancelled && (
           <ReceiptActions number={sale.sale_number} when={when} items={items} total={Number(sale.total)}
-            paymentLabel={paymentLabel} footer={ticket.footer} />
+            paymentLabel={paymentText} footer={ticket.footer} />
         )}
       </div>
 
@@ -72,7 +77,7 @@ export default async function ReciboPage({ params }: Props) {
         subtotal={Number(sale.subtotal)}
         discount={Number(sale.discount_total)}
         total={Number(sale.total)}
-        paymentLabel={paymentLabel}
+        paymentLabel={paymentText}
         customerName={customerName}
         cancelled={sale.cancelled}
         business={ticket}

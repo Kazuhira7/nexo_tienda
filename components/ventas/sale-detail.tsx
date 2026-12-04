@@ -31,7 +31,7 @@ interface Props {
 }
 
 const PAYMENT_LABELS: Record<string, string> = {
-  cash: "Efectivo", pos: "POS", transfer: "Transferencia", mixed: "Mixto",
+  cash: "Efectivo", pos: "POS", transfer: "Transferencia", mixed: "Mixto", credit: "Fiado",
 };
 
 export default function SaleDetail({
