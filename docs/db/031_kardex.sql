@@ -1,5 +1,5 @@
 -- 031_kardex.sql — kardex: cada cambio de existencias queda registrado.
--- NO APLICADA TODAVÍA: requiere permiso del dueño (Gold Standard §1.4).
+-- Aplicada el 4 de diciembre de 2026 con permiso del dueño (Supabase MCP).
 --
 -- 1) inventory_movements: una fila por movimiento (inicial, entrada, venta, anulación, ajuste, retiro,
 --    importación) con cantidad (+ entra, − sale), saldo después del movimiento, costo, nota, venta y quién.
