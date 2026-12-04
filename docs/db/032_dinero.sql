@@ -1,4 +1,6 @@
 -- 032_dinero.sql — fiado (créditos a clientes), abonos, gastos y cierre de caja con córdobas y dólares.
+-- Aplicada el 4 de diciembre de 2026 con permiso del dueño (Supabase MCP), en dos pasos:
+-- primero el ALTER TYPE (fuera de la transacción) y luego el resto.
 --
 -- Todo es opcional y sirve igual a tiendas, colectivos y restaurantes:
 -- 1) payment_method gana 'credit' (fiado): la venta, o una parte, queda por cobrar al cliente.
@@ -165,7 +167,7 @@ create trigger sale_payments_credit_check
   for each row execute function check_credit_payment();
 
 create or replace function check_credit_sale()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = public as $$
 begin
   if new.payment_method = 'credit' and (new.source <> 'pos' or new.customer_id is null) then
     raise exception 'El fiado solo se registra desde Vender y con un cliente';
