@@ -168,17 +168,30 @@ export default function ProductDialog({ product, brands, trigger, useBrands = tr
                   placeholder="Opcional"
                 />
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="stock_quantity">Stock</Label>
-                <Input
-                  id="stock_quantity"
-                  name="stock_quantity"
-                  type="number"
-                  min="0"
-                  defaultValue={product?.stock_quantity ?? 0}
-                />
-              </div>
+              {product ? (
+                <div className="space-y-1.5">
+                  <p className="text-sm font-medium">Existencias</p>
+                  <p className="flex h-8 items-center text-sm tabular-nums">{product.stock_quantity}</p>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <Label htmlFor="stock_quantity">Existencias</Label>
+                  <Input
+                    id="stock_quantity"
+                    name="stock_quantity"
+                    type="number"
+                    min="0"
+                    step="1"
+                    defaultValue={0}
+                  />
+                </div>
+              )}
             </div>
+            {product && (
+              <p className="-mt-2 text-xs text-muted-foreground">
+                Las existencias cambian con una entrada, un ajuste o un retiro, para que quede el motivo en el kardex.
+              </p>
+            )}
 
             <div className="space-y-1.5">
               <Label htmlFor="low_stock_threshold">Alerta stock bajo (unidades)</Label>

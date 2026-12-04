@@ -6,7 +6,8 @@ import {
 } from "@/components/ui/table";
 import ProductDialog from "@/components/inventario/product-dialog";
 import ToggleProductActive from "@/components/inventario/toggle-active";
-import StockDialog from "@/components/inventario/stock-dialog";
+import Link from "next/link";
+import MoveDialog from "@/components/inventario/move-dialog";
 import EmptyState from "@/components/empty-state";
 import { InventoryExport } from "@/components/importar/inventory-export";
 import { DishThumb } from "@/components/dish-thumb";
@@ -78,7 +79,9 @@ export default async function InventarioPage() {
                         <div className="flex items-center gap-3">
                           <DishThumb url={product.image_url} name={product.name} className="size-10 rounded-lg" />
                           <div className="min-w-0">
-                            <p className="font-medium">{product.name}</p>
+                            <Link href={`/inventario/${product.id}`} className="font-medium hover:text-primary hover:underline underline-offset-2">
+                              {product.name}
+                            </Link>
                             {product.description && (
                               <p className="text-xs text-muted-foreground truncate max-w-[160px]">{product.description}</p>
                             )}
@@ -98,8 +101,12 @@ export default async function InventarioPage() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
-                          <StockDialog productId={product.id} productName={product.name} currentStock={product.stock_quantity}
-                            trigger={<Button variant="ghost" size="sm" className="text-muted-foreground">Ajustar stock</Button>} />
+                          <MoveDialog productId={product.id} productName={product.name} currentStock={product.stock_quantity}
+                            useBrands={useBrands}
+                            trigger={<Button variant="ghost" size="sm" className="text-muted-foreground">Movimiento</Button>} />
+                          <Button variant="ghost" size="sm" className="text-muted-foreground" nativeButton={false} render={<Link href={`/inventario/${product.id}`} />}>
+                            Kardex
+                          </Button>
                           <ProductDialog product={product} brands={brands ?? []} useBrands={useBrands}
                             trigger={<Button variant="ghost" size="sm">Editar</Button>} />
                         </div>
@@ -121,7 +128,7 @@ export default async function InventarioPage() {
                   <div className="flex items-start justify-between gap-2">
                     <DishThumb url={product.image_url} name={product.name} />
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold truncate">{product.name}</p>
+                      <Link href={`/inventario/${product.id}`} className="block font-semibold truncate hover:text-primary">{product.name}</Link>
                       <p className="text-xs text-muted-foreground">
                         <span className="font-mono">{product.code}</span>
                         {brandName && <span className="ml-2">· {brandName}</span>}
@@ -139,8 +146,12 @@ export default async function InventarioPage() {
                     </div>
                   </div>
                   <div className="flex gap-2 pt-1 border-t">
-                    <StockDialog productId={product.id} productName={product.name} currentStock={product.stock_quantity}
-                      trigger={<Button variant="outline" size="sm" className="flex-1">Ajustar stock</Button>} />
+                    <MoveDialog productId={product.id} productName={product.name} currentStock={product.stock_quantity}
+                      useBrands={useBrands}
+                      trigger={<Button variant="outline" size="sm" className="flex-1">Movimiento</Button>} />
+                    <Button variant="outline" size="sm" className="flex-1" nativeButton={false} render={<Link href={`/inventario/${product.id}`} />}>
+                      Kardex
+                    </Button>
                     <ProductDialog product={product} brands={brands ?? []} useBrands={useBrands}
                       trigger={<Button variant="outline" size="sm" className="flex-1">Editar</Button>} />
                   </div>

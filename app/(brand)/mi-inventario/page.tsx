@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/badge";
 import { getMoney } from "@/lib/get-currency";
@@ -75,7 +76,9 @@ export default async function MiInventarioPage() {
                 <TableRow key={product.id}>
                   <TableCell className="font-mono text-sm">{product.code}</TableCell>
                   <TableCell>
-                    <p className="font-medium">{product.name}</p>
+                    <Link href={`/mi-inventario/${product.id}`} className="font-medium hover:text-primary hover:underline underline-offset-2">
+                      {product.name}
+                    </Link>
                     {product.description && (
                       <p className="text-xs text-muted-foreground truncate max-w-[180px]">
                         {product.description}

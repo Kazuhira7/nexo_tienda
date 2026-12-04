@@ -8,6 +8,10 @@ export type Json =
 
 export type UserRole         = "superadmin" | "owner" | "brand" | "terminal";
 export type PaymentMethod    = "cash" | "pos" | "transfer" | "mixed";
+/** Kardex (031): tipos de movimiento de existencias. */
+export type MoveKind = "inicial" | "entrada" | "venta" | "anulacion" | "ajuste" | "retiro" | "importacion";
+/** Los que la app puede marcar al guardar un producto (venta y anulación los pone el servidor). */
+export type ClientMoveKind = Exclude<MoveKind, "venta" | "anulacion">;
 export type SettlementStatus = "pending" | "paid";
 export type SettlementModel  = "commission" | "space_fee" | "both" | "none";
 export type SettlementPeriod = "quincenal" | "mensual";
@@ -323,6 +327,9 @@ export type Database = {
           low_stock_threshold: number;
           image_url:           string | null;
           active:              boolean;
+          move_kind:           MoveKind | null;
+          move_note:           string | null;
+          move_cost:           number | null;
           created_at:          string;
           updated_at:          string;
         };
@@ -339,6 +346,10 @@ export type Database = {
           low_stock_threshold?: number;
           image_url?:           string | null;
           active?:              boolean;
+          /** Kardex (031): qué movimiento es este cambio de existencias; se borra al guardar. */
+          move_kind?:           ClientMoveKind | null;
+          move_note?:           string | null;
+          move_cost?:           number | null;
           created_at?:          string;
           updated_at?:          string;
         };
@@ -355,6 +366,10 @@ export type Database = {
           low_stock_threshold?: number;
           image_url?:           string | null;
           active?:              boolean;
+          /** Kardex (031): qué movimiento es este cambio de existencias; se borra al guardar. */
+          move_kind?:           ClientMoveKind | null;
+          move_note?:           string | null;
+          move_cost?:           number | null;
           created_at?:          string;
           updated_at?:          string;
         };
@@ -512,6 +527,29 @@ export type Database = {
         Update: never;
         Relationships: [
           { foreignKeyName: "sale_payments_sale_id_fkey"; columns: ["sale_id"]; isOneToOne: false; referencedRelation: "sales"; referencedColumns: ["id"] },
+        ];
+      };
+      // ── inventory_movements (031, kardex) ───────────────────
+      inventory_movements: {
+        Row: {
+          id:              string;
+          organization_id: string;
+          product_id:      string;
+          brand_id:        string | null;
+          kind:            MoveKind;
+          quantity:        number;
+          balance:         number;
+          unit_cost:       number | null;
+          note:            string | null;
+          sale_id:         string | null;
+          created_by:      string | null;
+          created_at:      string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [
+          { foreignKeyName: "inventory_movements_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] },
+          { foreignKeyName: "inventory_movements_sale_id_fkey"; columns: ["sale_id"]; isOneToOne: false; referencedRelation: "sales"; referencedColumns: ["id"] },
         ];
       };
       // ── settlements ─────────────────────────────────────────
@@ -1199,6 +1237,16 @@ export type Database = {
       admin_update_billing: { Args: { p_org: string; p_patch: Json }; Returns: void };
       admin_log:            { Args: { p_action: string; p_org?: string | null; p_details?: Json }; Returns: void };
       cancel_sale:             { Args: { p_sale_id: string }; Returns: void };
+      stock_move: {
+        Args: {
+          p_product_id: string;
+          p_kind:       "entrada" | "ajuste" | "retiro";
+          p_quantity:   number;
+          p_note?:      string | null;
+          p_unit_cost?: number | null;
+        };
+        Returns: number;
+      };
       current_org_id:          { Args: Record<string, never>; Returns: string | null };
       current_role_is_owner:   { Args: Record<string, never>; Returns: boolean };
       current_brand_id:        { Args: Record<string, never>; Returns: string | null };
