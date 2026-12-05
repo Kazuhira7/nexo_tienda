@@ -63,20 +63,23 @@ export function BrandIcon({ className }: { className?: string }) {
   );
 }
 
-/** AG Systems' mark: white sacuanjoche with a yellow center on a blue rounded square. */
+/** Azulia Labs' mark ("azulejo"): a blue square tile with a white inner frame, the white sacuanjoche at 80% and its yellow center. */
 export function CompanyMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 512 512" className={className} aria-hidden>
-      <rect width="512" height="512" rx="112" fill={COMPANY.colors.primary} />
-      {[0, 1, 2, 3, 4].map((k) => (
-        <path key={k} d={COMPANY.petal} fill="#fff" transform={`rotate(${k * 72} 256 256)`} />
-      ))}
-      <circle cx="256" cy="256" r="34" fill={COMPANY.colors.accent} />
+      <rect width="512" height="512" fill={COMPANY.colors.primary} />
+      <rect x="30" y="30" width="452" height="452" fill="none" stroke="#fff" strokeWidth="12" />
+      <g fill="#fff" transform="translate(256 256) scale(0.8) translate(-256 -256)">
+        {[0, 1, 2, 3, 4].map((k) => (
+          <path key={k} d={COMPANY.petal} transform={`rotate(${k * 72} 256 256)`} />
+        ))}
+      </g>
+      <circle cx="256" cy="256" r="30" fill={COMPANY.colors.accent} />
     </svg>
   );
 }
 
-/** "Desarrollado por [flor] AG Systems". Text color comes from the parent. */
+/** "Desarrollado por [azulejo] Azulia Labs". Text color comes from the parent. */
 export function CompanyCredit({ className = "", strong = "" }: { className?: string; strong?: string }) {
   return (
     <span className={`inline-flex items-center gap-1.5 ${className}`}>

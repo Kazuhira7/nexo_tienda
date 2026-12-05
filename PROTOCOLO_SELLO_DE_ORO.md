@@ -1,4 +1,4 @@
-# Protocolo Sello de Oro · AG Systems
+# Protocolo Sello de Oro · Azulia Labs
 
 > **Para el asistente que trabaja en este proyecto.** Este archivo es tu
 > estándar de calidad. Léelo antes de cada tarea y no des nada por terminado
