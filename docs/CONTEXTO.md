@@ -48,7 +48,7 @@ Reglas de arquitectura:
 - Módulos nuevos `restaurant` y `kitchen`; preset restaurante = `restaurant, customers, cash` (`kitchen` opcional por org).
 - `organizations.timezone` (007) + `lib/dates.ts`: "hoy" se calcula en la hora local del negocio.
 
-**Identidad visual (dic 2026)** — "ventti by AG Systems" (dirección A, elegida por el dueño):
+**Identidad visual (dic 2026)** — "ventti by Azulia Labs" (antes AG Systems; dirección A, elegida por el dueño):
 - **Letra:** Schibsted Grotesk para todo (logo, títulos y texto) + IBM Plex Mono para tickets. Archivos en `app/fonts`
   (`next/font/local`); la imagen para compartir usa los TTF de `assets/fonts`.
 - **Superficie de marca** (`components/auth/brand-backdrop.tsx`): naranja plano #D0470C → #C2410C, sin brillos ni
@@ -56,7 +56,7 @@ Reglas de arquitectura:
 - **Elemento distintivo — el ticket impreso** (`components/landing/receipt.tsx`, `HeroTicket`): sale de la ranura de
   la impresora al abrir la página (portada e inicio de sesión) y al bajar (secciones de la portada).
 - **Titular:** "Tu negocio, cuadrado al centavo." (`components/auth/hero-parts.tsx`). Textos con tuteo.
-- **Pie:** "ventti · Desarrollado por AG Systems".
+- **Pie:** "ventti · Desarrollado por Azulia Labs".
 
 **Movimiento en la interfaz** (`app/globals.css`, sección MOVIMIENTO):
 - `template.tsx` por grupo de rutas: cada página entra con `animate-page`.

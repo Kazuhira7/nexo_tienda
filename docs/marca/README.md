@@ -23,8 +23,9 @@ compra del dominio.
 Las propuestas anteriores (Ventti con V, Tiangue) están en `propuestas.json` y en las hojas `*-identidad.png`, como
 historial.
 
-## AG Systems (la empresa)
+## Azulia Labs (la empresa)
 
-Ventti es "by AG Systems". La empresa tiene su propio logo: una **flor de sacuanjoche** blanca con centro amarillo
-`#FACC15` sobre azul `#1D4ED8` (`COMPANY` en `lib/brand.ts`, componentes `CompanyMark` y `CompanyCredit`). Aparece en
-"Desarrollado por AG Systems".
+Ventti es "by Azulia Labs" (la empresa antes se llamaba AG Systems). Su logo es el **azulejo**: un cuadro azul
+`#1D4ED8` con un marco blanco por dentro y una **flor de sacuanjoche** blanca con centro amarillo `#FACC15`
+(`COMPANY` en `lib/brand.ts`, componentes `CompanyMark` y `CompanyCredit`). Aparece en "Desarrollado por Azulia Labs".
+Los archivos oficiales, el manual y el estándar están en `docs/marca-azulia-labs/`; nadie redibuja la flor.

@@ -1,0 +1,9 @@
+/* Marca Azulia Labs · versión 2 · 5 dic 2026. Fuente única de los colores de Azulia Labs. */
+:root {
+  --azulia-azul: #1D4ED8;      /* azulejo del logo, botones y enlaces; texto blanco 6,7:1 */
+  --azulia-amarillo: #FACC15;  /* solo el centro de la flor; nunca con texto blanco */
+  --azulia-tinta: #0F172A;     /* texto y fondos oscuros (propuesta) */
+  --azulia-blanco: #FFFFFF;
+  --azulia-enlace-oscuro: #93B4FF; /* enlaces en modo oscuro */
+  --azulia-letra: "Instrument Sans", system-ui, sans-serif;
+}
