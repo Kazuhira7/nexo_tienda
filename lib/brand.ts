@@ -12,12 +12,10 @@ export type MarkShape = {
   stroke?: number;
 };
 
-/** The maker (Azulia Labs, formerly AG Systems): its mark is a blue tile with a white sacuanjoche (Nicaragua's national flower). */
+/** The maker (Azulia Labs, formerly AG Systems). Its mark and name shapes live in lib/azulia-marca.ts (brand kit v3). */
 export const COMPANY = {
   name: "Azulia Labs",
   colors: { primary: "#1D4ED8", accent: "#FACC15" },
-  /** One petal on the 512 grid; the flower is this petal rotated 5 times (72°) around the center. */
-  petal: "M256 256C246 170 286 100 362 96C380 168 336 236 256 256Z",
 } as const;
 
 export const BRAND = {

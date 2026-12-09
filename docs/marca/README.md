@@ -25,7 +25,8 @@ historial.
 
 ## Azulia Labs (la empresa)
 
-Ventti es "by Azulia Labs" (la empresa antes se llamaba AG Systems). Su logo es el **azulejo**: un cuadro azul
-`#1D4ED8` con un marco blanco por dentro y una **flor de sacuanjoche** blanca con centro amarillo `#FACC15`
-(`COMPANY` en `lib/brand.ts`, componentes `CompanyMark` y `CompanyCredit`). Aparece en "Desarrollado por Azulia Labs".
+Ventti es "by Azulia Labs" (la empresa antes se llamaba AG Systems). Desde el 9 dic 2026 (kit v3) su logo es la
+**sacuanjoche en remolino**: azul `#1D4ED8` con centro amarillo `#FACC15`, y el nombre en Fraunces. En el crédito
+"Desarrollado por Azulia Labs" la flor va azul, o blanca sobre fondos siempre oscuros (el teclado de PIN), y el nombre toma el color del texto
+(formas en `lib/azulia-marca.ts`; componentes `CompanyMark` y `CompanyCredit` en `components/brand-logo.tsx`).
 Los archivos oficiales, el manual y el estándar están en `docs/marca-azulia-labs/`; nadie redibuja la flor.
