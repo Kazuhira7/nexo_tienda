@@ -7,7 +7,7 @@
 -- El número de venta se asigna al subir, en orden y sin saltos, como siempre.
 -- Solo agrega: las columnas nuevas tienen valores por omisión y quien llama sin los parámetros
 -- nuevos obtiene lo mismo que antes. Probada en una transacción que se deshace.
--- PENDIENTE: aplicar en producción con permiso del dueño.
+-- Aplicada en producción el 2026-12-10 con permiso del dueño.
 
 begin;
 
