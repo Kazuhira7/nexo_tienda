@@ -44,7 +44,8 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/recuperar") ||
     pathname.startsWith("/auth") ||
     pathname.startsWith("/_next") ||
-    pathname === "/manifest.webmanifest"; // fetched by the browser without cookies
+    pathname === "/manifest.webmanifest" || // fetched by the browser without cookies
+    pathname === "/sw.js" || pathname === "/sin-conexion.html"; // caja sin conexión (public/)
 
   if (isPublic) {
     if (user && (pathname.startsWith("/login") || pathname.startsWith("/registro"))) {

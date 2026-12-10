@@ -1402,6 +1402,10 @@ export type Database = {
           p_organization_id?: string | null;
           p_payments?:       Json | null;
           p_shipping?:       number;
+          // Venta sin conexión (035)
+          p_client_id?:      string | null;
+          p_sold_at?:        string | null;
+          p_offline?:        boolean;
         };
         Returns: string;
       };

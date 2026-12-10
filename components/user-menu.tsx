@@ -3,7 +3,9 @@
 import { DarkModeSwitch } from "@/components/theme-controls";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { clearDeviceForSignOut } from "@/lib/offline/device";
 import { switchUser } from "@/lib/staff-actions";
 import { UserIcon, LogOutIcon } from "lucide-react";
 
@@ -39,6 +41,8 @@ export default function UserMenu({ userName, orgName, showPersonal = true, compa
   }, []);
 
   async function handleLogout() {
+    const blocked = await clearDeviceForSignOut();
+    if (blocked) { toast.error(blocked); return; }
     await switchUser(); // close any staff PIN session on this device too
     const supabase = createClient();
     await supabase.auth.signOut();
