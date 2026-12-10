@@ -7,6 +7,8 @@ import MobileBottomNav from "@/components/mobile-bottom-nav";
 import { OrgProvider } from "@/components/org-provider";
 import { businessTheme } from "@/lib/color";
 import WelcomeTour from "@/components/help/welcome-tour";
+import OfflineProvider from "@/components/offline/offline-provider";
+import ConnectionStatus from "@/components/offline/connection-status";
 import type { CurrencyCode, ModuleId, UserRole, VerticalType } from "@/types/database";
 
 interface Props {
@@ -43,12 +45,14 @@ export default function AppShell({
       {theme && (
         <style>{`:root{--primary:${theme.primary};--ring:${theme.primary};--sidebar-primary:${theme.primary};--app-sidebar:${theme.sidebar};--app-highlight:${theme.highlight}}.dark{--primary:${theme.primaryDark};--ring:${theme.primaryDark};--sidebar-primary:${theme.primaryDark}}`}</style>
       )}
+      <OfflineProvider orgId={role === "owner" ? orgId : null}>
       <div className="min-h-screen bg-background">
         <OwnerSidebar userName={userName} orgName={orgName} orgLogo={orgLogo} modules={modules} role={role} />
         <div className="lg:pl-56">
           <MobileHeader userName={userName} orgName={orgName} orgLogo={orgLogo} modules={modules} role={role} />
           {banner}
           {topBar}
+          {role === "owner" && <ConnectionStatus />}
           <main className="p-4 sm:p-6 pb-24 lg:pb-8 min-h-screen">
             {children}
           </main>
@@ -56,6 +60,7 @@ export default function AppShell({
         <MobileBottomNav modules={modules} role={role} />
         {role === "owner" && <WelcomeTour auto audience="owner" vertical={vertical === "restaurante" ? "restaurante" : vertical === "retail" ? "retail" : "colectivo"} />}
       </div>
+      </OfflineProvider>
     </OrgProvider>
   );
 }

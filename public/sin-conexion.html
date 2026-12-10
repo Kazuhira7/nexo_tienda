@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sin conexión · Ventti</title>
+<meta name="theme-color" content="#EA580C">
+<style>
+  :root { --fondo: #F5F7FA; --tinta: #0F172A; --suave: #556070; --borde: #E2E6EC; --boton: #C2410C; --tarjeta: #fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo: #0B1220; --tinta: #F1F2F4; --suave: #A7AFBC; --borde: #243047; --boton: #C2410C; --tarjeta: #111A2C; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+         background: var(--fondo); color: var(--tinta);
+         font: 16px/1.5 "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif; }
+  main { width: 100%; max-width: 420px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 24px; }
+  h1 { font-size: 22px; line-height: 1.25; margin: 0 0 8px; }
+  p { margin: 0 0 16px; color: var(--suave); }
+  .acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+  a, button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+              border-radius: 8px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  a { background: var(--boton); color: #fff; border: 0; }
+  button { background: transparent; color: var(--tinta); border: 1px solid var(--borde); }
+  a:focus-visible, button:focus-visible { outline: 3px solid #FB923C; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Esta pantalla necesita internet</h1>
+  <p>La caja sí funciona sin conexión: puedes seguir vendiendo y las ventas suben solas cuando vuelva el internet.</p>
+  <div class="acciones">
+    <a href="/ventas/nueva">Ir a Nueva venta</a>
+    <button type="button" onclick="location.reload()">Reintentar</button>
+  </div>
+</main>
+</body>
+</html>

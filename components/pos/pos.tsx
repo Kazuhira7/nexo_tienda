@@ -6,7 +6,7 @@ import { useMoney, useOrg } from "@/components/org-provider";
 import { currencySymbol } from "@/lib/money";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { createClient } from "@/lib/supabase/client";
+import { useOfflineSale } from "@/components/pos/use-offline-sale";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -54,11 +54,6 @@ interface Props {
   credit?: { enabled: boolean; dueLabel: string };
 }
 
-/** Quoted PostgREST filter value: commas, parentheses or quotes in the text can't break the filter. */
-function pgrstLike(pattern: string) {
-  return `"${pattern.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
-}
-
 /** Splits a sale-wide discount over the lines in proportion to their net amount (cents, exact sum). */
 function spreadDiscount(nets: number[], discount: number): number[] {
   const total = nets.reduce((a, b) => a + b, 0);
@@ -92,8 +87,9 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
     total: number;
     items: CartItem[];
     paymentLabel: string;
-    saleId: string;
+    saleId: string | null; // null: guardada en el equipo, sube al volver la conexión
   } | null>(null);
+  const { online, suggest, findOne, register } = useOfflineSale();
   const searchRef = useRef<HTMLDivElement>(null);
 
   // Autocompletado con debounce
@@ -101,18 +97,11 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
     const term = code.trim();
     if (term.length < 2) return;
     const timer = setTimeout(async () => {
-      const supabase = createClient();
-      const { data } = await supabase
-        .from("products")
-        .select("id, code, name, price, stock_quantity, active, image_url, brands(name)")
-        .or(`code.ilike.${pgrstLike(`%${term}%`)},name.ilike.${pgrstLike(`%${term}%`)}`)
-        .eq("active", true)
-        .limit(6);
-      setSuggestions((data as ProductResult[]) ?? []);
+      setSuggestions(await suggest(term));
       setShowSuggestions(true);
     }, 250);
     return () => clearTimeout(timer);
-  }, [code]);
+  }, [code, suggest]);
   const visibleSuggestions = code.trim().length >= 2 && showSuggestions ? suggestions : [];
 
   // Cerrar sugerencias al click fuera
@@ -163,23 +152,11 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
     const term = code.trim();
     if (!term) return;
     setSearchError(null);
-    const supabase = createClient();
-    const fields = "id, code, name, price, stock_quantity, active, image_url, brands(name)";
     // Exact code first (barcode scanners type the full code + Enter), then a partial match
-    const { data: exact } = await supabase
-      .from("products").select(fields).eq("code", term).eq("active", true).limit(1).maybeSingle();
-    const { data } = exact
-      ? { data: exact }
-      : await supabase
-          .from("products").select(fields)
-          .or(`code.ilike.${pgrstLike(`${term}%`)},name.ilike.${pgrstLike(`%${term}%`)}`)
-          .eq("active", true)
-          .order("code")
-          .limit(1)
-          .maybeSingle();
+    const data = await findOne(term);
     if (!data) { setSearchError(`No se encontró "${term}".`); return; }
-    addProductToCart(data as ProductResult);
-  }, [code, addProductToCart]);
+    addProductToCart(data);
+  }, [code, addProductToCart, findOne]);
 
   function updateQty(productId: string, qty: number) {
     if (qty < 1) return removeItem(productId);
@@ -209,7 +186,6 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
     if (!resolved.ok) { toast.error(resolved.message ?? "Elige cómo paga el cliente"); return; }
     setSubmitting(true);
 
-    const supabase = createClient();
     // The sale-wide discount is shared by every line in proportion to its amount, so in a
     // collective each brand absorbs its fair part (it used to land entirely on the last line).
     const nets = cart.map((i) => (i.unit_price - i.discount) * i.quantity);
@@ -221,19 +197,18 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
       discount: Math.round((i.discount * i.quantity + shares[k]) * 100) / 100,
     }));
 
-    const { data: saleId, error } = await supabase.rpc("register_sale", {
-      p_customer_id: customerId || null,
-      p_payment_method: resolved.method,
-      p_sold_by: soldBy,
-      p_items: items,
-      p_payments: resolved.payments,
-      p_shipping: shippingAmount,
-    });
+    const result = await register({
+      customerId: customerId || null,
+      paymentMethod: resolved.method,
+      items,
+      payments: resolved.payments,
+      shipping: shippingAmount,
+      total,
+    }, soldBy);
 
-    if (error) {
-      console.error("register_sale", error.message);
+    if (result.status === "rejected") {
       // Payment and stock checks get a sentence the cashier can act on; anything else, a generic one
-      const msg = error.message;
+      const msg = result.message;
       toast.error(
         /^(Elige a qué cuenta|Revisa los montos|Divide el pago|Elige el cliente|El fiado|Revisa el monto del envío)/.test(msg) ? msg
         : msg.startsWith("Los pagos suman") ? "Los pagos no suman el total de la venta. Revisa los montos."
@@ -245,7 +220,11 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
     }
 
     // Mostrar confirmación con los items y dejar que la usuaria decida
-    setConfirmed({ total, items: cart, paymentLabel: paymentSummary(resolved.payments, money), saleId: saleId as string });
+    setConfirmed({
+      total, items: cart, paymentLabel: paymentSummary(resolved.payments, money),
+      saleId: result.status === "saved" ? result.saleId : null,
+    });
+    setSubmitting(false);
   }
 
   // Pantalla de confirmación mejorada
@@ -270,11 +249,16 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
         </div>
 
         <div>
-          <h2 className="text-2xl font-bold font-heading">Venta registrada</h2>
+          <h2 className="text-2xl font-bold font-heading">{confirmed.saleId ? "Venta registrada" : "Venta guardada en este equipo"}</h2>
           <p className="text-4xl font-bold text-primary mt-2">
             {money(confirmed.total)}
           </p>
           <p className="text-muted-foreground mt-1">{confirmed.paymentLabel}</p>
+          {!confirmed.saleId && (
+            <p className="mt-2 text-sm text-muted-foreground max-w-xs mx-auto">
+              Sube sola cuando vuelva el internet. El recibo y su número estarán en Ventas al subir.
+            </p>
+          )}
         </div>
 
         {/* Resumen de productos */}
@@ -293,9 +277,11 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
 
         {/* Acciones */}
         <div className="flex gap-3 w-full max-w-sm">
-          <Button variant="outline" className="flex-1" onClick={() => router.push(`/ventas/${confirmed.saleId}`)}>
-            Ver recibo
-          </Button>
+          {confirmed.saleId && (
+            <Button variant="outline" className="flex-1" onClick={() => router.push(`/ventas/${confirmed.saleId}`)}>
+              Ver recibo
+            </Button>
+          )}
           <Button
             variant="cta"
             className="flex-1"
@@ -326,6 +312,11 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
       <h1 className="text-2xl font-bold" >
         Punto de venta
       </h1>
+      {!online && (
+        <p className="-mt-2 text-sm text-muted-foreground">
+          Sin conexión: buscas en el catálogo guardado en este equipo y las ventas suben al volver el internet.
+        </p>
+      )}
 
       {/* Buscador con autocompletado */}
       <div className="relative" ref={searchRef}>
