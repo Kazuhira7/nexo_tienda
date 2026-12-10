@@ -1,4 +1,5 @@
 import { BRAND, COMPANY } from "@/lib/brand";
+import { AZULIA_CENTRO, AZULIA_FLOR, AZULIA_NOMBRE_ALTO, AZULIA_NOMBRE_AZULIA, AZULIA_NOMBRE_CAJA, AZULIA_NOMBRE_LABS } from "@/lib/azulia-marca";
 
 /** The wordmark as text, in Ventti's official face (Schibsted Grotesk, extra bold). Size and color come from className. */
 export function BrandName({ className = "" }: { className?: string }) {
@@ -63,29 +64,35 @@ export function BrandIcon({ className }: { className?: string }) {
   );
 }
 
-/** Azulia Labs' mark ("azulejo"): a blue square tile with a white inner frame, the white sacuanjoche at 80% and its yellow center. */
-export function CompanyMark({ className }: { className?: string }) {
+/** Azulia Labs' mark (brand kit v3): the swirling sacuanjoche with its yellow center. Blue, or white on surfaces that are always dark (PIN pad). */
+export function CompanyMark({ className = "", onDark = false }: { className?: string; onDark?: boolean }) {
   return (
     <svg viewBox="0 0 512 512" className={className} aria-hidden>
-      <rect width="512" height="512" fill={COMPANY.colors.primary} />
-      <rect x="30" y="30" width="452" height="452" fill="none" stroke="#fff" strokeWidth="12" />
-      <g fill="#fff" transform="translate(256 256) scale(0.8) translate(-256 -256)">
-        {[0, 1, 2, 3, 4].map((k) => (
-          <path key={k} d={COMPANY.petal} transform={`rotate(${k * 72} 256 256)`} />
-        ))}
-      </g>
-      <circle cx="256" cy="256" r="30" fill={COMPANY.colors.accent} />
+      <path className={onDark ? "fill-white" : "fill-[#1D4ED8]"} fillRule="evenodd" d={AZULIA_FLOR} />
+      <circle cx="256" cy="256" r={AZULIA_CENTRO} fill={COMPANY.colors.accent} />
     </svg>
   );
 }
 
-/** "Desarrollado por [azulejo] Azulia Labs". Text color comes from the parent. */
-export function CompanyCredit({ className = "", strong = "" }: { className?: string; strong?: string }) {
+/**
+ * "Desarrollado por [flor] Azulia Labs". The name is drawn in Fraunces (brand kit v3) and takes the text color
+ * of the parent, so the credit never competes with Ventti. `strong` adds classes to the name (its color).
+ */
+export function CompanyCredit({ className = "", strong = "", onDark = false }: { className?: string; strong?: string; onDark?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 ${className}`}>
+    <span className={`inline-flex items-baseline gap-[0.35em] ${className}`}>
       Desarrollado por
-      <CompanyMark className="size-4 shrink-0" />
-      <span className={strong}>{COMPANY.name}</span>
+      <CompanyMark onDark={onDark} className="size-[1.15em] shrink-0 self-center" />
+      <svg
+        viewBox={AZULIA_NOMBRE_CAJA}
+        role="img"
+        aria-label={COMPANY.name}
+        className={`w-auto shrink-0 fill-current ${strong}`}
+        style={{ height: `${AZULIA_NOMBRE_ALTO}em` }}
+      >
+        <path d={AZULIA_NOMBRE_AZULIA} />
+        <path d={AZULIA_NOMBRE_LABS} />
+      </svg>
     </span>
   );
 }

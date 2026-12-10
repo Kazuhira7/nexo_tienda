@@ -63,7 +63,7 @@ export default function PinPad({ orgName, orgLogo, brandColor, canLeave }: Props
               Ir al panel de administración
             </Link>
           )}
-          <p className="text-xs text-white/85">{BRAND.name} · <CompanyCredit /></p>
+          <p className="text-xs text-white/85">{BRAND.name} · <CompanyCredit onDark /></p>
         </div>
       </div>
     </div>
