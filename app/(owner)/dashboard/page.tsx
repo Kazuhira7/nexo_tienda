@@ -34,7 +34,7 @@ export default async function OwnerDashboard() {
     supabase.from("products").select("*", { count: "exact", head: true }).eq("active", true),
     supabase
       .from("sales")
-      .select("total")
+      .select("total, shipping")
       .gte("created_at", todayRange.start)
       .lt("created_at", todayRange.end)
       .eq("cancelled", false),
@@ -54,7 +54,7 @@ export default async function OwnerDashboard() {
     { title: "Haz tu primera venta", hint: "Busca el producto, elige cómo paga el cliente y confirma.", href: "/ventas/nueva", done: (salesEver ?? 0) > 0 },
   ];
 
-  const totalHoy = todaySales?.reduce((sum, s) => sum + s.total, 0) ?? 0;
+  const totalHoy = todaySales?.reduce((sum, s) => sum + Number(s.total) - Number(s.shipping ?? 0), 0) ?? 0;
 
   // PostgREST can't compare two columns in a filter (22P02) — do it in JS
   const lowStockProducts = (activeProductsStock ?? [])

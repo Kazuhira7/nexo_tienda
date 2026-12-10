@@ -11,7 +11,7 @@ export type PaymentMethod    = "cash" | "pos" | "transfer" | "mixed" | "credit";
 /** How a customer pays an abono (customer_payments, 032). */
 export type AbonoMethod      = "cash" | "pos" | "transfer";
 /** Expense categories (expenses.category, 032). */
-export type ExpenseCategory  = "alquiler" | "servicios" | "internet" | "sueldos" | "publicidad" | "transporte" | "mantenimiento" | "impuestos" | "insumos" | "otros";
+export type ExpenseCategory  = "alquiler" | "servicios" | "internet" | "sueldos" | "publicidad" | "transporte" | "mantenimiento" | "impuestos" | "insumos" | "envios" | "otros";
 /** Kardex (031): tipos de movimiento de existencias. */
 export type MoveKind = "inicial" | "entrada" | "venta" | "anulacion" | "ajuste" | "retiro" | "importacion";
 /** Los que la app puede marcar al guardar un producto (venta y anulación los pone el servidor). */
@@ -20,7 +20,9 @@ export type SettlementStatus = "pending" | "paid";
 export type SettlementModel  = "commission" | "space_fee" | "both" | "none";
 export type SettlementPeriod = "quincenal" | "mensual";
 export type CurrencyCode     = "NIO" | "USD";
-export type BrandPaymentType = "payout" | "fee_charge" | "fee_payment";
+export type BrandPaymentType = "payout" | "fee_charge" | "fee_payment" | "shipping_charge";
+export type BrandSalesVisibility = "daily" | "settlement";
+export type DeliveryStatus = "pending" | "confirmed" | "returned" | "withdrawn";
 export type VerticalType     = "colectivo" | "retail" | "restaurante";
 export type ModuleId         = "pos" | "inventory" | "customers" | "cash" | "brands" | "settlements" | "restaurant" | "kitchen";
 export type SaleSource       = "pos" | "restaurant";
@@ -155,6 +157,7 @@ export type Database = {
           card_fee_rate:      number;
           credit_enabled:     boolean;
           credit_days:        number;
+          brand_sales_visibility: BrandSalesVisibility;
           created_at:         string;
         };
         Insert: {
@@ -197,6 +200,7 @@ export type Database = {
           card_fee_rate?:      number;
           credit_enabled?:     boolean;
           credit_days?:        number;
+          brand_sales_visibility?: BrandSalesVisibility;
           created_at?:        string;
         };
         Update: {
@@ -204,6 +208,7 @@ export type Database = {
           card_fee_rate?:      number;
           credit_enabled?:     boolean;
           credit_days?:        number;
+          brand_sales_visibility?: BrandSalesVisibility;
           id?:                string;
           name?:              string;
           slug?:              string;
@@ -440,6 +445,7 @@ export type Database = {
           source:          SaleSource;
           order_id:        string | null;
           credit_due:      string | null;
+          shipping:        number;
         };
         Insert: {
           id?:              string;
@@ -458,6 +464,7 @@ export type Database = {
           source?:          SaleSource;
           order_id?:        string | null;
           credit_due?:      string | null;
+          shipping?:        number;
         };
         Update: {
           id?:              string;
@@ -595,6 +602,8 @@ export type Database = {
           description:     string | null;
           amount:          number;
           paid_from_cash:  boolean;
+          brand_id:        string | null;
+          brand_payment_id: string | null;
           created_by:      string | null;
           created_at:      string;
         };
@@ -606,6 +615,7 @@ export type Database = {
           description?:     string | null;
           amount:           number;
           paid_from_cash?:  boolean;
+          brand_id?:        string | null;
           created_by?:      string | null;
           created_at?:      string;
         };
@@ -616,6 +626,48 @@ export type Database = {
           amount?:          number;
           paid_from_cash?:  boolean;
         };
+        Relationships: [];
+      };
+      // ── brand_deliveries (033, entregas de mercadería) ──────
+      brand_deliveries: {
+        Row: {
+          id:               string;
+          organization_id:  string;
+          brand_id:         string;
+          number:           number;
+          status:           DeliveryStatus;
+          note:             string | null;
+          review_note:      string | null;
+          created_by:       string | null;
+          created_by_store: boolean;
+          created_at:       string;
+          reviewed_by:      string | null;
+          reviewed_at:      string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      brand_delivery_items: {
+        Row: {
+          id:              string;
+          organization_id: string;
+          delivery_id:     string;
+          product_id:      string | null;
+          code:            string;
+          name:            string;
+          price:           number;
+          quantity:        number;
+          orig_code:       string | null;
+          orig_name:       string | null;
+          orig_price:      number | null;
+          orig_quantity:   number | null;
+          position:        number;
+          added_in_review: boolean;
+          removed:         boolean;
+        };
+        Insert: never;
+        Update: never;
         Relationships: [];
       };
       // ── settlements ─────────────────────────────────────────
@@ -1349,7 +1401,18 @@ export type Database = {
           p_items:           Json;
           p_organization_id?: string | null;
           p_payments?:       Json | null;
+          p_shipping?:       number;
         };
+        Returns: string;
+      };
+      // ── Entregas de mercadería y envíos (033) ──
+      submit_brand_delivery:   { Args: { p_brand_id: string | null; p_note: string | null; p_items: Json }; Returns: string };
+      update_brand_delivery:   { Args: { p_delivery_id: string; p_note: string | null; p_items: Json }; Returns: void };
+      withdraw_brand_delivery: { Args: { p_delivery_id: string }; Returns: void };
+      return_brand_delivery:   { Args: { p_delivery_id: string; p_note: string }; Returns: void };
+      confirm_brand_delivery:  { Args: { p_delivery_id: string; p_items: Json; p_note?: string | null }; Returns: number };
+      register_shipping_payment: {
+        Args: { p_amount: number; p_spent_on: string; p_paid_from_cash: boolean; p_description: string | null; p_brand_id?: string | null };
         Returns: string;
       };
       current_user_is_team:    { Args: Record<string, never>; Returns: boolean };

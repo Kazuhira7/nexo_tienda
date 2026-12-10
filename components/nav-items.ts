@@ -21,6 +21,7 @@ import {
   ScaleIcon,
   HandCoinsIcon,
   BanknoteArrowDownIcon,
+  PackageCheckIcon,
 } from "lucide-react";
 import type { ModuleId, UserRole } from "@/types/database";
 
@@ -57,6 +58,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/inventario",    label: "Inventario",     icon: PackageIcon,         section: "products",   mobile: "primary", module: "inventory" },
   { href: "/importar",      label: "Importar desde Excel", icon: UploadIcon,       section: "products",   mobile: "more",    module: "inventory" },
   { href: "/marcas",        label: "Marcas",         icon: StoreIcon,           section: "products",   mobile: "more",    module: "brands" },
+  { href: "/entregas",      label: "Entregas",       icon: PackageCheckIcon,    section: "products",   mobile: "more",    module: "brands" },
   // Equipo y reportes
   { href: "/reportes",      label: "Reportes",       icon: BarChart3Icon,       section: "team",       mobile: "more",    module: "restaurant" },
   { href: "/liquidaciones", label: "Liquidaciones",  icon: WalletIcon,          section: "team",       mobile: "more",    module: "settlements" },

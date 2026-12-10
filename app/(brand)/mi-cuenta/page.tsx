@@ -10,7 +10,8 @@ import type { BrandPaymentType } from "@/types/database";
 const TYPE_META: Record<BrandPaymentType, { label: string; sign: "out" | "in"; tone: string }> = {
   payout:      { label: "Pago recibido de la tienda", sign: "in",  tone: "text-emerald-700 dark:text-emerald-400" },
   fee_charge:  { label: "Mensualidad cargada",              sign: "out", tone: "text-amber-600 dark:text-amber-400" },
-  fee_payment: { label: "Mensualidad pagada",               sign: "out", tone: "text-foreground" },
+  fee_payment: { label: "Pago a la tienda",                 sign: "out", tone: "text-foreground" },
+  shipping_charge: { label: "Envío que pagó la tienda",     sign: "out", tone: "text-amber-600 dark:text-amber-400" },
 };
 
 const METHOD_LABEL: Record<string, string> = {
@@ -19,7 +20,8 @@ const METHOD_LABEL: Record<string, string> = {
 
 export default async function BrandAccountPage() {
   const fmt = await getMoney();
-  const { model } = await getSettlementSettings();
+  const { model, brandSalesVisibility } = await getSettlementSettings();
+  const onlySettled = brandSalesVisibility === "settlement";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -56,13 +58,14 @@ export default async function BrandAccountPage() {
   const totalPayout     = sumType("payout");
   const totalFeeCharge  = sumType("fee_charge");
   const totalFeePaid    = sumType("fee_payment");
+  const totalShipCharge = sumType("shipping_charge");
   // Comisiones ya liquidadas: la de la tienda y la del POS por ventas con tarjeta
   const totalCommission = sumMoney((settlements ?? []).flatMap((s) => [s.commission_amount, s.card_fee_amount ?? 0]));
 
   // What the store owes this brand: sales, minus the commission already settled, minus what it received
   const porCobrar      = sumMoney([ventasAcum, -totalCommission, -totalPayout]);
   // What this brand owes the store
-  const cuotaPendiente = sumMoney([totalFeeCharge, -totalFeePaid]);
+  const cuotaPendiente = sumMoney([totalFeeCharge, totalShipCharge, -totalFeePaid]);
   const showCommission = chargesCommission(model) || totalCommission > 0;
 
   const fmtDate = (d: string) =>
@@ -73,7 +76,9 @@ export default async function BrandAccountPage() {
       <div>
         <h1 className="text-2xl font-bold">Mi estado de cuenta</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Tus ventas, pagos y mensualidades con la tienda, al día.
+          {onlySettled
+            ? "Tus ventas ya liquidadas, tus pagos y lo que le debes a la tienda."
+            : "Tus ventas, pagos y mensualidades con la tienda, al día."}
         </p>
       </div>
 
@@ -110,7 +115,7 @@ export default async function BrandAccountPage() {
         <Card>
           <CardHeader className="pb-1.5">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Mensualidad pendiente de pagar
+              {totalShipCharge > 0 ? "Pendiente de pagar a la tienda" : "Mensualidad pendiente de pagar"}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -118,7 +123,8 @@ export default async function BrandAccountPage() {
               {fmt(cuotaPendiente)}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              Cargado {fmt(totalFeeCharge)} − pagado {fmt(totalFeePaid)}
+              Mensualidades {fmt(totalFeeCharge)}
+              {totalShipCharge > 0 && ` + envíos ${fmt(totalShipCharge)}`} − pagado {fmt(totalFeePaid)}
             </p>
           </CardContent>
         </Card>
@@ -130,7 +136,8 @@ export default async function BrandAccountPage() {
           { label: "Ventas acumuladas",  value: ventasAcum },
           { label: "Pagos recibidos",    value: totalPayout },
           { label: "Mensualidades cargadas",    value: totalFeeCharge },
-          { label: "Mensualidades pagadas",     value: totalFeePaid },
+          { label: "Pagado a la tienda",        value: totalFeePaid },
+          ...(totalShipCharge > 0 ? [{ label: "Envíos que pagó la tienda", value: totalShipCharge }] : []),
         ].map((s) => (
           <div key={s.label} className="rounded-xl border bg-card px-3 py-2.5">
             <p className="text-[11px] text-muted-foreground leading-tight">{s.label}</p>

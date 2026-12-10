@@ -49,6 +49,8 @@ export default async function MisVentasPage({ searchParams }: Props) {
       .maybeSingle(),
   ]);
   const rows = sales.rows;
+  // «Solo en su liquidación»: the sales of a period appear once the store settles it
+  const hidden = settings.brandSalesVisibility === "settlement" && !settlement;
 
   const totalPeriodo = sumMoney(rows.map((i) => i.line_total));
   const totalDesc    = sumMoney(rows.map((i) => i.discount));
@@ -77,6 +79,16 @@ export default async function MisVentasPage({ searchParams }: Props) {
         </p>
       )}
 
+      {hidden ? (
+        <div className="rounded-lg border bg-card px-4 py-6">
+          <p className="font-medium">Tus ventas de este periodo salen en tu liquidación.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {period.open
+              ? `La tienda liquida después del ${dayLabel(period.end)}. Ese día ves cada venta, lo vendido y lo que te toca.`
+              : "La tienda todavía no liquida este periodo. Apenas lo haga, aquí ves cada venta y lo que te toca."}
+          </p>
+        </div>
+      ) : (<>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         {[
           { label: "Total vendido",       value: `${fmt(totalPeriodo)}` },
@@ -162,6 +174,7 @@ export default async function MisVentasPage({ searchParams }: Props) {
           </TableBody>
         </Table>
       </div>
+      </>)}
     </div>
   );
 }

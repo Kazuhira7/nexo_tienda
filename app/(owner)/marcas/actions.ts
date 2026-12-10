@@ -66,3 +66,25 @@ export async function toggleBrandActive(id: string, active: boolean) {
   revalidatePath("/marcas");
   return { success: true };
 }
+
+// Delete a brand only when nothing has been sold under it: its products, movements and payments go with it,
+// and a brand with sales would leave holes in the sales history. Those are deactivated instead.
+export async function deleteBrand(id: string) {
+  const supabase = await createClient();
+  const { count: sold, error: soldErr } = await supabase
+    .from("sale_items").select("id", { count: "exact", head: true }).eq("brand_id", id);
+  if (soldErr) return { error: friendlyDbError(soldErr) };
+  if (sold) {
+    return { error: "Esta marca ya tiene ventas y borrarla dejaría el historial incompleto. Apágala con el interruptor «Activa»: deja de aparecer al vender y conservas sus reportes." };
+  }
+  const { count: settled } = await supabase
+    .from("settlements").select("id", { count: "exact", head: true }).eq("brand_id", id);
+  if (settled) {
+    return { error: "Esta marca ya tiene liquidaciones guardadas. Apágala con el interruptor «Activa» para conservar su historial." };
+  }
+  const { error } = await supabase.from("brands").delete().eq("id", id);
+  if (error) return { error: friendlyDbError(error) };
+  revalidatePath("/marcas");
+  revalidatePath("/inventario");
+  return { success: true };
+}

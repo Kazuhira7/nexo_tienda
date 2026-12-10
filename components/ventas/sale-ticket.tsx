@@ -27,6 +27,8 @@ interface Props {
   items:         SaleTicketItem[];
   subtotal:      number;
   discount:      number;
+  /** Envío que pagó el cliente (no es venta de ninguna marca). */
+  shipping?:     number;
   total:         number;
   /** "Efectivo", or each part of a split payment ("Efectivo C$300.00 + Tarjeta C$200.00"). */
   paymentLabel:  string;
@@ -38,7 +40,7 @@ interface Props {
 }
 
 export default function SaleTicket({
-  number, createdAt, timezone, items, subtotal, discount, total, paymentLabel, customerName, cancelled, business, showBrands,
+  number, createdAt, timezone, items, subtotal, discount, shipping = 0, total, paymentLabel, customerName, cancelled, business, showBrands,
 }: Props) {
   const fmt = useMoney();
   const { orgName } = useOrg();
@@ -95,6 +97,7 @@ export default function SaleTicket({
       <div className="space-y-0.5">
         <Row label="Subtotal" value={fmt(subtotal)} />
         {discount > 0 && <Row label="Descuento" value={`-${fmt(discount)}`} />}
+        {shipping > 0 && <Row label="Envío" value={fmt(shipping)} />}
         <Row label="TOTAL" value={fmt(total)} bold />
         <Row label="Pago" value={paymentLabel} />
         {customerName && <Row label="Cliente" value={customerName} />}
@@ -127,13 +130,14 @@ function Row({ label, value, bold }: { label: string; value: string; bold?: bool
 /** Plain-text receipt for WhatsApp (no emojis). */
 export function saleReceiptText(p: {
   orgName: string; number: number; when: string; items: SaleTicketItem[]; total: number; paymentLabel: string;
-  fmt: (n: number) => string; footer?: string | null;
+  fmt: (n: number) => string; footer?: string | null; shipping?: number;
 }): string {
   return [
     `${p.orgName}`,
     `Recibo de venta No. ${p.number} · ${p.when}`,
     "",
     ...p.items.map((i) => `${i.quantity} ${i.name} — ${p.fmt(i.lineTotal)}`),
+    ...(p.shipping && p.shipping > 0 ? [`Envío — ${p.fmt(p.shipping)}`] : []),
     "",
     `Total: ${p.fmt(p.total)}`,
     `Pago: ${p.paymentLabel}`,

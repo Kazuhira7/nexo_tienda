@@ -16,7 +16,7 @@ import type { BrandPaymentType, PaymentMethod } from "@/types/database";
 const TYPES: { value: BrandPaymentType; label: string; hint: string }[] = [
   { value: "payout",      label: "Pago a la marca",  hint: "Le pagas a la marca lo vendido" },
   { value: "fee_charge",  label: "Cargar mensualidad",     hint: "Solo si no usas Liquidaciones: al liquidar ya se descuenta la mensualidad" },
-  { value: "fee_payment", label: "Mensualidad recibida",   hint: "La marca te pagó su mensualidad" },
+  { value: "fee_payment", label: "Pago de la marca",       hint: "La marca te pagó su mensualidad o un envío que le pagaste" },
 ];
 
 const METHODS: { value: PaymentMethod; label: string }[] = [

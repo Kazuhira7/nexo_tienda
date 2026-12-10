@@ -16,7 +16,7 @@ export function profitKind(modules: readonly string[], vertical: string): Profit
 
 export interface MonthMoney {
   input:    ProfitInput;
-  expenses: { id: string; spent_on: string; category: ExpenseCategory; description: string | null; amount: number; paid_from_cash: boolean }[];
+  expenses: { id: string; spent_on: string; category: ExpenseCategory; description: string | null; amount: number; paid_from_cash: boolean; brand_id: string | null }[];
   failed:   boolean;
 }
 
@@ -28,11 +28,11 @@ export async function monthMoney(supabase: Client, month: string, timezone: stri
 
   const [expenses, sales, cost, settlements] = await Promise.all([
     fetchAllPages((a, b) =>
-      supabase.from("expenses").select("id, spent_on, category, description, amount, paid_from_cash")
+      supabase.from("expenses").select("id, spent_on, category, description, amount, paid_from_cash, brand_id")
         .gte("spent_on", from).lte("spent_on", to)
         .order("spent_on", { ascending: false }).order("id").range(a, b)),
-    kind === "colectivo" ? Promise.resolve({ rows: [], failed: false }) : fetchAllPages((a, b) =>
-      supabase.from("sales").select("id, total")
+    fetchAllPages((a, b) =>
+      supabase.from("sales").select("id, total, shipping")
         .eq("cancelled", false).gte("created_at", range.start).lt("created_at", range.end)
         .order("id").range(a, b)),
     // Cost of what was sold: each sale's kardex movement carries the product's cost at that moment
@@ -58,12 +58,17 @@ export async function monthMoney(supabase: Client, month: string, timezone: stri
   return {
     input: {
       kind,
-      sales:       (sales.rows as { total: number }[]).reduce((s, r) => s + cents(r.total), 0) / 100,
+      // Ventas sin el envío, que no es del negocio
+      sales:       kind === "colectivo" ? 0
+        : (sales.rows as { total: number; shipping: number }[]).reduce((s, r) => s + cents(r.total) - cents(r.shipping ?? 0), 0) / 100,
       costOfSales: costCents / 100,
       unitsNoCost,
       storeIncome: (settlements.rows as { gross_sales: number; net_payout: number }[])
         .reduce((s, r) => s + cents(r.gross_sales) - cents(r.net_payout), 0) / 100,
-      expenses:    rows.reduce((s, r) => s + cents(r.amount), 0) / 100,
+      expenses:    rows.filter((r) => r.category !== "envios").reduce((s, r) => s + cents(r.amount), 0) / 100,
+      shippingIn:  (sales.rows as { shipping: number }[]).reduce((s, r) => s + cents(r.shipping ?? 0), 0) / 100,
+      // A cuenta de una marca: lo recupera de ella, no es pérdida de la tienda
+      shippingOut: rows.filter((r) => r.category === "envios" && !r.brand_id).reduce((s, r) => s + cents(r.amount), 0) / 100,
     },
     expenses: rows,
     failed: expenses.failed || sales.failed || cost.failed || settlements.failed,

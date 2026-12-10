@@ -13,6 +13,7 @@ import {
   ReceiptIcon,
   WalletIcon,
   UserIcon,
+  PackageCheckIcon,
 } from "lucide-react";
 import ThemeControls from "@/components/theme-controls";
 import HelpButton from "@/components/help/help-button";
@@ -22,6 +23,7 @@ import { BRAND } from "@/lib/brand";
 const NAV_LINKS = [
   { href: "/mi-tienda",     label: "Inicio",        icon: LayoutDashboardIcon },
   { href: "/mi-inventario", label: "Mi inventario", icon: PackageIcon },
+  { href: "/mis-entregas",  label: "Entregas",      icon: PackageCheckIcon },
   { href: "/mis-ventas",    label: "Mis ventas",    icon: ReceiptIcon },
   { href: "/mi-cuenta",     label: "Mi cuenta",     icon: WalletIcon },
   { href: "/mi-perfil",     label: "Mi perfil",     icon: UserIcon },

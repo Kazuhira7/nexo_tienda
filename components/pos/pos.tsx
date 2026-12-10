@@ -84,6 +84,8 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
   const [payment, setPayment] = useState<PaymentChoice>(EMPTY_CHOICE);
   const [customerId, setCustomerId] = useState<string>("");
   const [globalDiscount, setGlobalDiscount] = useState(0);
+  // Envío que paga el cliente: entra al cobro, no es venta de ninguna marca
+  const [shipping, setShipping] = useState(0);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState<{
@@ -128,7 +130,9 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
   const itemDiscounts = cart.reduce((sum, i) => sum + i.discount * i.quantity, 0);
   // The sale-wide discount can't exceed what's left after line discounts
   const appliedGlobal = Math.min(globalDiscount, Math.max(0, subtotal - itemDiscounts));
-  const total = Math.max(0, subtotal - itemDiscounts - appliedGlobal);
+  const productsTotal = Math.max(0, subtotal - itemDiscounts - appliedGlobal);
+  const shippingAmount = Math.round(Math.max(0, shipping) * 100) / 100;
+  const total = Math.round((productsTotal + shippingAmount) * 100) / 100;
   const resolved = resolvePayment(payment, total, transferAccounts, money, { enabled: credit.enabled, hasCustomer: !!customerId });
   const onCredit = resolved.payments.find((p) => p.method === "credit")?.amount
     ?? (payment.mode === "credit" ? total : 0);
@@ -223,6 +227,7 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
       p_sold_by: soldBy,
       p_items: items,
       p_payments: resolved.payments,
+      p_shipping: shippingAmount,
     });
 
     if (error) {
@@ -230,7 +235,7 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
       // Payment and stock checks get a sentence the cashier can act on; anything else, a generic one
       const msg = error.message;
       toast.error(
-        /^(Elige a qué cuenta|Revisa los montos|Divide el pago|Elige el cliente|El fiado)/.test(msg) ? msg
+        /^(Elige a qué cuenta|Revisa los montos|Divide el pago|Elige el cliente|El fiado|Revisa el monto del envío)/.test(msg) ? msg
         : msg.startsWith("Los pagos suman") ? "Los pagos no suman el total de la venta. Revisa los montos."
         : msg.startsWith("Stock insuficiente") ? "Uno de los productos ya no tiene suficientes existencias. Revisa el carrito."
         : "No se pudo registrar la venta. Revisa tu conexión e inténtalo de nuevo.",
@@ -299,6 +304,7 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
               setCart([]);
               setCode("");
               setGlobalDiscount(0);
+              setShipping(0);
               setCustomerId("");
               setPayment(EMPTY_CHOICE);
             }}
@@ -489,6 +495,22 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
             </p>
           )}
 
+          {/* Envío: lo paga el cliente y la tienda se lo entrega al transportista */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Label htmlFor="pos-shipping" className="text-xs shrink-0">Envío que paga el cliente ({currencySymbol(currency)})</Label>
+            <Input
+              id="pos-shipping"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.01"
+              value={shipping || ""}
+              onChange={(e) => setShipping(Math.max(0, parseFloat(e.target.value) || 0))}
+              className="w-28 h-8 text-sm"
+              placeholder="0"
+            />
+          </div>
+
           {/* Descuento global */}
           <div className="flex items-center gap-2">
             <Label className="text-xs shrink-0">Descuento total ({currencySymbol(currency)})</Label>
@@ -511,6 +533,11 @@ export default function POS({ soldBy, customers, transferAccounts = [], credit =
               {(itemDiscounts + appliedGlobal) > 0 && (
                 <p className="text-xs text-muted-foreground line-through">
                   {money(subtotal)}
+                </p>
+              )}
+              {shippingAmount > 0 && (
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  Productos {money(productsTotal)} + envío {money(shippingAmount)}
                 </p>
               )}
               <p className="text-2xl font-bold">{money(total)}</p>

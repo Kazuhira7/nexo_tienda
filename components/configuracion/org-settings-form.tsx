@@ -25,6 +25,7 @@ export default function OrgSettingsForm({ org, modules = [] }: { org: Org; modul
   const [currency, setCurrency] = useState(org.currency);
   const [model, setModel]       = useState(org.settlement_model);
   const [period, setPeriod]     = useState(org.settlement_period);
+  const [visibility, setVisibility] = useState(org.brand_sales_visibility ?? "daily");
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -34,6 +35,7 @@ export default function OrgSettingsForm({ org, modules = [] }: { org: Org; modul
     fd.set("currency", currency);
     fd.set("settlement_model", model);
     fd.set("settlement_period", period);
+    if (hasBrands) fd.set("brand_sales_visibility", visibility);
     start(async () => {
       const result = await updateOrgSettings(org.id, fd);
       if (result.error) toast.error(result.error);
@@ -143,6 +145,38 @@ export default function OrgSettingsForm({ org, modules = [] }: { org: Org; modul
               onClick={() => setPeriod(val)}
               className={`p-4 rounded-xl border-2 text-left transition-all ${
                 period === val
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary/50"
+              }`}
+            >
+              <p className="font-semibold text-sm">{label}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+            </button>
+          ))}
+        </div>
+      </section>
+      )}
+
+      {/* Qué ventas ve cada marca en su portal */}
+      {hasBrands && (
+      <section className="rounded-lg border bg-card p-5 space-y-4">
+        <div>
+          <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Qué ventas ve cada marca</h2>
+          <p className="mt-1 text-xs text-muted-foreground">En su portal. Sus existencias siempre las ve al día.</p>
+        </div>
+        <div role="radiogroup" aria-label="Qué ventas ve cada marca" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {([
+            ["daily", "Al día", "Ve cada venta apenas se hace"],
+            ["settlement", "Solo en su liquidación", "Ve las ventas de un periodo cuando lo liquidas"],
+          ] as const).map(([val, label, desc]) => (
+            <button
+              key={val}
+              type="button"
+              role="radio"
+              aria-checked={visibility === val}
+              onClick={() => setVisibility(val)}
+              className={`min-h-11 p-4 rounded-xl border-2 text-left transition-all ${
+                visibility === val
                   ? "border-primary bg-primary/5"
                   : "border-border hover:border-primary/50"
               }`}
