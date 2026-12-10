@@ -447,6 +447,22 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
+    id: "entregas", routes: ["/entregas", "/entregas/nueva", "/entregas/[id]"], audience: OWNER, verticals: ["colectivo"],
+    title: "Entregas de las marcas",
+    summary: "La mercadería que traen las marcas: la revisas al recibirla y solo entonces entra al inventario.",
+    steps: [
+      "Abre una entrega «Por revisar» cuando llegue la mercadería.",
+      "Compara cada producto con lo que llegó y corrige código, precio o piezas.",
+      "Quita lo que no llegó con la X y agrega lo que trajo de más.",
+      "Toca «Confirmar y sumar al inventario».",
+      "Si viene muy mal, toca «Devolver a la marca» y escribe qué debe corregir.",
+    ],
+    tips: [
+      "Si una marca no usa su portal, toca «Anotar entrega de una marca» y hazla tú.",
+      "La marca ve qué corregiste en cada producto.",
+    ],
+  },
+  {
     id: "marca-estado-de-cuenta", routes: ["/marcas/[brandId]"], audience: OWNER, verticals: ["colectivo"],
     title: "Estado de cuenta de la marca",
     summary: "Lo que le debes a una marca, su mensualidad pendiente y cada movimiento de dinero con ella.",
@@ -862,6 +878,22 @@ export const GUIDES: Guide[] = [
       "Si algo no cuadra con lo que entregaste, avísale a la tienda.",
     ],
     tips: ["Los ajustes siempre llevan el motivo que escribió la tienda."],
+  },
+  {
+    id: "marca-entregas", routes: ["/mis-entregas", "/mis-entregas/nueva", "/mis-entregas/[id]"], audience: ["brand"],
+    title: "Mis entregas",
+    summary: "Anota lo que llevas a la tienda; al recibirlo, la tienda lo revisa y lo suma a tu inventario.",
+    steps: [
+      "Toca «Anotar nueva entrega».",
+      "Por cada producto escribe código, nombre, precio de venta y piezas.",
+      "Si ya lo vendes en la tienda, elígelo en «O suma piezas de uno que ya está en la tienda».",
+      "Toca «Enviar entrega a la tienda» y lleva la mercadería.",
+      "Si dice «Por corregir», lee la nota de la tienda, corrige y toca «Enviar corrección».",
+    ],
+    tips: [
+      "Revisa que el precio sea el de cada producto: así se cobra en la caja.",
+      "Al recibirla, la tienda puede corregir algo; abajo de cada producto ves qué cambió.",
+    ],
   },
   {
     id: "marca-ventas", routes: ["/mis-ventas"], audience: ["brand"],

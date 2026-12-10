@@ -11,6 +11,7 @@ import { createExpense } from "@/app/(owner)/gastos/actions";
 import { EXPENSE_CATEGORIES } from "@/lib/expenses";
 import { parseAmount } from "@/lib/cash-count";
 import { cn } from "@/lib/utils";
+import { SELECT_CLASS } from "@/components/importar/column-mapper";
 import type { ExpenseCategory } from "@/types/database";
 
 interface Props {
@@ -20,6 +21,8 @@ interface Props {
   hasCash:   boolean;
   /** The business keeps stock: remind that merchandise goes in as an Entrada, not as a gasto. */
   hasStock:  boolean;
+  /** Colectivo: an envío the brand didn't pay for can be charged to it. */
+  brands?:   { id: string; name: string }[];
 }
 
 const chip = (on: boolean) => cn(
@@ -28,7 +31,7 @@ const chip = (on: boolean) => cn(
 );
 
 /** Registers one expense: date, what it was for, how much, and whether it came out of the drawer. */
-export default function ExpenseDialog({ trigger, today, hasCash, hasStock }: Props) {
+export default function ExpenseDialog({ trigger, today, hasCash, hasStock, brands = [] }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ExpenseCategory | null>(null);
@@ -36,13 +39,14 @@ export default function ExpenseDialog({ trigger, today, hasCash, hasStock }: Pro
   const [day, setDay] = useState(today);
   const [description, setDescription] = useState("");
   const [fromCash, setFromCash] = useState(false);
+  const [brandId, setBrandId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   const isToday = day === today;
 
   function reset() {
-    setCategory(null); setAmount(""); setDay(today); setDescription(""); setFromCash(false); setError(null);
+    setCategory(null); setAmount(""); setDay(today); setDescription(""); setFromCash(false); setBrandId(""); setError(null);
   }
 
   function submit(e: React.FormEvent) {
@@ -54,9 +58,10 @@ export default function ExpenseDialog({ trigger, today, hasCash, hasStock }: Pro
     start(async () => {
       const res = await createExpense({
         spentOn: day, category, amount: n, description: description.trim() || undefined, paidFromCash: hasCash && isToday && fromCash,
+        brandId: category === "envios" && brandId ? brandId : null,
       });
       if ("error" in res) { setError(res.error); return; }
-      toast.success("Gasto registrado");
+      toast.success(category === "envios" ? (brandId ? "Envío registrado a cuenta de la marca" : "Envío registrado") : "Gasto registrado");
       setOpen(false);
       reset();
     });
@@ -108,6 +113,27 @@ export default function ExpenseDialog({ trigger, today, hasCash, hasStock }: Pro
               <Input id={`${id}-desc`} maxLength={120} value={description} onChange={(e) => setDescription(e.target.value)}
                 placeholder="Ej. Recibo de luz de noviembre" className="h-11" />
             </div>
+
+            {category === "envios" && (
+              <div className="space-y-1.5">
+                <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+                  El envío lo pagó el cliente al comprar (campo «Envío» al cobrar). Aquí anotas lo que le pagaste al transportista o al mandadero.
+                </p>
+                {brands.length > 0 && (
+                  <>
+                    <Label htmlFor={`${id}-brand`}>¿La marca te debe este envío?</Label>
+                    <select id={`${id}-brand`} value={brandId} onChange={(e) => setBrandId(e.target.value)}
+                      className={SELECT_CLASS}>
+                      <option value="">No, ya lo cobré al cliente</option>
+                      {brands.map((b) => <option key={b.id} value={b.id}>Sí, se lo cargo a {b.name}</option>)}
+                    </select>
+                    {brandId && (
+                      <p className="text-xs text-muted-foreground">Queda en su estado de cuenta como lo que le debe a la tienda.</p>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
 
             {hasCash && (
               <label className={cn("flex min-h-11 items-start gap-3 rounded-lg border p-3 text-sm", !isToday && "opacity-60")}>

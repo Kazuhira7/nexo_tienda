@@ -23,7 +23,7 @@ export default async function ReciboPage({ params }: Props) {
 
   const { data: sale } = await supabase
     .from("sales")
-    .select(`id, sale_number, created_at, subtotal, discount_total, total, payment_method, cancelled, credit_due, customers(name),
+    .select(`id, sale_number, created_at, subtotal, discount_total, shipping, total, payment_method, cancelled, credit_due, customers(name),
       sale_items(quantity, unit_price, discount, line_total, products(name, code), brands(name)),
       sale_payments(method, amount, account)`)
     .eq("id", saleId)
@@ -65,7 +65,7 @@ export default async function ReciboPage({ params }: Props) {
         </Link>
         {!sale.cancelled && (
           <ReceiptActions number={sale.sale_number} when={when} items={items} total={Number(sale.total)}
-            paymentLabel={paymentText} footer={ticket.footer} />
+            paymentLabel={paymentText} footer={ticket.footer} shipping={Number(sale.shipping ?? 0)} />
         )}
       </div>
 
@@ -76,6 +76,7 @@ export default async function ReciboPage({ params }: Props) {
         items={items}
         subtotal={Number(sale.subtotal)}
         discount={Number(sale.discount_total)}
+        shipping={Number(sale.shipping ?? 0)}
         total={Number(sale.total)}
         paymentLabel={paymentText}
         customerName={customerName}

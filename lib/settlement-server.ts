@@ -18,6 +18,8 @@ export interface SettlementSettings {
   cardFeeRate: number;
   /** Accounts that receive transfers (empty = one account, no need to choose). */
   transferAccounts: string[];
+  /** "settlement": brands only see the sales of periods already settled (docs/db/033). */
+  brandSalesVisibility: "daily" | "settlement";
   /** False when the org's settings couldn't be read (defaults shown; never settle with them). */
   loaded:   boolean;
 }
@@ -26,13 +28,13 @@ export interface SettlementSettings {
 export const getSettlementSettings = cache(async (): Promise<SettlementSettings> => {
   const ctx = await getOrgContext();
   const base = { orgId: ctx.orgId, orgName: ctx.orgName, timezone: ctx.timezone };
-  const fallback = { ...base, model: "space_fee" as const, period: "quincenal" as const, cardFeeRate: 0, transferAccounts: [], loaded: false };
+  const fallback = { ...base, model: "space_fee" as const, period: "quincenal" as const, cardFeeRate: 0, transferAccounts: [], brandSalesVisibility: "daily" as const, loaded: false };
   if (!ctx.orgId) return fallback;
 
   const supabase = await createClient();
   const { data } = await supabase
     .from("organizations")
-    .select("settlement_model, settlement_period, card_fee_rate, transfer_accounts")
+    .select("settlement_model, settlement_period, card_fee_rate, transfer_accounts, brand_sales_visibility")
     .eq("id", ctx.orgId)
     .maybeSingle();
   if (!data) return fallback;
@@ -42,6 +44,7 @@ export const getSettlementSettings = cache(async (): Promise<SettlementSettings>
     period:           data.settlement_period,
     cardFeeRate:      Number(data.card_fee_rate ?? 0),
     transferAccounts: data.transfer_accounts ?? [],
+    brandSalesVisibility: data.brand_sales_visibility === "settlement" ? "settlement" : "daily",
     loaded:           true,
   };
 });
@@ -111,6 +114,8 @@ export interface PaidLine {
   product:    string;
   quantity:   number;
   cents:      number;
+  /** The customer's shipping on a sale (belongs to no brand). */
+  shipping?:  boolean;
   /** Where the money of this line went: channel → cents (sums to `cents` when the sale is fully paid). */
   channels:   Map<Channel, number>;
 }
@@ -128,7 +133,7 @@ export async function periodPaidLines(
     fetchAllPages((from, to) =>
       supabase
         .from("sales")
-        .select("id, sale_number, created_at, payment_method, total")
+        .select("id, sale_number, created_at, payment_method, total, shipping")
         .eq("cancelled", false)
         .gte("created_at", range.start)
         .lt("created_at", range.end)
@@ -179,7 +184,7 @@ export async function periodPaidLines(
     if (!pays?.length && sale.payment_method === "mixed" && toCents(sale.total) > 0) legacyMixed++;
     const items = [...(itemsBySale.get(sale.id) ?? [])].sort((a, b) => a.id.localeCompare(b.id));
     const base = { saleId: sale.id, saleNumber: sale.sale_number, createdAt: sale.created_at };
-    const shaped = items.length
+    const shaped: Omit<PaidLine, "channels">[] = items.length
       ? items.map((it) => {
           const p = it.products as { name: string | null; code: string | null } | null;
           return {
@@ -191,6 +196,9 @@ export async function periodPaidLines(
           };
         })
       : [{ ...base, brandId: null, product: "Cobro", quantity: 1, cents: toCents(sale.total) }];
+    // The customer's shipping is paid with the sale but belongs to no brand: its own line takes its share
+    const shipCents = items.length ? toCents(sale.shipping ?? 0) : 0;
+    if (shipCents > 0) shaped.push({ ...base, brandId: null, product: "Envío", quantity: 1, cents: shipCents, shipping: true });
     const split = allocateSale(shaped.map((l) => l.cents), salePaymentCents(sale, pays));
     shaped.forEach((l, i) => lines.push({ ...l, channels: split[i] }));
   }

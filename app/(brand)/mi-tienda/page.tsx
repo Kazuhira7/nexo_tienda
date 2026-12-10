@@ -38,7 +38,8 @@ export default async function BrandDashboard({ searchParams }: Props) {
   const range = localPeriodRange(period.start, period.end, timezone);
   const today = localDayRange(localDateString(timezone), timezone);
 
-  const [{ data: products }, periodSales, todaySales] = await Promise.all([
+  const onlySettled = settings.brandSalesVisibility === "settlement";
+  const [{ data: products }, periodSales, todaySales, { count: settledCount }] = await Promise.all([
     supabase
       .from("products")
       .select("id, name, stock_quantity, low_stock_threshold, active")
@@ -47,7 +48,11 @@ export default async function BrandDashboard({ searchParams }: Props) {
     // Non-cancelled sales of the brand (brands can't read sales directly)
     brandPortalSales(supabase, range),
     brandPortalSales(supabase, today),
+    supabase.from("settlements").select("id", { count: "exact", head: true })
+      .eq("brand_id", brandId).eq("period_start", period.start).eq("period_end", period.end),
   ]);
+  // With «solo en su liquidación», an unsettled period shows no sales yet
+  const hidden = onlySettled && !settledCount;
 
   const totalPeriodo = sumMoney(periodSales.rows.map((i) => i.line_total));
   const totalHoy = sumMoney(todaySales.rows.map((i) => i.line_total));
@@ -86,20 +91,26 @@ export default async function BrandDashboard({ searchParams }: Props) {
       )}
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs text-muted-foreground">Ventas hoy</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xl font-bold tabular-nums break-words">{fmt(totalHoy)}</p>
-          </CardContent>
-        </Card>
+        {!onlySettled && (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xs text-muted-foreground">Ventas hoy</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-xl font-bold tabular-nums break-words">{fmt(totalHoy)}</p>
+            </CardContent>
+          </Card>
+        )}
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs text-muted-foreground">Ventas del periodo</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xl font-bold tabular-nums break-words">{fmt(totalPeriodo)}</p>
+            {hidden ? (
+              <p className="text-sm font-medium">Salen en tu liquidación{period.open ? ` del ${dayLabel(period.end)}` : ""}</p>
+            ) : (
+              <p className="text-xl font-bold tabular-nums break-words">{fmt(totalPeriodo)}</p>
+            )}
           </CardContent>
         </Card>
         <Card>

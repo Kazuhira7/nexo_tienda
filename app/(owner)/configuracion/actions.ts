@@ -9,6 +9,7 @@ const Schema = z.object({
   currency:          z.enum(["NIO", "USD"]),
   settlement_model:  z.enum(["commission", "space_fee", "both", "none"]),
   settlement_period: z.enum(["quincenal", "mensual"]),
+  brand_sales_visibility: z.enum(["daily", "settlement"]).optional(),
   exchange_rate:     z.coerce.number().min(1, "La tasa debe ser mayor a 1"),
 });
 

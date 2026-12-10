@@ -27,13 +27,18 @@ export default async function GastosPage({ searchParams }: Props) {
   const kind = profitKind(modules, vertical);
 
   const supabase = await createClient();
-  const { input, expenses, failed } = await monthMoney(supabase, month, timezone, kind);
+  const [{ input, expenses, failed }, { data: brands }] = await Promise.all([
+    monthMoney(supabase, month, timezone, kind),
+    modules.includes("brands")
+      ? supabase.from("brands").select("id, name").eq("active", true).order("name")
+      : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+  ]);
   const summary = profitSummary(input);
   const categories = byCategory(expenses);
   const top = categories[0]?.amount ?? 0;
 
   const addButton = (label: string) => (
-    <ExpenseDialog today={today} hasCash={modules.includes("cash")} hasStock={kind === "tienda" && modules.includes("inventory")}
+    <ExpenseDialog today={today} hasCash={modules.includes("cash")} hasStock={kind === "tienda" && modules.includes("inventory")} brands={brands ?? []}
       trigger={<Button variant="cta" className="h-11 gap-1.5"><PlusIcon className="size-4" aria-hidden /> {label}</Button>} />
   );
   const dayLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("es-NI", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
@@ -105,7 +110,7 @@ export default async function GastosPage({ searchParams }: Props) {
           {/* Por categoría */}
           <section>
             <h2 className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-              {fmt(input.expenses)} en gastos, por categoría
+              {fmt(categories.reduce((t, c) => t + Math.round(c.amount * 100), 0) / 100)} en gastos, por categoría
             </h2>
             <ul className="space-y-2 rounded-xl border bg-card p-4">
               {categories.map((c) => (
@@ -136,6 +141,7 @@ export default async function GastosPage({ searchParams }: Props) {
                     </p>
                     <p className="text-xs text-muted-foreground first-letter:uppercase">
                       {dayLabel(e.spent_on)}{e.paid_from_cash && " · salió de la caja"}
+                      {e.brand_id && ` · a cuenta de ${(brands ?? []).find((b) => b.id === e.brand_id)?.name ?? "una marca"}`}
                     </p>
                   </div>
                   <p className="shrink-0 font-semibold tabular-nums">{fmt(e.amount)}</p>

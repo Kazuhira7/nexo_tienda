@@ -17,6 +17,9 @@ import { cn } from "@/lib/utils";
 
 export const metadata = { title: pageTitle("Cuadre") };
 
+/** Group of the customers' shipping in a collective's cuadre: it belongs to no brand. */
+const SHIPPING_KEY = "__envios";
+
 interface Props {
   searchParams: Promise<{ from?: string; to?: string }>;
 }
@@ -52,7 +55,7 @@ export default async function CuadrePage({ searchParams }: Props) {
   const range = localPeriodRange(period.start, period.end, timezone);
 
   const supabase = await createClient();
-  const [paid, brandsRes, settledRes, abonosRes] = await Promise.all([
+  const [paid, brandsRes, settledRes, abonosRes, shipOutRes] = await Promise.all([
     periodPaidLines(supabase, range),
     byBrand
       ? supabase.from("brands").select("id, name, active, space_fee, commission_rate, fee_day, fee_mode").order("name")
@@ -65,8 +68,11 @@ export default async function CuadrePage({ searchParams }: Props) {
       ? supabase.from("customer_payments").select("amount, method, account")
           .eq("cancelled", false).gte("created_at", range.start).lt("created_at", range.end).limit(5000)
       : Promise.resolve({ data: [] as { amount: number; method: string; account: string | null }[], error: null }),
+    // Lo que la tienda pagó a transportistas en el periodo (Gastos → Envíos a clientes)
+    supabase.from("expenses").select("amount, brand_id")
+      .eq("category", "envios").gte("spent_on", period.start).lte("spent_on", period.end).limit(5000),
   ]);
-  const loadFailed = paid.failed || !!brandsRes.error || !!settledRes.error || !!abonosRes.error || !settings.loaded;
+  const loadFailed = paid.failed || !!brandsRes.error || !!settledRes.error || !!abonosRes.error || !!shipOutRes.error || !settings.loaded;
   // A settled brand keeps the deductions it was settled with, like in Liquidaciones
   const settledBy = new Map((settledRes.data ?? []).map((s) => [s.brand_id, s]));
 
@@ -88,9 +94,11 @@ export default async function CuadrePage({ searchParams }: Props) {
   const brands = brandsRes.data ?? [];
   const brandName = new Map(brands.map((b) => [b.id, b.name]));
   if (byBrand) for (const b of brands) if (b.active) group(b.id, b.name);
+  const lineGroupLabel = (l: { brandId: string | null; shipping?: boolean }) =>
+    l.shipping ? "Envíos de clientes" : l.brandId ? brandName.get(l.brandId) ?? "Marca eliminada" : "Sin marca";
   for (const l of paid.lines) {
-    const key = byBrand ? (l.brandId ?? "") : localDateString(timezone, new Date(l.createdAt));
-    const label = byBrand ? (l.brandId ? brandName.get(l.brandId) ?? "Marca eliminada" : "Sin marca") : shortDay(key);
+    const key = byBrand ? (l.shipping ? SHIPPING_KEY : l.brandId ?? "") : localDateString(timezone, new Date(l.createdAt));
+    const label = byBrand ? lineGroupLabel(l) : shortDay(key);
     const g = group(key, label);
     g.gross += l.cents;
     for (const [ch, c] of l.channels) g.channels[idx.get(ch)!] += c;
@@ -114,6 +122,7 @@ export default async function CuadrePage({ searchParams }: Props) {
       const cardFee = saved ? Number(saved.card_fee_amount ?? 0) : s?.cardFee ?? 0;
       const commission = saved ? Number(saved.commission_amount) : s?.commission ?? 0;
       const fee = saved ? Number(saved.space_fee_amount) : s?.fee ?? 0;
+      if (key === SHIPPING_KEY) return { key, label: g.label, channels: g.channels, gross: g.gross, cardFee: 0, commission: 0, fee: 0, net: 0 };
       const net = saved ? Math.round((g.gross / 100 - cardFee - commission - fee) * 100) / 100 : s?.net ?? g.gross / 100;
       return { key, label: g.label, channels: g.channels, gross: g.gross, cardFee, commission, fee, net };
     })
@@ -127,6 +136,10 @@ export default async function CuadrePage({ searchParams }: Props) {
     abonoCents.set(ch, (abonoCents.get(ch) ?? 0) + toCents(a.amount));
   }
   const grossTotal = rows.reduce((s, r) => s + r.gross, 0);
+  const shipInCents = paid.lines.reduce((s, l) => s + (l.shipping ? l.cents : 0), 0);
+  const shipOut = shipOutRes.data ?? [];
+  const shipOutCents = shipOut.reduce((s, e) => s + toCents(e.amount), 0);
+  const shipBrandCents = shipOut.reduce((s, e) => s + (e.brand_id ? toCents(e.amount) : 0), 0);
   const showCard = settles && rows.some((r) => r.cardFee > 0);
   const showCommission = settles && chargesCommission(model) && rows.some((r) => r.commission > 0);
   const showFee = settles && chargesSpaceFee(model) && rows.some((r) => r.fee > 0);
@@ -146,7 +159,7 @@ export default async function CuadrePage({ searchParams }: Props) {
     lines: paid.lines.map((l) => ({
       date:     localDateString(timezone, new Date(l.createdAt)),
       sale:     l.saleNumber,
-      brand:    byBrand ? (l.brandId ? brandName.get(l.brandId) ?? "Marca eliminada" : "Sin marca") : null,
+      brand:    byBrand ? lineGroupLabel(l) : null,
       product:  l.product,
       quantity: l.quantity,
       total:    l.cents / 100,
@@ -160,7 +173,8 @@ export default async function CuadrePage({ searchParams }: Props) {
         <div>
           <h1 className="text-2xl font-bold">Cuadre</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {money(grossTotal)} vendido en {paid.saleCount} {paid.saleCount === 1 ? "venta" : "ventas"}
+            {money(grossTotal - shipInCents)} vendido en {paid.saleCount} {paid.saleCount === 1 ? "venta" : "ventas"}
+            {shipInCents > 0 && ` + ${money(shipInCents)} de envíos`}
             {period.open && " · periodo en curso"}
           </p>
         </div>
@@ -189,6 +203,20 @@ export default async function CuadrePage({ searchParams }: Props) {
               return { channel: c, label: channelLabel(c), expected: (i >= 0 ? colTotals[i] : 0) / 100 + abonos, abonos };
             })}
           />
+
+          {(shipInCents > 0 || shipOutCents > 0) && (
+            <p className="rounded-lg border bg-card px-4 py-3 text-sm">
+              <span className="font-medium">Envíos:</span> los clientes pagaron {money(shipInCents)} y pagaste{" "}
+              {money(shipOutCents)} a transportistas
+              {shipBrandCents > 0 && ` (${money(shipBrandCents)} a cuenta de marcas)`}.{" "}
+              {shipInCents + shipBrandCents - shipOutCents === 0
+                ? "Cuadran."
+                : shipInCents + shipBrandCents > shipOutCents
+                  ? `Quedan ${money(shipInCents + shipBrandCents - shipOutCents)} por pagar a transportistas.`
+                  : `Pagaste ${money(shipOutCents - shipInCents - shipBrandCents)} más de lo que cobraste: revisa que cada envío se haya cobrado.`}{" "}
+              <Link href="/gastos" className="font-medium text-primary underline-offset-4 hover:underline">Anotar un envío pagado</Link>
+            </p>
+          )}
 
           {paid.legacyMixed > 0 && (
             <p className="rounded-lg border bg-muted/50 px-4 py-3 text-sm">
@@ -234,7 +262,7 @@ export default async function CuadrePage({ searchParams }: Props) {
                     {rows.map((r) => (
                       <tr key={r.key} className={r.gross === 0 ? "text-muted-foreground" : undefined}>
                         <th scope="row" className="sticky left-0 z-10 max-w-44 truncate bg-card px-3 py-2 text-left font-medium">
-                          {byBrand && r.key ? (
+                          {byBrand && r.key && r.key !== SHIPPING_KEY ? (
                             <Link href={`/reporte/${r.key}?from=${period.start}&to=${period.end}`} className="hover:underline">{r.label}</Link>
                           ) : r.label}
                         </th>

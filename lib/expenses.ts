@@ -9,7 +9,8 @@ export const EXPENSE_CATEGORIES: { id: ExpenseCategory; label: string; hint: str
   { id: "sueldos",       label: "Sueldos",                hint: "Pagos al personal" },
   { id: "insumos",       label: "Insumos",                hint: "Bolsas, limpieza, papelería" },
   { id: "publicidad",    label: "Publicidad",             hint: "Anuncios, impresiones" },
-  { id: "transporte",    label: "Transporte",             hint: "Envíos, gasolina, taxi" },
+  { id: "transporte",    label: "Transporte",             hint: "Gasolina, taxi, pasajes" },
+  { id: "envios",        label: "Envíos a clientes",      hint: "Cargo Trans, mandaderos: lo cobraste al cliente" },
   { id: "mantenimiento", label: "Mantenimiento",          hint: "Reparaciones, equipo" },
   { id: "impuestos",     label: "Impuestos y alcaldía",   hint: "DGI, alcaldía, permisos" },
   { id: "otros",         label: "Otros",                  hint: "Lo que no cabe arriba" },
@@ -68,7 +69,9 @@ export interface ProfitInput {
   costOfSales:   number; // tienda: costo de lo vendido (kardex)
   unitsNoCost:   number; // tienda: unidades vendidas sin costo registrado
   storeIncome:   number; // colectivo: lo que retuvo en liquidaciones del mes
-  expenses:      number;
+  expenses:      number; // gastos del negocio, sin los envíos a clientes
+  shippingIn?:   number; // envíos que pagaron los clientes junto con sus compras
+  shippingOut?:  number; // envíos que pagó la tienda (sin los que quedaron a cuenta de una marca)
 }
 
 export interface ProfitLine { label: string; amount: number; sign: 1 | -1 | 0 }
@@ -95,8 +98,14 @@ export function profitSummary(p: ProfitInput): ProfitSummary {
     lines = [{ label: "Ventas", amount: p.sales, sign: 1 }];
     note = "Todavía no restamos el costo de los platillos: la utilidad real es menor.";
   }
+  // Los envíos pasan por la tienda: lo que cobró al cliente menos lo que pagó al transportista
+  const shipIn = p.shippingIn ?? 0, shipOut = p.shippingOut ?? 0;
+  const shipNet = c(shipIn) - c(shipOut);
+  if (shipIn > 0 || shipOut > 0) {
+    lines.push({ label: "Envíos (cobrados menos pagados)", amount: Math.abs(shipNet) / 100, sign: shipNet === 0 ? 0 : shipNet > 0 ? 1 : -1 });
+  }
   lines.push({ label: "Gastos", amount: p.expenses, sign: -1 });
-  const profit = (income - c(p.expenses)) / 100;
+  const profit = (income + shipNet - c(p.expenses)) / 100;
   const base = p.kind === "colectivo" ? p.storeIncome : p.sales;
   return { lines, profit, margin: base > 0 ? Math.round((profit / base) * 1000) / 10 : null, note };
 }

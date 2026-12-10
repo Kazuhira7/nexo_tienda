@@ -59,11 +59,11 @@ export async function deleteBrandPayment(id: string, brandId: string) {
   const supabase = await createClient();
   // Movements created by a settlement belong to that document: they can't be deleted one by one
   const { data, error } = await supabase.from("brand_payments").delete()
-    .eq("id", id).is("settlement_id", null).select("id");
+    .eq("id", id).is("settlement_id", null).neq("type", "shipping_charge").select("id");
 
   if (error) return { error: friendlyDbError(error) };
   if (!data?.length) {
-    return { error: "Este movimiento es parte de una liquidación y no se puede borrar. Si hay un error, corrige la liquidación." };
+    return { error: "Este movimiento es parte de una liquidación o de un envío y no se borra aquí. Corrige la liquidación, o borra el envío en Gastos." };
   }
   revalidatePath(`/marcas/${brandId}`);
   revalidatePath("/marcas");

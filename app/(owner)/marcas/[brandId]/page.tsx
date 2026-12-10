@@ -17,7 +17,8 @@ import type { BrandPaymentType } from "@/types/database";
 const TYPE_META: Record<BrandPaymentType, { label: string; sign: "out" | "in"; tone: string }> = {
   payout:      { label: "Pago a la marca",  sign: "out", tone: "text-foreground" },
   fee_charge:  { label: "Mensualidad cargada",    sign: "in",  tone: "text-amber-600 dark:text-amber-400" },
-  fee_payment: { label: "Mensualidad recibida",   sign: "in",  tone: "text-emerald-700 dark:text-emerald-400" },
+  fee_payment: { label: "Pago recibido de la marca", sign: "in",  tone: "text-emerald-700 dark:text-emerald-400" },
+  shipping_charge: { label: "Envío pagado por la tienda", sign: "in", tone: "text-amber-600 dark:text-amber-400" },
 };
 
 const METHOD_LABEL: Record<string, string> = {
@@ -62,13 +63,14 @@ export default async function BrandAccountPage({ params }: Props) {
   const totalPayout     = sumType("payout");
   const totalFeeCharge  = sumType("fee_charge");
   const totalFeePaid    = sumType("fee_payment");
+  const totalShipCharge = sumType("shipping_charge");
   // Comisiones ya liquidadas: la de la tienda y la del POS por ventas con tarjeta
   const totalCommission = sumMoney((settlements ?? []).flatMap((s) => [s.commission_amount, s.card_fee_amount ?? 0]));
 
   // Lo que la tienda le debe a la marca: lo vendido, menos la comisión ya liquidada, menos lo pagado
   const porPagar       = sumMoney([ventasAcum, -totalCommission, -totalPayout]);
   // Lo que la marca le debe a la tienda
-  const cuotaPendiente = sumMoney([totalFeeCharge, -totalFeePaid]);
+  const cuotaPendiente = sumMoney([totalFeeCharge, totalShipCharge, -totalFeePaid]);
   const showCommission = chargesCommission(model) || totalCommission > 0;
 
   const fmtDate = (d: string) =>
@@ -135,7 +137,7 @@ export default async function BrandAccountPage({ params }: Props) {
         <Card>
           <CardHeader className="pb-1.5">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Mensualidad pendiente
+              {totalShipCharge > 0 ? "La marca te debe" : "Mensualidad pendiente"}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -143,7 +145,8 @@ export default async function BrandAccountPage({ params }: Props) {
               {fmt(cuotaPendiente)}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              Cargado {fmt(totalFeeCharge)} − pagado {fmt(totalFeePaid)}
+              Mensualidades {fmt(totalFeeCharge)}
+              {totalShipCharge > 0 && ` + envíos ${fmt(totalShipCharge)}`} − pagado {fmt(totalFeePaid)}
             </p>
           </CardContent>
         </Card>
@@ -155,7 +158,8 @@ export default async function BrandAccountPage({ params }: Props) {
           { label: "Ventas acumuladas", value: ventasAcum },
           { label: "Pagado a la marca", value: totalPayout },
           { label: "Mensualidades cargadas",   value: totalFeeCharge },
-          { label: "Mensualidades pagadas",    value: totalFeePaid },
+          { label: "Pagado por la marca",      value: totalFeePaid },
+          ...(totalShipCharge > 0 ? [{ label: "Envíos que pagaste", value: totalShipCharge }] : []),
         ].map((s) => (
           <div key={s.label} className="rounded-xl border bg-card px-3 py-2.5">
             <p className="text-[11px] text-muted-foreground leading-tight">{s.label}</p>
@@ -199,8 +203,8 @@ export default async function BrandAccountPage({ params }: Props) {
                     <p className={`font-semibold tabular-nums ${meta.tone}`}>
                       {meta.sign === "out" ? "−" : "+"}{fmt(p.amount)}
                     </p>
-                    {/* Movements made by a settlement belong to it: they aren't deleted one by one */}
-                    {!p.settlement_id && <DeletePaymentButton id={p.id} brandId={brand.id} />}
+                    {/* Movements made by a settlement belong to it, and a shipping charge to its expense (Gastos) */}
+                    {!p.settlement_id && p.type !== "shipping_charge" && <DeletePaymentButton id={p.id} brandId={brand.id} />}
                   </div>
                 </div>
               );
