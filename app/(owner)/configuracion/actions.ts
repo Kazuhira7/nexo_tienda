@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
+import { friendlyDbError } from "@/lib/db-errors";
 
 const Schema = z.object({
   name:              z.string().min(2, "Nombre mínimo 2 caracteres"),
@@ -26,7 +27,7 @@ export async function updateOrgSettings(orgId: string, formData: FormData) {
     .eq("id", orgId)
     .select("id");
 
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyDbError(error, "guardar la configuración") };
   if (!data?.length) return { error: "Solo la administradora puede cambiar la configuración" };
   revalidatePath("/configuracion");
   revalidatePath("/dashboard");

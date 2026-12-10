@@ -1,4 +1,6 @@
 -- 033_marcas_entregas_envios.sql — pedidos del colectivo piloto (Nazely), genéricos y opcionales.
+-- Aplicada el 10 de diciembre de 2026 con permiso del dueño (Supabase MCP), en dos pasos:
+-- primero el ALTER TYPE (fuera de la transacción) y luego el resto.
 --
 -- 1) Qué ventas ve cada marca (organizations.brand_sales_visibility):
 --    'daily' (como antes) o 'settlement': la marca solo ve las ventas de los periodos que la tienda
